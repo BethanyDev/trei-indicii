@@ -24,7 +24,7 @@ const LEGATURA = (() => {
     } catch (e) { /* jocul încă nu răspunde; reîncercăm mai jos */ }
     const flux = fluxEcran = new EventSource('api/flux/ecran?cheie=' + encodeURIComponent(cheie || ''));
     flux.addEventListener('stare', e => { h.legat(true); h.stare(JSON.parse(e.data)); });
-    flux.addEventListener('aplauze', e => h.aplauze(JSON.parse(e.data)));
+    for (const nume of ['aplauze', 'lumina', 'sunet', 'salut']) flux.addEventListener(nume, e => h[nume](JSON.parse(e.data)));
     flux.onopen = () => h.legat(true);
     flux.onerror = () => {
       h.legat(false);
@@ -38,6 +38,7 @@ const LEGATURA = (() => {
     jucator = { sesiune, h };
     const flux = fluxJucator = new EventSource(`api/flux/jucator?id=${encodeURIComponent(sesiune.id)}&token=${encodeURIComponent(sesiune.token)}`);
     flux.addEventListener('stare', e => { h.legat(true); h.stare(JSON.parse(e.data)); });
+    flux.addEventListener('lumina', e => h.lumina(JSON.parse(e.data)));
     flux.addEventListener('necunoscut', e => {
       let motiv = null;
       try { motiv = JSON.parse(e.data).motiv; } catch (err) { motiv = null; }

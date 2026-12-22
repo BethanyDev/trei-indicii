@@ -230,7 +230,7 @@ const LEGATURA = (() => {
   let mqttEcran = null;
   let indexServer = 0;
   let esecuri = 0;
-  let ecran = null; // funcțiile paginii: stare, aplauze, legat, mutat
+  let ecran = null; // funcțiile paginii: stare, aplauze, lumina, sunet, salut, legat, mutat
   let oprit = false;
   const sesiuneEcran = hex(aleatoriu(4));
   const clienti = new Map(); // telefoanele: id client → { jucator, legat, vazut, ultima, n }
@@ -238,7 +238,7 @@ const LEGATURA = (() => {
 
   async function pregatesteEcran() {
     verificaBrowserul();
-    await incarcaScripturi(['istoric.js', 'joc.js', 'qrcode.js']);
+    await incarcaScripturi(['istoric.js', 'surori.js', 'joc.js', 'qrcode.js']);
     EroareJoc = TREI.joc.EroareJoc;
     const { Istoric, depozitBrowser } = TREI.istoric;
     istoric = new Istoric(depozitBrowser('trei-istoric'));
@@ -272,7 +272,8 @@ const LEGATURA = (() => {
   function deschideEcran(h) {
     ecran = h;
     joc.on('schimbare', laSchimbare);
-    joc.on('aplauze', n => { if (!oprit) ecran.aplauze(n); });
+    for (const nume of ['aplauze', 'lumina', 'sunet', 'salut']) joc.on(nume, x => { if (!oprit) ecran[nume](x); });
+    joc.on('lumina', c => tuturor({ t: 'lumina', c, n: ++nrLumina }));
     preiaFila();
     conecteazaEcran();
     setInterval(verificaTelefoane, 5000);
@@ -336,6 +337,16 @@ const LEGATURA = (() => {
       if (!mqttEcran || oprit) return;
       const date = await cripteaza(camera.cheie, mesaj);
       if (mqttEcran) mqttEcran.publica(camera.subiect + '/c/' + c, date);
+    });
+  }
+
+  // Luminile scenei ajung la toate telefoanele cu un singur mesaj.
+  let nrLumina = 0;
+  function tuturor(mesaj) {
+    inOrdine(async () => {
+      if (!mqttEcran || oprit) return;
+      const date = await cripteaza(camera.cheie, { ...mesaj, s: sesiuneEcran });
+      if (mqttEcran) mqttEcran.publica(camera.subiect + '/t', date);
     });
   }
 
@@ -474,8 +485,9 @@ const LEGATURA = (() => {
   let ultimulSemn = 0; // când am auzit ultima oară de ecran
   let ultimaBataie = 0;
   let sesiuneJucator = null;
-  let jucator = null; // funcțiile paginii: stare, necunoscut, legat
+  let jucator = null; // funcțiile paginii: stare, lumina, necunoscut, legat
   let ultimaStare = { s: null, n: 0 };
+  let ultimaLumina = 0;
   let stareCompleta = true; // cerem toată starea după ce ne legăm (din nou)
   let esantioane = [];
   const cereri = new Map();
@@ -506,7 +518,7 @@ const LEGATURA = (() => {
       const m = new Mqtt(url, laMesajTelefon);
       candidate.push(m);
       m.conecteaza()
-        .then(() => m.aboneaza(camera.subiect + '/c/' + idClient))
+        .then(() => Promise.all([m.aboneaza(camera.subiect + '/c/' + idClient), m.aboneaza(camera.subiect + '/t')]))
         .then(() => { if (!aleasa) trimiteCeas(m); })
         .catch(() => {
           m.inchide();
@@ -548,11 +560,12 @@ const LEGATURA = (() => {
   }
 
   function laMesajTelefon(subiect, date, m) {
-    if (subiect !== camera.subiect + '/c/' + idClient) return;
+    const alMeu = subiect === camera.subiect + '/c/' + idClient;
+    if (!alMeu && subiect !== camera.subiect + '/t') return;
     inOrdine(async () => {
       let mesaj;
       try { mesaj = await decripteaza(camera.cheie, date); } catch (e) { return; }
-      if (!aleasa) adopta(m);
+      if (!aleasa && alMeu) adopta(m);
       if (m !== aleasa) return;
       ultimulSemn = Date.now();
       trateazaTelefon(mesaj);
@@ -587,9 +600,14 @@ const LEGATURA = (() => {
       if (jucator && ultimaStare.s) jucator.legat(true);
     } else if (m.t === 'stare') {
       if (!jucator || (m.s === ultimaStare.s && m.n <= ultimaStare.n)) return; // una veche, venită târziu
+      if (m.s !== ultimaStare.s) ultimaLumina = 0; // ecranul s-a reîncărcat și numără de la capăt
       ultimaStare = { s: m.s, n: m.n };
       jucator.legat(true);
       jucator.stare(m.v);
+    } else if (m.t === 'lumina') {
+      if (!jucator || m.s !== ultimaStare.s || m.n <= ultimaLumina) return;
+      ultimaLumina = m.n;
+      jucator.lumina(m.c);
     } else if (m.t === 'necunoscut') {
       if (!jucator) return;
       const j = jucator;

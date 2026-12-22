@@ -33,14 +33,14 @@ const FISIERE = {
   '/ecran': ['public/index.html', 'text/html; charset=utf-8'],
   '/stil.css': ['public/stil.css', 'text/css; charset=utf-8'],
   '/comun.js': ['public/comun.js', JS],
-  '/fereastra.js': ['public/fereastra.js', JS],
+  '/scena.js': ['public/scena.js', JS],
   '/sunet.js': ['public/sunet.js', JS],
   '/jucator.js': ['public/jucator.js', JS],
   '/ecran.js': ['public/ecran.js', JS],
   '/legatura.js': ['public/legatura-locala.js', JS],
   '/continut.js': ['continut.js', JS],
   '/carti.js': ['carti.js', JS],
-  '/marioneta.js': ['marioneta.js', JS],
+  '/actor.js': ['actor.js', JS],
 };
 
 const eLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
@@ -71,7 +71,9 @@ joc.on('schimbare', () => {
     }
   });
 });
-joc.on('aplauze', n => { for (const r of ecrane) trimite(r, 'aplauze', n); });
+// Aplauzele, luminile, sunetele și saluturile pleacă pe loc, fără starea întreagă. Lumina ajunge și la telefoane.
+for (const nume of ['aplauze', 'lumina', 'sunet', 'salut']) joc.on(nume, x => { for (const r of ecrane) trimite(r, nume, x); });
+joc.on('lumina', c => { for (const set of telefoane.values()) for (const r of set) trimite(r, 'lumina', c); });
 setInterval(() => {
   for (const r of ecrane) r.write(': ping\n\n');
   for (const set of telefoane.values()) for (const r of set) r.write(': ping\n\n');
@@ -116,7 +118,7 @@ async function qr() {
 }
 
 // Ce poate cere gazda de pe ecranul mare; restul îl judecă motorul, în `comanda`.
-const COMENZI = new Set(['porneste', 'continua', 'pauza', 'timp', 'boti', 'faraboti', 'cate', 'ture', 'incalzire', 'scoate', 'nou']);
+const COMENZI = new Set(['porneste', 'continua', 'pauza', 'timp', 'boti', 'faraboti', 'cate', 'ture', 'scoate', 'nou']);
 
 async function trateaza(req, res) {
   const url = new URL(req.url, 'http://local');

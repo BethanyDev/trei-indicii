@@ -1,15 +1,12 @@
 'use strict';
-// Telefonul fiecărui jucător: intrarea în tabără, cărțile breslei, indiciile, marioneta, momeala și votul.
-// Când povestea e pe ecranul mare, telefonul tace și trimite privirea acolo.
+// Telefonul fiecărui jucător: intrarea în tabără, rolul de pe scenă (mimă, lumini, sunete, cuvânt), momeala și votul.
+// Cât se mimează, telefoanele celor din sală sunt lămpi: se fac în culoarea scenei. Când povestea e pe ecranul mare,
+// telefonul tace și trimite privirea acolo.
 (() => {
 if (LEGATURA.rol() !== 'telefon') return;
 const app = document.getElementById('aplicatie');
 document.body.className = 'telefon';
-const M = TREI.marioneta;
-const TREBURI = ['carte', 'cuvant', 'culoare', 'mima'];
-const LUCRU = { carte: 'cartea', cuvant: 'cuvântul', culoare: 'culoarea', mima: 'mima' };
-const ROL = { carte: 'Căpitan', cuvant: 'Cronicar', culoare: 'Zugrav', mima: 'Păpușar' };
-const CE_FACE = { carte: 'alegi cartea', cuvant: 'scrii cuvântul', culoare: 'alegi culoarea', mima: 'miști marioneta' };
+const HEXURI = SCENA.HEXURI, NUME_CULORI = Object.keys(CULORI);
 
 // Un telefon de probă își ține sesiunea doar în fereastra lui, ca să poți deschide mai multe deodată.
 const PROBA = /^proba(\d*)$/.exec(new URLSearchParams(location.search).get('telefon') || '');
@@ -54,7 +51,8 @@ function formular(mesaj) {
   f = null;
   cap = null;
   cheia = '';
-  document.body.classList.remove('in-joc', 'privesc');
+  document.body.classList.remove('in-joc', 'privesc', 'lampa');
+  document.body.style.backgroundColor = '';
   let animal = null;
   const nume = h('input', { type: 'text', maxlength: '16', placeholder: 'Numele tău', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done' });
   const detalii = h('p', { class: 'detalii' }, 'Fiecare animal are o poveste.');
@@ -99,6 +97,7 @@ function conecteaza() {
   setTimeout(() => { if (!v && p.parentNode) pune(p, 'Nu găsesc încă ecranul mare. Verifică dacă e deschis; eu tot încerc.'); }, 12000);
   LEGATURA.deschideJucator(ses, {
     stare: laStare,
+    lumina: c => { if (f && f.lumina) f.lumina(c); },
     legat: da => document.body.classList.toggle('deconectat', !da),
     necunoscut: motiv => {
       document.body.classList.remove('deconectat', 'pe-pauza');
@@ -123,15 +122,19 @@ function laStare(nou) {
     inchideFoaia();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     cap = antet();
-    f = v.faza !== 'tabara' && !v.echipa ? { el: h('section', { class: 'faza sus' }, h('h2', {}, 'Intri imediat'), h('p', {}, 'Te așez într-o breaslă de la runda următoare.')) } : FAZE[v.faza]();
+    f = v.faza !== 'tabara' && !v.echipa ? { el: h('section', { class: 'faza sus' }, h('h2', {}, 'Intri imediat'), h('p', {}, 'Te așez într-o echipă de la runda următoare.')) } : FAZE[v.faza]();
     pune(app, cap.el, f.el, baraGazdei());
     scrollTo(0, 0);
+    document.body.classList.toggle('lampa', !!f.lumina);
+    if (!f.lumina) document.body.style.backgroundColor = '';
     if (vechi && f.treaba) vibreaza(60);
   }
   if (f.schimba) f.schimba();
   document.body.classList.toggle('pe-pauza', !!v.pauza);
-  document.body.classList.toggle('privesc', v.faza !== 'tabara' && !f.treaba); // telefonul se stinge când povestea e pe ecranul mare
+  stinge();
 }
+// Telefonul se stinge când povestea e pe ecranul mare.
+function stinge() { document.body.classList.toggle('privesc', v.faza !== 'tabara' && !f.treaba); }
 // Browserul nu lasă telefonul să vibreze până nu l-a atins cineva.
 function vibreaza(ms) { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); }
 const solo = () => !v.echipa || v.echipa.breasla === null;
@@ -156,6 +159,8 @@ async function fa(tip, date, buton) {
   }
 }
 const gazda = (ce, d) => fa('gazda', { ce, ...d });
+// Luminile și sunetele pleacă pe loc, fără să aștepte răspunsul.
+const iute = (tip, d) => LEGATURA.trimite(ses, tip, { nr: v.nr, ...d }).catch(e => arataMesaj(e.message));
 
 // O bucată de pagină care se reface doar când i se schimbă cheia, ca să nu se piardă ce scrie ori trage omul.
 function bloc(construieste) {
@@ -164,11 +169,11 @@ function bloc(construieste) {
   return { el, arata(cheie, ...a) { if (cheie === k) return; k = cheie; pune(el, construieste(...a)); } };
 }
 
-// ——— sus: breasla, numele, punctele și lumânarea ———
+// ——— sus: echipa, numele, punctele și lumânarea ———
 function antet() {
   const e = v.echipa, b = v.eu.breasla;
   const secunde = h('b', { class: 'secunde' }), dunga = h('i'), puncte = h('span', { class: 'puncte' });
-  const cuTimp = ['pregatire', 'momeala', 'vot', 'chemare'].includes(v.faza);
+  const cuTimp = ['momeala', 'vot', 'chemare', 'spectacol', 'cuvant'].includes(v.faza) || (v.faza === 'culise' && v.rol && v.rol.includes('mima'));
   const el = h('header', { class: 'antet', style: '--b:' + culoareaMea() },
     e ? pavaza({ ...e, animal: v.eu.animal }) : b !== null ? pavaza({ breasla: b, culoare: BRESLE[b].culoare }) : om(v.eu, culoareaMea()),
     h('div', {}, h('b', {}, v.eu.nume), h('span', {}, e && e.breasla !== null ? e.nume : !e && b !== null ? BRESLE[b].nume : 'joci pentru tine')),
@@ -179,12 +184,12 @@ function antet() {
     cadru() {
       if (e) {
         // până nu se dezvăluie pe ecranul mare, punctele noi rămân secrete
-        const p = v.echipa ? v.echipa.puncte - (v.faza === 'balanta' && ora() < v.dezvaluit ? v.rezultat.plus.tot : 0) : 0;
+        const p = v.echipa ? v.echipa.puncte - (v.faza === 'dezvaluire' && ora() < v.dezvaluit ? v.rezultat.plus.tot : 0) : 0;
         if (p !== scris) { scris = p; pune(puncte, cuDe(p, 'punct', 'puncte')); }
       }
       if (!cuTimp || !v.pana) return;
-      const r = Math.max(0, v.pana - ora()), s = Math.ceil(r / 1000), text = s <= 15 ? String(s) : '';
-      dunga.style.transform = `scaleX(${Math.min(1, r / Math.max(1, v.pana - v.la)).toFixed(4)})`;
+      const r = Math.max(0, v.pana - ora()), s = Math.ceil(r / 1000), text = s <= (v.faza === 'spectacol' ? 25 : 15) ? String(s) : '';
+      dunga.style.transform = `scaleX(${Math.min(1, r / Math.max(1, v.pana - (v.faza === 'spectacol' ? v.scena.start : v.la))).toFixed(4)})`;
       if (secunde.textContent !== text) secunde.textContent = text;
       el.classList.toggle('grabit', s <= 10);
     },
@@ -194,15 +199,16 @@ function antet() {
 // ——— jos: butoanele gazdei ———
 function baraGazdei() {
   if (!v.gazda || v.faza === 'tabara' || v.faza === 'final') return null;
+  const zice = v.faza === 'tutorial' ? 'Sari peste ▶' : 'Mai departe ▶';
   const urm = h('button', { type: 'button', class: 'tare', onclick: () => {
     if (!urm.classList.contains('sigur')) {
       urm.classList.add('sigur');
       pune(urm, 'Sigur? Da ▶');
-      setTimeout(() => { urm.classList.remove('sigur'); pune(urm, 'Mai departe ▶'); }, 2200);
+      setTimeout(() => { urm.classList.remove('sigur'); pune(urm, zice); }, 2200);
       return;
     }
     gazda('continua');
-  } }, 'Mai departe ▶');
+  } }, zice);
   return h('nav', { class: 'gazda' }, h('span', {}, 'Ții jocul'), h('button', { type: 'button', onclick: () => gazda('pauza') }, '⏯ Pauză'), h('button', { type: 'button', onclick: () => gazda('timp') }, '+15 s'), urm);
 }
 
@@ -231,160 +237,82 @@ function mareste(ids, i, buton, litera) {
 }
 const cartea = (id, clasa) => h('button', { type: 'button', class: 'mica ' + (clasa || ''), 'aria-label': 'Vezi cartea mare', onclick: () => mareste([id], 0) }, carte(id));
 
-// Cărțile din mână, cu scuturile colegilor care le propun.
-function mana(buton) {
-  const ids = v.mana;
-  return h('div', { class: 'mana' }, ids.map((id, i) => {
-    const cine = Object.keys(v.sugestii).filter(p => v.sugestii[p] === id);
-    return h('button', { type: 'button', class: 'loc' + (cine.includes(eu()) ? ' propusa' : ''), 'aria-label': CARTE[id].alt, onclick: () => mareste(ids, i, buton) }, carte(id), cine.length ? h('span', { class: 'cine' }, cine.map(p => om(coleg(p), culoareaMea()))) : null);
-  }));
+// O carte pe care o alegi cu o atingere; lupa o arată mare.
+function alegere(id, o) { // o: { litera, clasa, eticheta, oprit, f }
+  return h('div', { class: 'loc ' + (o.clasa || '') }, h('button', { type: 'button', class: 'alege', disabled: o.oprit, 'aria-label': (o.litera ? `Cartea ${o.litera}: ` : '') + CARTE[id].alt, onclick: o.f }, carte(id, o.litera)),
+    h('button', { type: 'button', class: 'lupa', 'aria-label': 'Vezi cartea mare', onclick: () => mareste([id], 0) }, '+'), o.eticheta ? h('span', { class: 'eticheta-vot' }, o.eticheta) : null, h('span', { class: 'cine' }));
 }
 
-// ——— marioneta ———
-// o: { toana, culori, text, buton, trimite(date) → true/false, viu }
-function papusarie(o) {
-  const t = o.toana || {};
-  const F = { w: 160, h: 160, sus: 62, varf: 3, marg: 1.5, rama: 6 };
-  const AS = { x: 80, jos: 151, scala: 0.94, lat: 150 };
-  const MAX = Math.min(8, t.secunde || 8);
-  const canvas = h('canvas', { class: 'papusa' });
-  const g = new VITRALIU.Fereastra(canvas, F);
-  g.lumina(o.culori || ['#f5c842'], true);
-  const mar = new M.Marioneta(t);
-  const spune = h('p', { class: 'spune' }), butoane = h('div', { class: 'butoane' }), dunga = h('i'), rand = h('div', { class: 'cat' }, dunga);
-  const el = h('div', { class: 'papusarie' }, h('div', { class: 'scena-mica' }, canvas, rand, h('button', { type: 'button', class: 'laloc', 'aria-label': 'Așază marioneta la loc', onclick: () => { mar.reia(); } }, '↺')), spune, butoane);
-  let st = '', cadre = [], inceput = 0, ultim = 0, clip = null, atins = false, t0 = 0, deget = null;
-  const buton = (text, fc, clasa) => h('button', { type: 'button', class: clasa || 'mare', onclick: fc }, text);
-
-  function vie() { g.actori = [{ poza: () => mar.p, desen: new M.Desen(), x: AS.x, jos: AS.jos, s: AS.scala, t0: -1e9, obiect: t.obiect }]; }
-  function trece(nou) {
-    st = nou;
-    el.dataset.st = st;
-    if (st === 'joc') {
-      vie();
-      pune(spune, t.poze ? (t.poze === 1 ? 'Așază marioneta într-o singură poză.' : 'Așază marioneta și fă pe rând trei poze.') : o.text || 'Trage de mâini, de picioare, de cap ori de trup. Merge și cu două degete.');
-      pune(butoane, t.poze ? buton(t.poze === 1 ? 'Fă poza' : `Poza ${cadre.length / 18 + 1} din ${t.poze}`, poza) : buton('Înregistrează mima', () => trece('gata')),
-        o.viu ? buton('Mimez pe viu, lângă ecran', peViu, 'usor') : null);
-    } else if (st === 'gata') {
-      vie();
-      pune(spune, h('b', {}, 'Atinge marioneta și începe.'), ` Ai ${MAX} secunde.`);
-      pune(butoane, buton('Mai exersez', () => trece('joc'), 'usor'));
-    } else if (st === 'scrie') {
-      pune(spune, h('b', { class: 'rosu' }, '● Se înregistrează'));
-      pune(butoane, buton('Gata', opreste));
-    } else if (st === 'arata' || st === 'trimis') {
-      g.joaca([{ clip }], t, { ...AS, intra: false });
-      pune(spune, st === 'arata' ? 'Așa se vede pe ecranul mare.' : h('b', {}, o.gata || 'Mima e gata.'));
-      pune(butoane, st === 'arata' ? [buton(o.buton || 'Trimite mima', e => trimite({ clip }, 'trimis', e.currentTarget)), buton('Încă o dată', deLaCapat, 'usor')] : [o.apoi ? buton('Vezi ce au făcut ceilalți', o.apoi, 'usor') : null, buton('Fac alta', deLaCapat, 'usor')]);
-    } else if (st === 'viu') {
-      vie();
-      pune(spune, h('b', {}, 'Mimezi pe viu.'), ' Când urcați pe scenă, mergi lângă ecran: ai 20 de secunde, fără sunete.');
-      pune(butoane, o.apoi ? buton('Vezi ce au făcut ceilalți', o.apoi, 'usor') : null, buton('Totuși, cu marioneta', deLaCapat, 'usor'));
-    }
-  }
-  function deLaCapat() { cadre = []; clip = null; mar.reia(); trece('joc'); }
-  function poza() {
-    for (let i = 0; i < 18; i++) cadre.push(mar.poza());
-    if (cadre.length >= t.poze * 18) { clip = M.scrie(cadre); cadre = []; trece('arata'); } else trece('joc');
-  }
-  function opreste() {
-    if (cadre.length < 12) { arataMesaj('Prea scurt. Mai încearcă o dată.'); trece('gata'); return; }
-    clip = M.scrie(cadre);
-    trece('arata');
-  }
-  async function trimite(d, apoi, b) { if (await o.trimite(d, b)) trece(apoi); }
-  function peViu(e) { trimite({ viu: true }, 'viu', e.currentTarget); }
-
-  const punct = e => {
-    const r = canvas.getBoundingClientRect(), k = F.w / r.width;
-    return [((e.clientX - r.left) * k - AS.x) / AS.scala + M.LAT / 2, ((e.clientY - r.top) * k - AS.jos) / AS.scala + M.PODEA];
-  };
-  canvas.addEventListener('pointerdown', e => {
-    if (st === 'arata' || st === 'trimis') return;
-    e.preventDefault();
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* deget deja ridicat */ }
-    if (!atins) { atins = true; mar.lasa('demo'); deget = null; }
-    mar.prinde(e.pointerId, ...punct(e));
-    if (st === 'gata') { cadre = []; inceput = performance.now(); trece('scrie'); }
-  });
-  canvas.addEventListener('pointermove', e => mar.trage(e.pointerId, ...punct(e)));
-  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(n, e => mar.lasa(e.pointerId));
-  canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // fără mărire și fără derulare
-
-  // Până o atinge cineva, marioneta arată singură cum se face: un deget îi ridică mâna.
-  const I = t.faraMaini ? 6 : 4;
-  function arataCum(t1) {
-    if (!t0) t0 = t1;
-    const s = ((t1 - t0) / 1000) % 4.6 - 1;
-    if (s < 0 || s > 2.8) { if (deget) mar.lasa('demo'); deget = null; return; }
-    const k = Math.sin(Math.PI * s / 2.8);
-    if (!deget) mar.prinde('demo', mar.p.x[I], mar.p.y[I]);
-    if (t.faraMaini) mar.trage('demo', 87 + 26 * k, 131 - 26 * k); else mar.trage('demo', 92 + 24 * k, 94 - 64 * k);
-    deget = [mar.p.x[I], mar.p.y[I]];
-  }
-
-  trece('joc');
-  return {
-    el,
-    culori(l) { g.lumina(l); },
-    cadru(t1) {
-      if (st !== 'arata' && st !== 'trimis') {
-        if (!atins && st === 'joc') arataCum(t1);
-        let n = Math.min(6, Math.round((t1 - ultim) / 16.7));
-        if (n > 0) { ultim = t1; while (n--) mar.pas(); }
-        if (st === 'scrie') {
-          const s = (performance.now() - inceput) / 1000;
-          while (cadre.length < MAX * M.CADRE && cadre.length / M.CADRE <= s) cadre.push(mar.poza());
-          dunga.style.transform = `scaleX(${Math.max(0, 1 - s / MAX).toFixed(3)})`;
-          if (cadre.length >= MAX * M.CADRE) opreste();
-        }
-      }
-      g.cadru(t1);
-      if (deget && g.canvas.width) {
-        const x = g.x, k = g.canvas.width / F.w;
-        x.setTransform(k, 0, 0, k, 0, 0);
-        x.beginPath();
-        x.arc((deget[0] - M.LAT / 2) * AS.scala + AS.x, (deget[1] - M.PODEA) * AS.scala + AS.jos, 8, 0, 7);
-        x.fillStyle = 'rgba(255,255,255,.55)';
-        x.fill();
-        x.lineWidth = 1.2;
-        x.strokeStyle = '#a3262a';
-        x.stroke();
-      }
-    },
-  };
-}
-
-// Trei cuvinte de la care poate porni cineva fără idei.
-function idei(id, toana, litera) {
-  const C = TREI.continut, m = CARTE[id].m, tn = toana && C.TOANE.find(x => x.id === toana.id);
-  const simplu = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const cos = (a, b) => { let s = 0, x = 0, y = 0; for (const k in a) { s += a[k] * (b[k] || 0); x += a[k] * a[k]; } for (const k in b) y += b[k] * b[k]; return x && y ? s / Math.sqrt(x * y) : 0; };
-  let l = Object.keys(C.CUVINTE).map(c => [cos(C.CUVINTE[c], m), c]);
-  if (tn && tn.ex) l = tn.ex.map(c => [1, c]);
-  else if (litera) l = l.filter(x => simplu(x[1])[0] === simplu(litera));
-  else if (tn && tn.id === 'opus') l = l.sort((a, b) => a[0] - b[0]).slice(0, 10);
-  else l = l.sort((a, b) => b[0] - a[0]).slice(0, 10);
-  return l.map(x => [Math.random(), x[1]]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]);
-}
-
-const REGULI = () => h('details', { class: 'reguli-scurt' }, h('summary', {}, 'Cum se joacă'), h('ol', {},
-  h('li', {}, 'Fiecare breaslă are șase cărți cu imagini ciudate.'),
-  h('li', {}, 'O breaslă alege una, în secret, și o arată prin trei indicii: un cuvânt, o culoare și o mimă.'),
-  h('li', {}, 'Celelalte pun momeli: cărți de-ale lor care se potrivesc și ele.'),
-  h('li', {}, 'Cărțile se amestecă, iar fiecare votează cartea pe care o crede adevărată.'),
-  h('li', {}, 'Fiecare vot e un punct: al breslei tale, dacă ai găsit cartea, ori al celei care te-a păcălit. Breasla de pe scenă câștigă cel mai mult când o găsesc cam jumătate.')));
-const indicii = m => h('div', { class: 'indicii' }, h('b', {}, m.cuvant), m.culori.map(c => h('i', { style: 'background:' + CULORI[c], title: c })), h('span', {}, m.culori.join(' și ')));
+const REGULI = deschis => h('details', { class: 'reguli-scurt', open: deschis }, h('summary', {}, 'Cum se joacă'), h('ul', {},
+  [['mima', 'Un om din echipă vede o carte cu un desen și o mimează în fața tuturor. Fără vorbe!'],
+    ['lumini', 'Colegii lui n-au văzut cartea. Ghicesc și ajută de pe telefon: unul dă luminile, altul sunetele, altul un cuvânt.'],
+    ['momeala', 'După mimă, celelalte echipe pun lângă ea cărți false, ca să vă păcălească: momelile.'],
+    ['vot', 'Votează toți, în afară de cine a mimat: care e cartea adevărată?'],
+    ['raspuns', 'Ai găsit-o: un punct pentru echipa ta și unul pentru echipa de pe scenă. Te-a păcălit o momeală: punctul e al echipei care a pus-o.']].map(([s, t]) => h('li', {}, semn(s), t)),
+  h('li', {}, semn('ochi'), 'Nu trebuie să știi Biblia: povestea cărții vine la sfârșit.')));
 const plus = n => (n ? '+' + n : '0');
 const panglica = t => (t ? h('p', { class: 'panglica' }, h('b', {}, 'Toana regelui: '), t.t) : null);
 const priviti = (titlu, ...rest) => h('section', { class: 'faza sus' }, h('h2', {}, titlu), rest);
+const dinScena = id => v.scena.oameni.find(p => p.id === id) || { id, nume: '…' };
+const mimii = () => lista(v.scena.mima.map(id => dinScena(id).nume));
+const multi = () => v.scena.mima.length > 1;
+const am = t => !!v.rol && v.rol.includes(t);
+// Indiciile rundei, pe scurt: culorile rozetei, sunetele și cuvântul.
+function amintire() {
+  const s = v.scena, sunete = Array.from(new Set((s.zgomote || []).filter(k => k !== null))).slice(0, 5);
+  return h('div', { class: 'amintire' }, s.petale ? h('span', { class: 'fasie' }, s.petale.map(c => h('i', { style: 'background:' + HEXURI[c] }))) : null, sunete.length ? h('span', { class: 'emo' }, sunete.map(k => SUNETE[k].e).join('')) : null, s.spus ? h('b', {}, '„' + s.spus + '”') : null);
+}
+
+// ——— pupitrele de pe scenă: luminile, sunetele și cuvântul ———
+// apasă pe loc, la atingere; tastatura merge și ea
+function clapa(o, f1, ...copii) {
+  let atins = 0;
+  const b = h('button', { type: 'button', ...o, onpointerdown: e => { atins = Date.now(); e.preventDefault(); f1(b); }, onclick: () => { if (Date.now() - atins > 700) f1(b); } }, copii);
+  return b;
+}
+const PUPITRE = {
+  lumini(viu) {
+    let ales = v.lumina === undefined ? null : v.lumina;
+    const l = NUME_CULORI.map((c, i) => clapa({ style: '--c:' + HEXURI[i], disabled: !viu }, () => { ales = i; vibreaza(12); arata(); iute('lumina', { c: i }); }, h('span', {}, c)));
+    const arata = () => l.forEach((b, i) => b.classList.toggle('ales', i === ales));
+    arata();
+    return h('div', { class: 'lumini' }, l);
+  },
+  sunete(viu) {
+    const t = v.scena.toana;
+    if (t && t.sala) return h('p', { class: 'sala-canta' }, 'Acum sunetele le face toată sala, cu gura. Dă-le tonul!');
+    let unul = t && t.unSunet && v.unSunet !== undefined ? v.unSunet : null;
+    const l = SUNETE.map((s, k) => clapa({ disabled: !viu }, b => {
+      if (unul !== null && unul !== k) { arataMesaj('Toana regelui: un singur fel de sunet.'); return; }
+      if (t && t.unSunet) { unul = k; l.forEach((x, i) => x.classList.toggle('oprit', i !== k)); }
+      b.classList.remove('bate');
+      void b.offsetWidth;
+      b.classList.add('bate');
+      vibreaza(18);
+      iute('sunet', { k });
+    }, h('i', { class: 'emo' }, s.e), h('span', {}, s.nume)));
+    if (unul !== null) l.forEach((x, i) => x.classList.toggle('oprit', i !== unul));
+    return h('div', { class: 'sunete' }, l);
+  },
+  cuvant(viu) {
+    const t = v.scena.toana, camp = h('input', { type: 'text', maxlength: '16', placeholder: 'un singur cuvânt', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', 'aria-label': 'Cuvântul', disabled: !viu });
+    const b = h('button', { class: 'mare', type: 'submit', disabled: !viu }, v.faza === 'cuvant' ? 'Acesta e cuvântul' : 'Îl trimit de pe acum');
+    return h('form', { class: 'cuvantul', onsubmit: async e => { e.preventDefault(); if (await fa('cuvant', { text: camp.value }, b)) { camp.blur(); if (v.faza === 'spectacol') pune(b, 'Trimis. Îl poți schimba'); } } }, t && t.la === 'cuvant' ? h('p', { class: 'nota' }, t.t) : null, camp, b);
+  },
+};
+const ROLUL = {
+  lumini: ['Tu dai luminile!', 'Atinge culoarea care crezi că se potrivește și toată sala se luminează așa. Nu strici nimic: o schimbi de câte ori vrei.'],
+  sunete: ['Tu faci sunetele!', 'Atinge un sunet și se aude în boxe. Pune-le la momentul potrivit.'],
+  cuvant: ['Tu spui cuvântul!', 'Un singur cuvânt: la ce te gândești când vezi mima. După mimă, îl spui cu voce tare.'],
+};
+const treburi = () => v.rol.filter(t => t !== 'mima');
 
 // ——— fazele ———
 const FAZE = {
   tabara() {
     const unde = bloc(() => [h('h2', {}, v.bresle ? ['Ești la ', BRESLE[v.eu.breasla].nume.slice(0, -1)] : 'Ești în tabără'),
-      h('p', {}, v.bresle ? (v.colegi.length ? ['Împreună cu ', lista(v.colegi.map(p => p.nume)), '.'] : 'Deocamdată ai breasla doar pentru tine.') : v.total < 3 ? 'Jocul merge de la trei oameni în sus. Mai cheamă pe cineva!' : `Sunteți ${v.total}, așa că fiecare joacă pentru sine. De la opt oameni în sus se fac bresle.`),
-      v.bresle ? h('div', { class: 'schimb-breasla' }, h('p', { class: 'eticheta' }, 'Vrei la altă breaslă?'), h('div', {}, v.marimi.map((n, b) => h('button', { type: 'button', class: b === v.eu.breasla ? 'ales' : '', style: '--b:' + BRESLE[b].culoare, onclick: e => fa('muta', { breasla: b }, e.currentTarget) }, stema(b), h('span', {}, BRESLE[b].nume), h('b', {}, n))))) : null]);
+      h('p', {}, v.bresle ? (v.colegi.length ? ['În echipă cu ', lista(v.colegi.map(p => p.nume)), '.'] : 'Deocamdată ai echipa doar pentru tine.') : v.total < 3 ? 'Jocul merge de la trei oameni în sus. Mai cheamă pe cineva!' : `Sunteți ${v.total}, așa că fiecare joacă pentru sine. De la șase oameni în sus se fac echipe.`),
+      v.bresle ? h('div', { class: 'schimb-breasla' }, h('p', { class: 'eticheta' }, 'Vrei în altă echipă?'), h('div', {}, v.marimi.map((n, b) => h('button', { type: 'button', class: b === v.eu.breasla ? 'ales' : '', style: '--b:' + BRESLE[b].culoare, onclick: e => fa('muta', { breasla: b }, e.currentTarget) }, stema(b), h('span', {}, BRESLE[b].nume), h('b', {}, n))))) : null]);
     let deschis = v.total < 3;
     const reglaje = bloc(() => {
       const r = v.reglaje;
@@ -393,168 +321,172 @@ const FAZE = {
       return h('div', { class: 'reglaje' }, h('h3', {}, 'Tu ții jocul'),
         h('button', { type: 'button', class: 'mare', disabled: v.total < 3, onclick: e => fa('gazda', { ce: 'porneste' }, e.currentTarget) }, v.total < 3 ? 'Mai trebuie oameni' : 'Pornește jocul'),
         h('details', { open: deschis, ontoggle: e => { deschis = e.target.open; } }, h('summary', {}, 'Reglaje și jucători de probă'),
-        h('div', { class: 'grup' }, h('span', {}, 'Bresle'), alege('cate', { n: 0 }, r.cate === 0, 'cât trebuie'), alege('cate', { n: 1 }, r.cate === 1, 'fără'), [3, 4, 5, 6].map(n => alege('cate', { n }, r.cate === n, n))),
-        h('div', { class: 'grup' }, h('span', {}, 'Ture'), alege('ture', { n: 1 }, v.ture === 1, 'una'), alege('ture', { n: 2 }, v.ture === 2, 'două')),
-        h('div', { class: 'grup' }, h('span', {}, 'Încălzire'), alege('incalzire', { da: true }, r.incalzire, 'da'), alege('incalzire', { da: false }, !r.incalzire, 'nu')),
+        h('div', { class: 'grup' }, h('span', {}, 'Echipe'), alege('cate', { n: 0 }, r.cate === 0, 'cât trebuie'), alege('cate', { n: 1 }, r.cate === 1, 'fără'), [3, 4, 5, 6].map(n => alege('cate', { n }, r.cate === n, n))),
+        h('div', { class: 'grup' }, h('span', {}, 'Ture'), alege('ture', { n: 1 }, v.ture === 1, 'una'), alege('ture', { n: 2 }, v.ture === 2, 'două'), alege('ture', { n: 3 }, v.ture === 3, 'trei')),
         h('div', { class: 'grup' }, h('span', {}, 'De probă'), h('button', { type: 'button', onclick: () => gazda('boti', { cati: 4 }) }, '+4 jucători'), h('button', { type: 'button', disabled: !r.boti, onclick: () => gazda('faraboti') }, 'fără ei'))));
     });
-    const pap = papusarie({
-      culori: [culoareaMea()], buton: 'Trimite dansul', gata: 'Dansează pe ecranul mare!',
-      text: 'Trage de marionetă cu degetele, chiar și cu două deodată. Când îți iese un dans, trimite-l pe ecranul mare.',
-      trimite: (d, b) => fa('salut', d, b),
-    });
+    let sarit = 0;
+    const animal = clapa({ class: 'salut' }, b => {
+      if (Date.now() - sarit < 500) return;
+      sarit = Date.now();
+      b.classList.remove('sare');
+      void b.offsetWidth;
+      b.classList.add('sare');
+      vibreaza(20);
+      iute('salut', {});
+    }, h('span', { class: 'emo' }, desenAnimal(v.eu.animal)), h('b', {}, 'Salută sala!'), h('span', {}, 'Apasă, iar animalul tău sare pe ecranul mare.'));
     return {
-      el: h('section', { class: 'faza' }, unde.el, reglaje.el, h('h3', { class: 'cu-loc' }, 'Până începe, joacă-te cu marioneta'), pap.el, REGULI()),
+      el: h('section', { class: 'faza' }, unde.el, reglaje.el, animal, REGULI(true)),
       schimba() {
         unde.arata(JSON.stringify([v.bresle, v.marimi, v.eu.breasla, v.colegi, v.total]));
         reglaje.arata(JSON.stringify([v.reglaje, v.ture, v.total < 3]));
-        const nou = antet(); // breasla se poate schimba
-        if (cap && cap.el.parentNode && cap.el.outerHTML !== nou.el.outerHTML) { cap.el.parentNode.replaceChild(nou.el, cap.el); cap = nou; pap.culori([culoareaMea()]); }
+        const nou = antet(); // echipa se poate schimba
+        if (cap && cap.el.parentNode && cap.el.outerHTML !== nou.el.outerHTML) { cap.el.parentNode.replaceChild(nou.el, cap.el); cap = nou; }
       },
-      cadru: pap.cadru,
     };
   },
 
-  reguli() {
-    const altii = v.colegi.filter(p => p.id !== eu()).map(p => p.nume);
-    return { el: priviti('Priviți ecranul mare', h('p', {}, solo() ? 'Regulile, într-o jumătate de minut. Fiecare joacă pentru sine.' : `Regulile, într-o jumătate de minut. Ești la ${laEi(v.echipa)}${altii.length ? ', cu ' + lista(altii) : ''}.`)) };
-  },
-
-  pregatire() {
-    let ales = null, pap = null;
-    const aleMele = () => TREBURI.filter(t => v.sarcini[t].includes(eu()));
-    const facuta = t => (t === 'mima' ? v.sarcini.mima.every(x => v.scena.mime.includes(x)) : t === 'culoare' ? !!v.scena.culori : !!v.scena[t]);
-    const curenta = () => (!v.scena.carte ? 'carte' : ales || aleMele().find(t => v.potFi.includes(t)) || null);
-
-    const rol = bloc(() => {
-      const r = aleMele();
-      return solo() ? [h('h2', {}, 'Pregătește-ți scena'), h('p', {}, 'O carte și trei indicii pentru ea. Aproape, dar nu perfect: câștigi cel mai mult când te găsesc cam jumătate.')]
-        : [h('h2', {}, 'Rolul tău: ', lista(r.map(t => ROL[t])) || 'ajutor'), h('p', {}, r.length ? `Runda aceasta ${lista(r.map(t => CE_FACE[t]))}. Ajutați-vă între voi, în șoaptă.` : 'Ajută-ți breasla cu idei, în șoaptă.')];
-    });
-    const pastile = bloc(() => h('div', { class: 'pastile' }, TREBURI.map(t => {
-      const eAMea = aleMele().includes(t), gata = facuta(t), merge = gata && eAMea && t !== 'carte';
-      return h('button', { type: 'button', class: (gata ? 'gata ' : '') + (eAMea ? 'mea ' : '') + (curenta() === t ? 'acum' : ''), disabled: !merge, onclick: () => { ales = t; schimba(); } },
-        h('i'), h('b', {}, LUCRU[t]), solo() ? null : h('span', {}, lista(v.sarcini[t].map(id => (id === eu() ? 'tu' : coleg(id).nume)))));
-    })));
-
-    const sus = (titlu, ...text) => h('div', { class: 'alese' }, cartea(v.scena.carte), h('div', {}, h('h3', {}, titlu), text));
-    const PANOURI = {
-      carte() {
-        const pot = v.potFi.includes('carte');
-        const capitan = lista(v.sarcini.carte.map(id => coleg(id).nume));
-        const buton = id => (pot ? { text: zi('Aceasta e cartea mea', 'Aceasta e cartea noastră'), f: b => fa('carte', { carte: id }, b) } : { text: 'O propun', f: b => fa('propune', { carte: id }, b) });
-        return [h('h3', {}, pot ? 'Alege cartea pe care ' + zi('o arăți', 'o arătați') : `Cartea o alege ${capitan}`), h('p', { class: 'nota' }, pot ? 'Atinge o carte ca s-o vezi mare. ' + zi('Ceilalți', 'Celelalte bresle') + ' nu trebuie s-o afle.' : 'Atinge o carte ca s-o vezi mare și s-o propui.'), mana(buton)];
-      },
-      cuvant() {
-        const camp = h('input', { type: 'text', maxlength: '16', value: v.scena.cuvant || '', placeholder: v.litera ? v.litera + '…' : 'un singur cuvânt', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', 'aria-label': 'Cuvântul' });
-        const loc = h('div', { class: 'idei' });
-        const da = () => pune(loc, idei(v.scena.carte, v.toana, v.litera).map(c => h('button', { type: 'button', onclick: () => { camp.value = c; } }, c)), h('button', { type: 'button', class: 'alt', 'aria-label': 'Alte idei', onclick: da }, '↻'));
-        pune(loc, h('button', { type: 'button', class: 'alt', onclick: da }, 'Nu-mi vine nimic'));
-        const b = h('button', { class: 'mare', type: 'submit' }, 'Acesta e cuvântul');
-        return h('form', { onsubmit: async e => { e.preventDefault(); if (await fa('cuvant', { text: camp.value }, b)) { ales = null; camp.blur(); schimba(); } } },
-          sus('Un singur cuvânt', h('p', {}, 'Nu spune ce se vede pe carte. Spune la ce te duce cu gândul.')), camp, loc, b);
-      },
-      culoare() {
-        const cate = v.toana && v.toana.culori ? v.toana.culori : 1;
-        let alese = (v.scena.culori || []).slice();
-        const butoane = Object.keys(CULORI).map(c => h('button', { type: 'button', 'data-c': c, style: '--c:' + CULORI[c], onclick: () => alege(c) }, h('span', {}, c)));
-        const b = cate > 1 ? h('button', { type: 'button', class: 'mare', onclick: e => trimite(e.currentTarget) }, 'Acestea sunt culorile') : null;
-        const deseneaza = () => butoane.forEach(x => { const k = alese.indexOf(x.dataset.c); x.classList.toggle('ales', k >= 0); x.dataset.nr = k >= 0 && cate > 1 ? k + 1 : ''; });
-        const trimite = async x => { if (await fa('culoare', { culori: alese }, x)) { ales = null; schimba(); } else { alese = []; deseneaza(); } };
-        const alege = c => { alese = cate === 1 ? [c] : alese.includes(c) ? alese.filter(x => x !== c) : alese.concat(c).slice(-cate); deseneaza(); if (cate === 1) trimite(); };
-        deseneaza();
-        return [sus(cate > 1 ? 'Alege două culori' : 'Alege culoarea', h('p', {}, v.toana && v.toana.schimba ? 'Lumina scenei începe cu prima și trece la a doua.' : 'Cu ea se luminează scena. Poate fi una de pe carte ori una care doar i se potrivește.')), h('div', { class: 'culori' }, butoane), b];
-      },
-      mima() {
-        pap = papusarie({ toana: v.toana && v.toana.la === 'mima' ? v.toana : null, culori: v.scena.culori ? v.scena.culori.map(c => CULORI[c]) : null, viu: !(v.toana && v.toana.viu === false), trimite: async (d, b) => { ales = 'mima'; const da = await fa('mima', d, b); if (!da) ales = null; return da; }, apoi: solo() ? null : () => { ales = null; schimba(); } });
-        setTimeout(() => { const y = panou.el.getBoundingClientRect().top + scrollY - 62; if (scrollY < y) scrollTo({ top: y, behavior: 'smooth' }); }, 60); // scena întreagă, cu butoane cu tot
-        const toana = v.toana && v.toana.la === 'mima' ? h('p', {}, h('b', { class: 'rosu' }, 'Toana regelui: '), v.toana.t) : null; // panglica de sus rămâne în afara ecranului
-        return [sus('Mimează cartea', h('p', {}, 'Doar cât să ghicească unii. Fără litere și fără cifre.'), toana), pap.el];
-      },
-      gata() {
-        const lipsa = TREBURI.filter(t => !facuta(t)), sc = v.scena;
-        const AJUT = { cuvant: 'Scriu eu cuvântul', culoare: 'Aleg eu culoarea', mima: 'Fac eu mima' };
-        return [sus(lipsa.length ? 'Ai terminat' : 'Totul e gata', h('p', {}, lipsa.length ? `Se mai așteaptă ${lista(lipsa.map(t => LUCRU[t]))}.` : zi('Așteaptă-i pe ceilalți și nu te trăda.', 'Așteptați-i pe ceilalți și nu vă trădați.')),
-          h('div', { class: 'indicii' }, sc.cuvant ? h('b', {}, sc.cuvant) : null, (sc.culori || []).map(c => h('i', { style: 'background:' + CULORI[c] })))),
-        v.potFi.filter(t => AJUT[t]).map(t => h('button', { type: 'button', class: 'mare', onclick: () => { ales = t; schimba(); } }, AJUT[t]))];
+  // Tutorialul: aceleași cuvinte ca pe ecranul mare, iar la jumătate un vot adevărat.
+  tutorial() {
+    const tu = v.tutorial, spune = SPUNE[solo() ? 'singuri' : 'echipe'], p = TREI.continut.PILDE[tu.pilda];
+    const de = tu.pasi.map((_, i) => tu.pasi.slice(0, i).reduce((a, b) => a + b, 0));
+    const el = h('section', { class: 'faza sus tutorial' });
+    let pas = -1, locuri = [];
+    const bine = () => v.vot !== null && tu.carti[v.vot] === p.carte;
+    const votul = () => {
+      locuri = tu.carti.map((id, k) => alegere(id, { litera: LITERE[k], eticheta: 'votul tău', f: e => fa('vot', { k }, e.currentTarget) }));
+      return [h('h2', {}, 'Care e cartea adevărată?'), h('p', {}, 'Atinge-o pe cea care crezi că s-a mimat.'), h('div', { class: 'mana n4' }, locuri)];
+    };
+    const SEMN = ['mima', 'lumini', 'momeala', 'vot', 'raspuns', 'ochi', 'mima'];
+    const arata = k => {
+      if (k === 3) return votul();
+      const text = spune[k].map(t => h('p', { class: k === 4 || k === 6 ? '' : 'tare' }, t)), semnul = semn(SEMN[k], 'urias');
+      if (k === 6) return h('div', { class: 'spus-tel' }, semnul, text, h('h2', {}, INCALZIRI[tu.incalzire] + '!'));
+      return h('div', { class: 'spus-tel' }, semnul, k === 4 ? h('h2', { class: bine() ? 'bine' : '' }, v.vot === null ? 'Data viitoare, votează!' : bine() ? 'Ai găsit-o!' : 'Te-a păcălit o momeală!') : null,
+        text, k === 1 ? h('p', {}, solo() ? 'lumina, sunetul și un cuvânt.' : 'unul dă lumina, altul sunetul, altul un cuvânt.') : null, h('p', { class: 'nota' }, 'Priviți ecranul mare.'));
+    };
+    // La lumină și la încălzire, telefoanele din sală se aprind odată cu ecranul mare.
+    let aprinsa = null;
+    const viteza = TREI.continut.TUTORIAL[0] / tu.pasi[0]; // la probele grăbite
+    const lumina = c => { if (c === aprinsa) return; aprinsa = c; document.body.classList.toggle('lampa', c !== null); document.body.style.backgroundColor = c === null ? '' : HEXURI[c]; };
+    return {
+      get treaba() { return pas === 3; },
+      el,
+      schimba() { locuri.forEach((l, k) => l.classList.toggle('votata', v.vot === k)); },
+      cadru() {
+        const t = ora() - v.la;
+        let k = 0;
+        while (k < de.length - 1 && t >= de[k + 1]) k++;
+        const ms = (t - de[k]) * viteza;
+        lumina(k === 1 && ms > 1500 ? NUME_CULORI.indexOf(p.lumina) : k === 6 && ms > 1500 ? Math.floor(ms / 800) % 7 : null);
+        if (k === pas) return;
+        pas = k;
+        locuri = [];
+        pune(el, arata(k));
+        this.schimba();
+        stinge();
+        if (k === 3) vibreaza(60);
       },
     };
-    const panou = bloc(t => { if (t !== 'mima') pap = null; return PANOURI[t](); });
+  },
 
-    const schimb = bloc(() => {
-      const altii = v.colegi.filter(p => p.id !== eu());
-      if (solo() || !altii.length || aleMele().some(facuta)) return [];
-      const rolurile = id => lista(TREBURI.filter(t => v.sarcini[t].includes(id)).map(t => ROL[t])) || 'ajutor';
-      return h('button', { type: 'button', class: 'usor', onclick: () => deschideFoaia(h('div', { class: 'lista-foaie' }, h('h2', {}, 'Cu cine schimbi rolul?'), h('p', {}, 'Vorbiți întâi între voi.'),
-        altii.map(p => h('button', { type: 'button', onclick: async e => { if (await fa('schimba', { cu: p.id, iau: !!(p.bot || p.lipsa) }, e.currentTarget)) inchideFoaia(); } }, om(p, culoareaMea()), h('b', {}, p.nume), h('span', {}, rolurile(p.id)))))) }, 'Schimb rolul cu cineva');
-    });
-
-    let pas = null;
-    function schimba() {
-      const t = curenta();
-      if (pas !== null && pas !== (t || 'gata')) inchideFoaia(); // cartea mărită ține de pasul dinainte
-      pas = t || 'gata';
-      rol.arata(JSON.stringify(v.sarcini));
-      pastile.arata(JSON.stringify([v.sarcini, v.scena, t]));
-      const cheie = { carte: [v.mana, v.sugestii, v.potFi.includes('carte')], cuvant: [v.scena.carte], culoare: [v.scena.carte], mima: [v.scena.carte] };
-      panou.arata((t || 'gata') + JSON.stringify(t ? cheie[t] : [v.scena, v.potFi]), t || 'gata');
-      if (pap && v.scena.culori) pap.culori(v.scena.culori.map(c => CULORI[c]));
-      schimb.arata(JSON.stringify([v.sarcini, v.colegi, v.scena]));
+  // Culisele: cine mimează își alege cartea, iar colegii află ce au de făcut.
+  culise() {
+    if (am('mima')) {
+      const panou = bloc(() => {
+        const altii = v.colegi.filter(p => p.id !== eu() && !v.scena.mima.includes(p.id) && !p.lipsa);
+        if (!v.vazut) return [semn('mima', 'semn-mare'), h('h2', {}, multi() ? 'Voi mimați!' : 'Tu mimezi!'), h('p', { class: 'tare' }, multi() ? ['Împreună cu ', h('b', {}, lista(v.scena.mima.filter(id => id !== eu()).map(id => dinScena(id).nume))), '. Veniți în fața tuturor!'] : 'Vino în fața tuturor!'), panglica(v.scena.toana), v.scena.toana && v.scena.toana.la === 'mima' ? h('p', { class: 'nota' }, multi() ? 'Așa trebuie să mimați de data aceasta.' : 'Așa trebuie să mimezi de data aceasta.') : null,
+          h('button', { type: 'button', class: 'mare', onclick: e => fa('urc', {}, e.currentTarget) }, 'Arată-mi cărțile'),
+          !solo() && altii.length ? h('button', { type: 'button', class: 'usor', onclick: () => deschideFoaia(h('div', { class: 'lista-foaie' }, h('h2', {}, 'Cine mimează în locul tău?'), h('p', {}, 'Întreabă întâi. Tu primești rolul celuilalt.'),
+            altii.map(p => h('button', { type: 'button', onclick: async e => { if (await fa('schimba', { cu: p.id }, e.currentTarget)) inchideFoaia(); } }, om(p, culoareaMea()), h('b', {}, p.nume), h('span', {}, lista(['lumini', 'sunete', 'cuvant'].filter(t => v.scena[t].includes(p.id)).map(t => FACE[t])))))))}, 'Dau rolul altcuiva') : null];
+        return [h('h2', {}, multi() ? 'Alegeți o carte' : 'Alege o carte'), h('p', {}, multi() ? 'Pe aceasta o mimați împreună. N-o arătați nimănui!' : 'Pe aceasta o mimezi. N-o arăta nimănui!'), panglica(v.scena.toana),
+          h('div', { class: 'mana oferta' }, v.oferta.map(id => { const l = alegere(id, { clasa: v.carte === id ? 'votata' : '', eticheta: 'aceasta', f: e => fa('alege', { carte: id }, e.currentTarget) }); l.appendChild(h('p', {}, CARTE[id].alt)); return l; })),
+          h('button', { type: 'button', class: 'mare', disabled: !v.carte, onclick: e => fa('gata', {}, e.currentTarget) }, v.carte ? (multi() ? 'Suntem gata, începem!' : 'Sunt gata, încep!') : 'Atinge întâi o carte'),
+          h('p', { class: 'nota' }, `Fără vorbe, fără litere și fără cifre. Când ${zi('ajutorul nimerește', 'colegii nimeresc')} o lumină ori un sunet, dă din cap că da.`)];
+      });
+      return { treaba: true, el: h('section', { class: 'faza' }, panou.el), schimba() { panou.arata(JSON.stringify([v.vazut, v.carte, v.scena, v.colegi])); } };
     }
-    return { treaba: true, el: h('section', { class: 'faza pregatire' }, rol.el, panglica(v.toana), pastile.el, panou.el, schimb.el), schimba, cadru(t) { if (pap) pap.cadru(t); } };
+    if (v.rol.length) {
+      const panou = bloc(() => {
+        const t = treburi();
+        return [h('h2', {}, t.length > 1 ? 'Tu ajuți scena!' : ROLUL[t[0]][0]), h('p', { class: 'tare' }, `N-ai văzut cartea și nici nu trebuie. Uită-te la ${mimii()} și ghicește.`),
+          t.length > 1 ? h('ul', { class: 'treburi' }, t.map(x => h('li', {}, semn(x), h('div', {}, h('b', {}, FACE[x]), h('span', {}, ROLUL[x][1]))))) : h('p', {}, ROLUL[t[0]][1]), panglica(v.scena.toana), t.length === 1 ? PUPITRE[t[0]](false) : null];
+      });
+      return { treaba: true, el: h('section', { class: 'faza culise-ajutor' }, panou.el), schimba() { panou.arata(JSON.stringify([v.rol, v.scena])); } };
+    }
+    return { el: priviti(solo() ? `Urcă pe scenă ${mimii()}` : `Urcă pe scenă ${echipa(v.scena.echipa).nume}`, h('p', { class: 'tare' }, `${multi() ? 'Mimează împreună' : 'Mimează'} ${mimii()}. Priviți în față, nu în telefon!`)) };
   },
 
-  scena() {
-    const m = v.masa;
-    if (m.viu.includes(eu())) return { treaba: true, el: h('section', { class: 'faza sus' }, h('h2', {}, 'Acum mimezi tu'), h('p', {}, 'Lângă ecran, fără sunete și fără litere. Ai 20 de secunde.'), h('div', { class: 'carte-mijloc' }, carte(m.carte))) };
-    if (!m.casa && m.echipa === v.echipa.nr) return { el: priviti(zi('Ești pe scenă', 'Sunteți pe scenă'), h('p', {}, zi('Privește ecranul mare și nu te trăda.', 'Priviți ecranul mare și nu vă trădați, nici măcar cu un zâmbet.')), h('div', { class: 'carte-mijloc mic' }, carte(m.carte))) };
-    return { el: priviti('Priviți ecranul mare', h('p', {}, m.casa ? 'O rundă de încălzire, fără puncte. Indiciile le dă jocul.' : `Pe scenă: ${echipa(m.echipa).nume}. Un cuvânt, o culoare și o mimă.`)) };
+  spectacol() {
+    if (am('mima')) return { treaba: true, el: h('section', { class: 'faza sus mimez' }, h('h2', {}, multi() ? 'Mimați!' : 'Mimează!'), h('p', {}, 'Lasă telefonul jos: ai nevoie de mâini.'), panglica(v.scena.toana), h('div', { class: 'carte-mijloc' }, carte(v.carte)), h('p', { class: 'nota desen' }, CARTE[v.carte].alt)) };
+    if (v.rol.length) {
+      const t = treburi();
+      return { treaba: true, el: h('section', { class: 'faza pupitru cu' + t.length }, t.length === 1 && t[0] === 'cuvant' ? [h('h2', {}, 'Ce crezi că e pe carte?'), h('p', {}, `Uită-te la ${mimii()} și scrie un cuvânt. Îl spui cu voce tare după mimă.`)] : null, t.map(x => PUPITRE[x](true))) };
+    }
+    return lampa(() => null);
+  },
+  bis() {
+    if (v.rol.length) return { el: priviti('Bis!', h('p', {}, am('mima') ? 'Încă o dată, de două ori mai repede!' : 'Luminile și sunetele se repetă singure. Priviți scena!')) };
+    return lampa(() => { // luminile din spectacol, de două ori mai repede
+      const t = (ora() - (v.pana - v.durata / 2)) * 2;
+      let c = null;
+      for (const [ms, k] of v.film) if (ms <= t) c = k;
+      return c;
+    });
+  },
+
+  cuvant() {
+    if (am('mima')) return { el: priviti('Bravo!', h('p', {}, 'Nu spune nimănui ce era pe carte. Nici măcar cu un zâmbet.')) };
+    if (!v.potSpune && !(am('cuvant') && !v.scena.spus)) return { el: priviti('Ascultați cuvântul', h('p', {}, 'E ultimul indiciu.')) };
+    const form = PUPITRE.cuvant(true), el = h('section', { class: 'faza' }, h('h2', {}, 'Acum, cuvântul!'), h('p', { class: 'tare' }, 'Spune-l tare și scrie-l aici. Unul singur, fără nume proprii.'), form);
+    return { treaba: true, el, schimba() { if (v.scena.spus) { pune(el, h('h2', {}, '„' + v.scena.spus + '”'), h('p', {}, 'S-a spus. Acum se pun momelile.')); this.treaba = false; } } };
   },
 
   momeala() {
-    const m = v.masa;
-    if (v.echipa.nr === m.echipa) return { el: h('section', { class: 'faza sus' }, h('h2', {}, zi('Nu te trăda!', 'Nu vă trădați!')), h('p', {}, `Ceilalți caută acum în cărțile lor câte una care să semene cu ${zi('a ta', 'a voastră')}.`), indicii(m), h('div', { class: 'carte-mijloc mic' }, carte(m.carte))) };
-    const panou = bloc(() => {
-      const mai = v.cate - v.momeli.length;
-      if (mai <= 0) return [h('h2', {}, v.cate > 1 ? 'Momelile sunt puse' : 'Momeala e pusă'), h('p', {}, 'Acum se amestecă toate cărțile.'), h('div', { class: 'puse' }, v.momeli.map(id => cartea(id)))];
-      const pot = v.potAlege, cine = coleg(v.alege).nume;
-      return [h('h2', {}, v.cate > 1 ? `Pune ${mai === 1 ? 'încă o momeală' : 'două momeli'}` : 'Pune o momeală'),
-        h('p', {}, pot ? 'Care dintre cărțile ' + zi('tale', 'voastre') + ' se potrivește cu indiciile? Fiecare om păcălit e un punct pentru ' + zi('tine.', 'voi.') : `Runda aceasta alege ${cine}. Atinge o carte ca s-o propui.`),
-        mana(id => (pot ? { text: 'Pun momeala aceasta', f: b => fa('momeala', { carte: id }, b) } : { text: 'O propun', f: b => fa('propune', { carte: id }, b) }))];
-    });
-    let puse = null;
-    return { treaba: true, el: h('section', { class: 'faza' }, indicii(m), panou.el), schimba() {
-      if (puse !== null && puse !== v.momeli.length) inchideFoaia();
-      puse = v.momeli.length;
-      panou.arata(JSON.stringify([v.mana, v.sugestii, v.momeli, v.potAlege, v.alege]));
-    } };
+    if (!v.momeala) return { el: priviti('Se pun momelile', h('p', {}, am('mima') ? 'Celelalte echipe caută cărți care seamănă cu a ta. Nu te trăda!' : `${solo() ? 'Ceilalți caută' : 'Celelalte echipe caută'} cărți care seamănă cu ce s-a mimat. Apoi votezi și tu.`), amintire()) };
+    const cate = v.momeala.cate;
+    let alese = (v.momeala.alese[eu()] || []).slice();
+    const locuri = v.momeala.carti.map(id => alegere(id, { eticheta: 'momeala ta', f: () => {
+      alese = alese.includes(id) ? alese.filter(x => x !== id) : alese.concat(id).slice(-cate);
+      deseneaza();
+      fa('momeala', { carti: alese });
+    } }));
+    const spune = h('p');
+    function deseneaza() {
+      locuri.forEach((l, i) => {
+        const id = v.momeala.carti[i];
+        l.classList.toggle('votata', alese.includes(id));
+        pune(l.querySelector('.cine'), Object.keys(v.momeala.alese).filter(p => p !== eu() && v.momeala.alese[p].includes(id)).map(p => om(coleg(p), culoareaMea())));
+      });
+      pune(spune, alese.length >= cate ? (solo() ? 'Gata. Te poți răzgândi cât mai e timp.' : 'Gata. Se pun cele alese de cei mai mulți din echipă.') : cate > 1 ? `Alege ${alese.length ? 'încă una' : 'două'}. Fiecare om păcălit e un punct pentru ${zi('tine', 'voi')}.` : `Atinge una. Fiecare om păcălit e un punct pentru ${zi('tine', 'voi')}.`);
+    }
+    return { treaba: true, el: h('section', { class: 'faza' }, amintire(), h('h2', {}, cate > 1 ? 'Ce momeli îi păcălesc?' : 'Ce momeală îi păcălește?'), spune, h('div', { class: 'mana' }, locuri)), schimba: deseneaza };
   },
 
   vot() {
     const m = v.masa;
-    if (v.direct) { // breasla de pe scenă vede voturile pe măsură ce vin
-      const randuri = m.carti.map((id, k) => h('li', { class: k === v.real ? 'noi' : '' }, h('span', { class: 'lit' }, LITERE[k]), carte(id), h('div', {}, h('i'), k === v.real ? h('span', {}, zi('cartea ta', 'cartea voastră')) : null), h('b')));
-      return { el: h('section', { class: 'faza' }, h('h2', {}, zi('Nu te trăda!', 'Nu vă trădați!')), h('p', {}, `Doar ${zi('tu vezi', 'voi vedeți')} cum se votează. Cel mai bine e când ${zi('te', 'vă')} găsesc cam jumătate.`), h('ul', { class: 'direct' }, randuri)),
+    if (v.direct) { // cine a mimat vede voturile pe măsură ce vin
+      const randuri = m.carti.map((id, k) => h('li', { class: k === v.real ? 'noi' : '' }, h('span', { class: 'lit' }, LITERE[k]), carte(id), h('div', {}, h('i'), k === v.real ? h('span', {}, multi() ? 'cartea voastră' : 'cartea ta') : null), h('b')));
+      return { el: h('section', { class: 'faza' }, h('h2', {}, 'Nu te trăda!'), h('p', {}, 'Doar tu vezi cum se votează. Privește cu față de piatră.'), h('ul', { class: 'direct' }, randuri)),
         schimba() { const tot = Math.max(4, v.direct.reduce((a, b) => a + b, 0)); randuri.forEach((r, k) => { r.querySelector('i').style.width = v.direct[k] / tot * 100 + '%'; r.querySelector('b').textContent = v.direct[k]; }); } };
     }
     const spune = h('p');
     const locuri = m.carti.map((id, k) => {
       const aMea = v.aleNoastre.includes(k);
-      return h('button', { type: 'button', class: 'loc' + (aMea ? ' anoastra' : ''), 'aria-label': `Cartea ${LITERE[k]}: ${CARTE[id].alt}`, onclick: () => mareste(m.carti, k, (_, i) => (v.aleNoastre.includes(i) ? { text: zi('Aceasta e momeala ta', 'Aceasta e momeala voastră'), oprit: true, f() {} } : { text: v.vot === i ? 'Votul tău e aici' : `Votez cartea ${LITERE[i]}`, f: b => (v.vot === i ? true : fa('vot', { k: i }, b)) }), i => LITERE[i]) },
-        carte(id, LITERE[k]), h('span', { class: 'eticheta-vot' }, aMea ? zi('a ta', 'a voastră') : 'votul tău'));
+      return alegere(id, { litera: LITERE[k], clasa: aMea ? 'anoastra' : '', oprit: aMea, eticheta: aMea ? zi('momeala ta', 'momeala voastră') : 'votul tău', f: e => fa('vot', { k }, e.currentTarget) });
     });
-    return { treaba: true, el: h('section', { class: 'faza' }, indicii(m), h('h2', {}, 'Care e cartea adevărată?'), spune, h('div', { class: 'mana n' + m.carti.length }, locuri)),
+    return { treaba: true, el: h('section', { class: 'faza' }, amintire(), h('h2', {}, 'Care e cartea adevărată?'), spune, h('div', { class: 'mana n' + m.carti.length }, locuri)),
       schimba() {
         locuri.forEach((l, k) => l.classList.toggle('votata', v.vot === k));
-        pune(spune, v.vot === null ? 'Atinge o carte ca s-o vezi mare și s-o votezi.' : `Ai votat ${LITERE[v.vot]}. Te poți răzgândi până se stinge lumânarea.`, v.dublu ? h('b', {}, ' Votul tău cântărește cât două, fiindcă sunteți mai puțini.') : null);
+        pune(spune, v.vot === null ? 'Atinge-o pe cea care crezi că s-a mimat.' : `Ai votat ${LITERE[v.vot]}. Te poți răzgândi cât mai e timp.`, v.dublu ? h('b', {}, ' Votul tău cântărește cât două, fiindcă sunteți mai puțini.') : null);
       } };
   },
 
-  balanta() {
-    const m = v.masa, r = v.rezultat, peScena = !m.casa && m.echipa === v.echipa.nr;
+  dezvaluire() {
+    const m = v.masa, r = v.rezultat;
     let batai = v.aplauze || 0, deTrimis = 0, timer = null, aratat = false;
     const cat = h('span', {}, '');
-    const palme = m.casa || peScena ? null : h('button', { type: 'button', class: 'palme', onclick: () => {
+    const palme = am('mima') ? null : h('button', { type: 'button', class: 'palme', onclick: () => {
       if (batai >= 10) return;
       batai++;
       deTrimis++;
@@ -564,37 +496,35 @@ const FAZE = {
       scrie();
       if (!timer) timer = setTimeout(() => { const n = deTrimis; deTrimis = 0; timer = null; fa('aplauze', { n }); }, 320);
     } }, h('i', {}, '👏'), h('b', {}, 'Aplaudă mima'), cat);
-    const scrie = () => { pune(cat, batai >= 10 ? 'Ajunge, au auzit!' : batai ? `${batai} din 10` : 'Cine strânge cele mai multe aplauze ia un titlu la sfârșit.'); };
+    const scrie = () => { pune(cat, batai >= 10 ? 'Ajunge, s-a auzit!' : batai ? `${batai} din 10` : 'Mima cu cele mai multe aplauze ia un titlu la sfârșit.'); };
     scrie();
-    const el = priviti('Priviți balanța', h('p', {}, 'Întâi ies la iveală momelile, apoi cartea adevărată.'));
+    const el = priviti('Priviți ecranul mare', h('p', {}, 'Întâi ies la iveală momelile, apoi cartea adevărată.'));
     function arata() {
-      const p = r.plus, bine = v.vot === r.real;
+      const p = r.plus, bine = v.vot === r.real, alCui = v.vot === null ? null : m.ale[v.vot];
       let titlu, text;
-      if (peScena) {
-        titlu = p.scena ? 'Bine jucat!' : r.gasit ? 'Prea ușor' : 'Prea greu';
-        text = !r.total ? 'N-a votat nimeni.' : `${r.gasit === 1 ? 'Un vot a fost' : cuDe(r.gasit, 'vot', 'voturi') + ' au fost'} pentru cartea ${zi('ta', 'voastră')}, din ${r.total}.`;
+      if (am('mima')) {
+        titlu = r.gasit ? `${multi() ? 'V-au' : 'Te-au'} înțeles ${r.gasit} din ${r.total}!` : 'Momelile au câștigat';
+        text = 'Cartea adevărată era ' + LITERE[r.real] + '.';
       } else {
-        titlu = v.vot === null ? 'N-ai votat' : bine ? 'Ai găsit-o!' : 'Te-a prins o momeală';
-        text = bine ? 'Cartea ' + LITERE[r.real] + ' era cea adevărată.' : v.vot === null ? 'Data viitoare, alege până se stinge lumânarea.' : m.casa ? 'Cartea adevărată era ' + LITERE[r.real] + '.' : `Ai votat cartea pusă de ${laEi(echipa(m.ale[v.vot]))}.`;
+        titlu = v.vot === null ? 'N-ai votat' : bine ? 'Ai găsit-o!' : 'Te-a păcălit o momeală!';
+        text = bine ? 'Cartea ' + LITERE[r.real] + ' era cea adevărată.' : v.vot === null ? 'Data viitoare, alege cât mai e timp.' : alCui === null ? 'Ai votat o carte pusă de joc.' : `Ai votat cartea pusă de ${laEi(echipa(alCui))}.`;
       }
-      const randuri = m.casa ? [h('li', {}, 'A fost o încălzire. De acum se pun și punctele.')] : [
-        peScena ? h('li', {}, h('span', {}, 'De pe scenă'), h('b', {}, plus(p.scena))) : null,
-        !peScena ? h('li', {}, h('span', {}, zi('Pentru votul tău', 'Pentru voturile voastre bune')), h('b', {}, plus(p.gasite))) : null,
-        !peScena ? h('li', {}, h('span', {}, 'De la cei păcăliți de momeală'), h('b', {}, plus(p.pacalit))) : null,
-        h('li', {}, h('span', {}, zi('Runda aceasta', v.echipa.nume) + (r.mult > 1 ? ' (puncte duble)' : '')), h('b', {}, plus(p.tot)))];
-      pune(el, h('h2', { class: bine || (peScena && p.scena) ? 'bine' : '' }, titlu), h('p', {}, text), h('ul', { class: 'socoteala' }, randuri), palme);
+      const rand = (t, n) => (n ? h('li', {}, h('span', {}, t), h('b', {}, plus(n))) : null);
+      pune(el, h('h2', { class: bine || (am('mima') && r.gasit) ? 'bine' : '' }, titlu), h('p', {}, text),
+        h('ul', { class: 'socoteala' }, rand(zi('Pentru votul tău', 'Pentru voturile bune din echipă'), p.gasite), rand('Pentru scena voastră', p.scena), rand('De la cei păcăliți de voi', p.pacalit),
+          h('li', {}, h('span', {}, zi('Runda aceasta', v.echipa.nume) + (r.mult > 1 ? ' (puncte duble)' : '')), h('b', {}, plus(p.tot)))), palme);
     }
     return { el, cadru() { if (!aratat && ora() >= v.dezvaluit) { aratat = true; arata(); vibreaza(40); } } };
   },
 
   clasament() {
-    const l = v.echipe.slice().sort((a, b) => b.puncte - a.puncte), loc = l.findIndex(e => e.nr === v.echipa.nr) + 1;
-    return { el: priviti(`Locul ${loc} din ${l.length}`, h('ul', { class: 'socoteala clas' }, l.map(e => h('li', { class: e.nr === v.echipa.nr ? 'noi' : '', style: '--b:' + e.culoare }, h('span', {}, e.nume), h('b', {}, e.puncte)))), v.tura < v.ture ? h('p', {}, 'În tura a doua punctele sunt duble.') : null) };
+    const l = inOrdine(v.echipe), eu1 = l.find(e => e.nr === v.echipa.nr), loc = 1 + l.findIndex(e => laEgal(e, eu1));
+    return { el: priviti(`Locul ${loc} din ${l.length}`, h('ul', { class: 'socoteala clas' }, l.map(e => h('li', { class: e.nr === v.echipa.nr ? 'noi' : '', style: '--b:' + e.culoare }, h('span', {}, e.nume), h('b', {}, e.puncte)))), v.tura >= v.ture ? null : h('p', {}, (v.tura === 1 ? 'În tura următoare, fiecare scenă primește o regulă ciudată de la rege.' : '') + (v.tura + 1 === v.ture ? ' Punctele sunt duble!' : ''))) };
   },
 
   chemare() {
     const c = v.chemare, a = echipa(c.echipa), b = c.la === null || c.la === undefined ? null : echipa(c.la), noi = v.echipa.nr === c.echipa;
-    if (c.pas === 'alege' && !noi) return { el: priviti('Chemarea', h('p', {}, `${a.nume} sunt pe ultimul loc și pot chema la ei pe cineva de la altă breaslă. Poate chiar pe tine.`)) };
+    if (c.pas === 'alege' && !noi) return { el: priviti('Chemarea', h('p', {}, `${a.nume} sunt pe ultimul loc și pot chema la ei pe cineva din altă echipă. Poate chiar pe tine.`)) };
     if (c.pas === 'alege') {
       const panou = bloc(() => {
         const pot = v.potAlege;
@@ -610,24 +540,42 @@ const FAZE = {
       return { treaba: true, el: h('section', { class: 'faza' }, panou.el), schimba() { panou.arata(JSON.stringify([v.oameni, v.sugestii, v.potAlege])); } };
     }
     if (c.pas === 'oferta') {
-      if (c.chemat && c.chemat.id === eu()) return { treaba: true, el: priviti(`${a.nume} te cheamă la ei!`, h('p', {}, 'Dacă pleacă cineva la schimb, de la tura a doua joci cu ei.')) };
-      if (noi) return { treaba: true, el: h('section', { class: 'faza sus' }, h('h2', {}, `Cine pleacă la ${laEi(b)}?`), h('p', {}, `În schimb, la voi vine ${c.chemat.nume}. Punctele rămân la bresle.`), h('button', { type: 'button', class: 'mare', onclick: e => fa('merg', {}, e.currentTarget) }, `Merg eu la ${laEi(b)}`)) };
+      if (c.chemat && c.chemat.id === eu()) return { treaba: true, el: priviti(`${a.nume} te cheamă la ei!`, h('p', {}, 'Dacă pleacă cineva la schimb, de la tura următoare joci cu ei.')) };
+      if (noi) return { treaba: true, el: h('section', { class: 'faza sus' }, h('h2', {}, `Cine pleacă la ${laEi(b)}?`), h('p', {}, `În schimb, la voi vine ${c.chemat.nume}. Punctele rămân la echipe.`), h('button', { type: 'button', class: 'mare', onclick: e => fa('merg', {}, e.currentTarget) }, `Merg eu la ${laEi(b)}`)) };
       return { el: priviti('Chemarea', h('p', {}, `${a.nume} au chemat la ei un om de la ${laEi(b)}: ${c.chemat.nume}.`)) };
     }
     const mutat = c.pleaca && [c.pleaca.id, c.chemat.id].includes(eu());
-    return { el: priviti(mutat ? `Acum ești la ${laEi(v.echipa)}` : c.pleaca ? 'S-a făcut schimbul' : 'Fără schimb', h('p', {}, mutat ? 'Bun venit! Cărțile lor sunt acum și ale tale.' : c.pleaca ? `${c.chemat.nume} joacă la\u00a0${laEi(a)}, iar ${c.pleaca.nume} la\u00a0${laEi(b)}.` : 'Rămâne fiecare în breasla sa.')) };
+    return { el: priviti(mutat ? `Acum ești la ${laEi(v.echipa)}` : c.pleaca ? 'S-a făcut schimbul' : 'Fără schimb', h('p', {}, mutat ? 'Bun venit în echipa nouă!' : c.pleaca ? `${c.chemat.nume} joacă la\u00a0${laEi(a)}, iar ${c.pleaca.nume} la\u00a0${laEi(b)}.` : 'Rămâne fiecare în echipa sa.')) };
   },
 
   final() {
-    const TITLU = { ochi: 'Ochiul ager', vulpe: 'Vulpea serii', marioneta: 'Marioneta serii' };
-    const intai = v.echipe.slice().sort((a, b) => b.puncte - a.puncte)[0];
-    return { el: h('section', { class: 'faza sus' }, h('h2', { class: v.loc === 1 ? 'bine' : '' }, v.loc === 1 ? zi('Ai câștigat!', 'Ați câștigat!') : `Locul ${v.loc} din ${v.din}`),
-      v.loc === 1 ? null : h('p', {}, `${solo() ? 'A câștigat' : 'Au câștigat'} ${intai.nume}, cu ${cuDe(intai.puncte, 'punct', 'puncte')}.`),
+    const TITLU = { mima: 'Mima serii', ochi: 'Ochiul ager', vulpe: 'Vulpea serii', orchestra: 'Omul-orchestră' };
+    const l = inOrdine(v.echipe), intai = l.filter(e => laEgal(e, l[0])), nimic = !l[0].puncte;
+    return { el: h('section', { class: 'faza sus' }, h('h2', { class: v.loc === 1 && !nimic ? 'bine' : '' }, nimic ? 'Fără puncte de data aceasta' : v.loc > 1 ? `Locul ${v.loc} din ${v.din}` : intai.length > 1 ? 'Egalitate pe primul loc!' : zi('Ai câștigat!', 'Ați câștigat!')),
+      nimic || (v.loc === 1 && intai.length < 2) ? null : h('p', {}, `${solo() && intai.length < 2 ? 'A câștigat' : 'Au câștigat'} ${lista(intai.map(e => e.nume))}, cu ${cuDe(l[0].puncte, 'punct', 'puncte')}.`),
       v.titluri.length ? h('ul', { class: 'titluri' }, v.titluri.map(t => h('li', {}, TITLU[t]))) : null,
       v.voturi ? h('p', {}, `${v.gasite === 0 ? 'N-ai găsit nicio carte' : 'Ai găsit ' + cuDe(v.gasite, 'carte', 'cărți')} din ${v.voturi}.`) : null,
       v.gazda ? h('button', { type: 'button', class: 'mare', onclick: e => fa('gazda', { ce: 'nou' }, e.currentTarget) }, 'Jucăm iar') : h('p', { class: 'nota' }, 'Dacă mai jucați o dată, rămâi pe pagina aceasta.')) };
   },
 };
+const { INCALZIRI } = TREI.continut;
+
+// Telefonul celor din sală e o lampă: se face în culoarea scenei. `ce` dă culoarea la bis, când lumina vine din film.
+function lampa(ce) {
+  let c = v.lumina === undefined ? null : v.lumina;
+  const numar = h('b', { class: 'numar' }), text = h('p', {}, h('b', {}, 'Ține telefonul sus: tu luminezi scena!'), h('span', {}, 'Privește mima. Cartea o ghicești la vot.'));
+  const pune1 = x => { c = x; document.body.style.backgroundColor = x === null ? '#2f2540' : HEXURI[x]; };
+  pune1(c);
+  return {
+    el: h('section', { class: 'faza lampa-mare' }, numar, text), lumina: pune1,
+    cadru() {
+      if (v.faza === 'bis') { const k = ce(); if (k !== null && k !== c) pune1(k); return; }
+      const t = v.scena.start - ora(), n = t > 0 && t < 3000 ? String(Math.ceil(t / 1000)) : '';
+      if (numar.textContent !== n) numar.textContent = n;
+      if (c === null && t < 0) pune1(TREI.continut.ALB);
+    },
+  };
+}
 
 // Ecranul telefonului rămâne aprins cât e deschisă pagina (merge doar pe site, prin https).
 let treaz = null;

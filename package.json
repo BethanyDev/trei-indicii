@@ -1,12 +1,12 @@
 {
   "name": "trei-indicii",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Joc de grup pentru retreat: un cuvânt, o culoare și o mimă, pe echipe, cu telefoane și un ecran mare. Titlu de lucru.",
+  "description": "Joc de grup pentru retreat: cineva mimează o carte pe viu, colegii dau lumini, sunete și un cuvânt, iar ceilalți votează. Pe echipe, cu telefoane și un ecran mare. Titlu de lucru.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/joc.js && node test/marioneta.js",
+    "test": "node test/joc.js",
     "site": "node unelte/site.js",
     "retea": "node unelte/site.js && node test/retea.js"
   },
