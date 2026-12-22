@@ -210,29 +210,38 @@ function deschideFoaia(...copii) {
   foaia = h('div', { class: 'foaie', onclick: e => { if (e.target === foaia) inchideFoaia(); } }, copii, nastur('inchide', null, 'Închide', inchideFoaia, 'inchide'));
   document.body.appendChild(foaia);
 }
-// ids: cărțile prin care poți trece cu degetul; buton(id, i) → { text, f } ori null; litera(i) → „A”
-function mareste(ids, i, buton, litera) {
-  const loc = h('div', { class: 'carte-foaie' }), jos = h('div', { class: 'jos' });
+// ids: cărțile prin care treci cu săgețile ori cu degetul; care(i) → litera ei ori „2 din 5”; buton(i) → { text, f, aleasa } ori null
+function mareste(ids, i, care, buton) {
+  const loc = h('div', { class: 'carte-foaie' + (ids.length > 1 ? ' cu-rand' : '') }), numar = h('b'), jos = h('div', { class: 'jos' });
   const arata = k => {
     i = (k + ids.length) % ids.length;
-    const c = carte(ids[i], litera ? litera(i) : null, 'mari', true);
+    const c = carte(ids[i], null, 'mari', true);
     c.firstChild.style.background = `url(${ARTA}carti/mici/${ids[i]}.webp) 0 0/100% 100%`; // până vine desenul mare
     pune(loc, c);
-    const b = buton ? buton(ids[i], i) : null;
-    pune(jos, b ? h('button', { type: 'button', class: 'mare', disabled: b.oprit, onclick: async e => { if (await b.f(e.currentTarget)) inchideFoaia(); } }, b.text) : null);
+    if (care) pune(numar, care(i));
+    const b = buton ? buton(i) : null;
+    pune(jos, b ? h('button', { type: 'button', class: 'mare' + (b.aleasa ? ' trimis' : ''), disabled: !b.f, onclick: () => { inchideFoaia(); b.f(); } }, b.text) : null);
   };
   let x0 = null;
   loc.addEventListener('pointerdown', e => { x0 = e.clientX; });
   loc.addEventListener('pointerup', e => { if (x0 !== null && ids.length > 1 && Math.abs(e.clientX - x0) > 40) arata(i + (e.clientX < x0 ? 1 : -1)); x0 = null; });
-  deschideFoaia(loc, ids.length > 1 ? [nastur('stanga', null, 'Cartea dinainte', () => arata(i - 1), 'sageata st'), nastur('dreapta', null, 'Cartea următoare', () => arata(i + 1), 'sageata dr')] : null, jos);
+  deschideFoaia(loc, ids.length > 1 ? h('div', { class: 'rasfoire' }, nastur('stanga', null, 'Cartea dinainte', () => arata(i - 1)), numar, nastur('dreapta', null, 'Cartea următoare', () => arata(i + 1))) : null, jos);
   arata(i);
 }
-const cartea = (id, clasa) => h('button', { type: 'button', class: 'mica ' + (clasa || ''), 'aria-label': 'Vezi cartea mare', onclick: () => mareste([id], 0) }, carte(id));
+const dinRand = l => i => `${i + 1} din ${l.length}`;
+const cartea = (id, clasa, rand = [id]) => h('button', { type: 'button', class: 'mica ' + (clasa || ''), 'aria-label': 'Vezi cartea mare', onclick: () => mareste(rand, rand.indexOf(id), dinRand(rand)) }, carte(id));
 
-// O carte pe care o alegi cu o atingere; lupa o arată mare.
+// O carte pe care o alegi cu o atingere. Lupa o arată mare, iar acolo treci prin tot rândul și o poți alege.
 function alegere(id, o) { // o: { litera, clasa, eticheta, oprit, f }
-  return h('div', { class: 'loc ' + (o.litera ? 'cu-litera ' : '') + (o.clasa || '') }, h('button', { type: 'button', class: 'alege', disabled: o.oprit, 'aria-label': (o.litera ? `Cartea ${o.litera}: ` : '') + CARTE[id].alt, onclick: o.f }, carte(id, o.litera)),
-    nastur('lupa', null, 'Vezi cartea mare', () => mareste([id], 0), 'lupa'), o.eticheta ? h('span', { class: 'eticheta-vot' }, o.eticheta) : null, h('span', { class: 'cine' }));
+  const alege = h('button', { type: 'button', class: 'alege', disabled: o.oprit, 'aria-label': (o.litera ? `Cartea ${o.litera}: ` : '') + CARTE[id].alt, onclick: o.f }, carte(id, o.litera));
+  const l = h('div', { class: 'loc ' + (o.litera ? 'cu-litera ' : '') + (o.clasa || '') }, alege, nastur('lupa', null, 'Vezi cartea mare', () => {
+    const rand = Array.from(l.parentNode.children), ale = rand.map(x => x.alegerea), numar = dinRand(rand);
+    mareste(ale.map(x => x.id), rand.indexOf(l), i => ale[i].litera || numar(i), i => ale[i].buton());
+  }, 'lupa'), o.eticheta ? h('span', { class: 'eticheta-vot' }, o.eticheta) : null, h('span', { class: 'cine' }));
+  l.alegerea = { id, litera: o.litera, buton: () => (o.oprit ? { text: o.eticheta[0].toUpperCase() + o.eticheta.slice(1) }
+    : l.classList.contains('votata') ? { text: o.litera ? 'Ai votat-o' : 'E aleasă', aleasa: true }
+    : { text: o.litera ? `Votez cartea ${o.litera}` : 'Aleg cartea aceasta', f: () => alege.click() }) };
+  return l;
 }
 
 // Regulile, scrise o dată: pentru echipe ori pentru cine joacă singur.
@@ -399,7 +408,7 @@ const FAZE = {
         lamureste();
         return [titlu(), h('p', {}, solo() ? 'Alege o carte. N-o arăta nimănui!' : multi() ? 'Alegeți împreună cartea echipei. N-o arătați celorlalte echipe!' : 'Alege cartea echipei. N-o arăta celorlalte echipe!'), panglica(toana), h('div', { class: 'mana oferta' }, locuri), buton];
       }
-      if (stadiu === 'alege') return [titlu(), h('p', {}, h('b', {}, mimii()), multi() ? ' aleg întâi una dintre cărțile acestea. Șoptește-le părerea ta!' : ' alege întâi una dintre cărțile acestea. Șoptește-i părerea ta!'), panglica(toana), h('div', { class: 'mana oferta' }, v.oferta.map(id => h('div', { class: 'loc' }, cartea(id, 'intreaga'), h('p', {}, CARTE[id].alt))))];
+      if (stadiu === 'alege') return [titlu(), h('p', {}, h('b', {}, mimii()), multi() ? ' aleg întâi una dintre cărțile acestea. Șoptește-le părerea ta!' : ' alege întâi una dintre cărțile acestea. Șoptește-i părerea ta!'), panglica(toana), h('div', { class: 'mana oferta' }, v.oferta.map(id => h('div', { class: 'loc' }, cartea(id, 'intreaga', v.oferta), h('p', {}, CARTE[id].alt))))];
       return [titlu(), h('p', {}, `Pe carte: ${CARTE[v.carte].alt}.`), h('div', { class: 'indiciile' }, indiciile.el), panglica(toana), deDat.el, eMima ? h('p', { class: 'cere' }, multi() ? 'Pregătiți mima: arătați doar o parte din desen.' : 'Pregătește mima: arată doar o parte din desen.') : null, sfat()];
     });
     return {

@@ -724,9 +724,12 @@ body:not(.in-joc) .umbra { display: none; }
 .carte-foaie .carte { font-size: 22px; }
 .foaie .jos { width: 100%; max-width: 400px; min-height: 48px; }
 .inchide { position: absolute; right: 8px; top: 8px; z-index: 1; width: 56px; height: 56px; }
-.sageata { position: absolute; top: 42%; width: 56px; height: 56px; }
-.sageata.st { left: 4px; }
-.sageata.dr { right: 4px; }
+/* tot rândul, carte cu carte: săgețile stau sub desen, nu peste el */
+.carte-foaie.cu-rand { width: min(88vw, 420px, calc((100vh - 176px) / 1.5)); width: min(88vw, 420px, calc((100dvh - 176px) / 1.5)); }
+.rasfoire { display: flex; align-items: center; justify-content: space-between; width: 270px; margin-top: 8px; }
+.rasfoire .nastur { width: 56px; height: 56px; }
+.rasfoire b { font: 700 27px/1 var(--gotic); color: var(--aur); }
+.rasfoire + .jos .mare { margin-top: 6px; }
 .lista-foaie { width: 100%; max-width: 420px; text-align: center; }
 .centru { text-align: center; margin-bottom: 14px; }
 .telefon .urias { font-size: 44px; }
