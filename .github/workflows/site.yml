@@ -1,0 +1,43 @@
+# Publică site-ul jocului pe GitHub Pages la fiecare schimbare urcată pe ramura main.
+# Întâi rulează testele; dacă ceva e stricat, site-ul de până atunci rămâne neatins.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construieste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publica:
+    needs: construieste
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicare.outputs.page_url }}
+    steps:
+      - id: publicare
+        uses: actions/deploy-pages@v5

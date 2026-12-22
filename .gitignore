@@ -1,0 +1,5 @@
+# Se fac singure și nu intră în GitHub:
+node_modules/
+_site/
+date/
+.DS_Store

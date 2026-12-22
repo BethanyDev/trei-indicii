@@ -1,0 +1,148 @@
+'use strict';
+// Sunetele ecranului mare, făcute pe loc, fără fișiere: clopote, bătăi, fanfare și o lăută care cântă singură.
+const SUNET = (() => {
+  let c = null, iesire = null, lauta = null;
+  let mut = tine.ia('trei-fara-sunet') === true;
+  function ac() {
+    if (!c) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try { c = new C(); } catch (e) { return null; }
+      iesire = c.createGain();
+      iesire.gain.value = mut ? 0 : 1;
+      // un ecou scurt, ca într-o sală de piatră
+      const ecou = c.createConvolver(), lung = Math.round(c.sampleRate * 2.2), b = c.createBuffer(2, lung, c.sampleRate);
+      for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < lung; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / lung, 3.2); }
+      ecou.buffer = b;
+      const ud = c.createGain();
+      ud.gain.value = 0.22;
+      const lim = c.createDynamicsCompressor();
+      iesire.connect(lim);
+      iesire.connect(ecou);
+      ecou.connect(ud);
+      ud.connect(lim);
+      lim.connect(c.destination);
+    }
+    if (c.state === 'suspended') c.resume();
+    return c;
+  }
+  const merge = () => !!c && c.state === 'running';
+
+  function ton(fr, start, durata, tip, volum, atac) {
+    if (!merge()) return;
+    const t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+    o.type = tip || 'sine';
+    o.frequency.value = fr;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(volum, t + (atac || 0.012));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + durata);
+    o.connect(g);
+    g.connect(iesire);
+    o.start(t);
+    o.stop(t + durata + 0.05);
+  }
+  function zgomot(start, durata, volum, fr, atac, q) {
+    if (!merge()) return;
+    const t = c.currentTime + start, b = c.createBuffer(1, Math.ceil(c.sampleRate * durata), c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b;
+    f.type = 'bandpass';
+    f.frequency.value = fr;
+    f.Q.value = q || 0.8;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(volum, t + (atac || 0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + durata);
+    s.connect(f);
+    f.connect(g);
+    g.connect(iesire);
+    s.start(t);
+  }
+  const clopot = (fr, start, volum) => [[0.5, 0.25, 3.4], [1, 1, 3], [1.19, 0.5, 2.2], [1.56, 0.32, 1.7], [2, 0.42, 1.5], [2.76, 0.18, 0.9], [4.1, 0.08, 0.5]].forEach(([k, v, d]) => ton(fr * k, start, d, 'sine', volum * v));
+
+  // ——— lăuta: coarde ciupite (Karplus–Strong), pe o scară veche (dorian), cu un ison dedesubt ———
+  const SCARA = [146.83, 164.81, 174.61, 196, 220, 246.94, 261.63, 293.66, 329.63, 349.23, 392, 440];
+  const coarde = [];
+  function coarda(i) {
+    if (coarde[i]) return coarde[i];
+    const sr = c.sampleRate, n = Math.round(sr / SCARA[i]), lung = Math.round(sr * 2.4), b = c.createBuffer(1, lung, sr), d = b.getChannelData(0), r = new Float32Array(n);
+    for (let k = 0; k < n; k++) r[k] = Math.random() * 2 - 1;
+    for (let tr = 0; tr < 2; tr++) for (let k = 1; k < n; k++) r[k] = (r[k] + r[k - 1]) / 2;
+    for (let k = 0, j = 0; k < lung; k++) { d[k] = r[j]; const u = (j + 1) % n; r[j] = (r[j] + r[u]) * 0.4985; j = u; }
+    return (coarde[i] = b);
+  }
+  function ciupeste(i, start, volum) {
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = coarda(i);
+    g.gain.value = volum;
+    s.connect(g);
+    g.connect(lauta.v);
+    s.start(c.currentTime + start);
+  }
+  const RITMURI = [[1, 0, 1, 1, 0, 1], [1, 0, 0, 1, 0, 1], [1, 1, 1, 1, 0, 0], [1, 0, 1, 1, 1, 1], [1, 0, 0, 1, 0, 0]];
+  function masura() {
+    if (!lauta || !merge()) return;
+    const pas = 0.235, r = RITMURI[Math.floor(Math.random() * RITMURI.length)];
+    lauta.n = (lauta.n + 1) % 8;
+    ciupeste(lauta.n % 4 === 3 ? 3 : 0, 0, 0.5);
+    if (lauta.n % 2) ciupeste(4, pas * 3, 0.28);
+    r.forEach((da, i) => {
+      if (!da) return;
+      lauta.nota += Math.floor(Math.random() * 5) - 2;
+      if (lauta.n === 7 && i === 3) lauta.nota = 7; // fraza se odihnește pe nota de bază
+      lauta.nota = Math.max(4, Math.min(11, lauta.nota));
+      ciupeste(lauta.nota, i * pas + Math.random() * 0.012, i % 3 ? 0.26 : 0.4);
+    });
+    lauta.timer = setTimeout(masura, pas * 6 * 1000);
+  }
+  function muzica(volum) {
+    if (!ac()) return;
+    if (!volum) {
+      if (!lauta) return;
+      const l = lauta;
+      lauta = null;
+      clearTimeout(l.timer);
+      l.v.gain.setTargetAtTime(0, c.currentTime, 0.35);
+      setTimeout(() => { l.ison.forEach(o => o.stop()); l.v.disconnect(); }, 1800);
+      return;
+    }
+    if (!merge()) return;
+    if (!lauta) {
+      const v = c.createGain();
+      v.gain.value = 0;
+      v.connect(iesire);
+      const ison = [73.42, 110].map((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.value = i ? 0.05 : 0.09; o.connect(g); g.connect(v); o.start(); return o; });
+      lauta = { v, ison, n: -1, nota: 7, timer: null };
+      masura();
+    }
+    lauta.v.gain.setTargetAtTime(volum, c.currentTime, 0.8);
+  }
+
+  return {
+    ac, merge, muzica,
+    get mut() { return mut; },
+    comuta() {
+      mut = !mut;
+      tine.pune('trei-fara-sunet', mut || null);
+      if (iesire) iesire.gain.setTargetAtTime(mut ? 0 : 1, c.currentTime, 0.05);
+      return mut;
+    },
+    gong() { clopot(98, 0, 0.42); zgomot(0, 0.5, 0.06, 300, 0.01); }, // se aprinde lumina
+    clopotel() { clopot(587, 0, 0.09); }, // trece o fază
+    cuvant() { ton(196, 0, 1.4, 'triangle', 0.1, 0.05); ton(293.66, 0.05, 1.4, 'triangle', 0.08, 0.05); ton(392, 0.1, 1.6, 'triangle', 0.07, 0.05); },
+    lampa() { ton(880, 0, 0.5, 'sine', 0.07); ton(1318, 0.05, 0.6, 'sine', 0.05); }, // cineva și-a terminat treaba
+    vot() { zgomot(0, 0.07, 0.16, 1900, 0.004, 2); },
+    tic() { zgomot(0, 0.045, 0.2, 2600, 0.003, 3); },
+    momeala() { ton(233, 0, 0.35, 'triangle', 0.13); ton(174, 0.14, 0.6, 'triangle', 0.14); zgomot(0, 0.12, 0.12, 700); },
+    toba(n) { for (let i = 0; i < (n || 8); i++) { ton(82, i * 0.13, 0.12, 'sine', 0.1 + i * 0.025); zgomot(i * 0.13, 0.06, 0.05 + i * 0.012, 260); } },
+    adevarata() { clopot(294, 0, 0.2); [[293.66, 0], [369.99, 0.1], [440, 0.2], [587.33, 0.32]].forEach(([f, t]) => { ton(f, t, 1.1, 'sawtooth', 0.045, 0.03); ton(f / 2, t, 1.1, 'triangle', 0.07, 0.03); }); },
+    punct(i) { ton([523, 587, 659, 784, 880, 988, 1046][Math.min(6, i || 0)], 0, 0.35, 'triangle', 0.08); },
+    fanfara() {
+      [[293.66, 0, 0.3], [293.66, 0.18, 0.2], [293.66, 0.34, 0.2], [440, 0.5, 0.7], [392, 1.05, 0.28], [440, 1.3, 0.28], [587.33, 1.55, 1.6]].forEach(([f, t, d]) => {
+        ton(f, t, d + 0.25, 'sawtooth', 0.055, 0.03); ton(f * 1.5, t, d + 0.2, 'sawtooth', 0.025, 0.03); ton(f / 2, t, d + 0.3, 'triangle', 0.09, 0.02);
+      });
+      clopot(147, 1.55, 0.3);
+    },
+    aplauze(n) { const k = Math.min(1, 0.25 + n / 14); for (let i = 0; i < 5 + n * 3; i++) zgomot(Math.random() * (0.5 + k * 0.7), 0.05, 0.05 + 0.08 * k, 1100 + Math.random() * 1200, 0.003, 1.4); },
+  };
+})();
