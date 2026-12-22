@@ -575,7 +575,7 @@ function scenaVie(v0) {
   const el = h('section', { class: 'faza scena-vie' + (inMima ? ' in-mima' : '') + (car ? ' desenat' : '') }, lum.el, LOC.culoare, h('div', { class: 'spuse' }, LOC.cuvant, LOC.sunet), car ? h('div', { class: 'loc-car' }, car.el) : null,
     h('div', { class: 'sus' }, h('span', { class: 'placa mare-placa' }, pavazaE(e), inMima ? [sc.mima.length > 1 ? 'Mimează împreună ' : 'Mimează ', h('b', {}, cine)] : ['Indiciile de la\u00a0', h('b', {}, laEi(e))]), panglica(sc.toana)),
     car ? h('p', { class: 'nota-actor' }, sc.mima.every(id => omul(id).bot) ? 'Jucător de probă, cu actor desenat. Oamenii mimează pe viu.' : 'Cine trebuia să mimeze a plecat. Îi ține locul un actor desenat.') : null,
-    inMima ? ceas.el : h('p', { class: 'urmeaza' }, semn('mima'), h('b', {}, cine), sc.mima.length > 1 ? ' vin în față!' : ' vine în față!'), numar);
+    inMima ? ceas.el : h('p', { class: 'urmeaza' + (sc.mima.length > 1 ? ' multi' : '') }, semn('mima'), h('b', {}, cine), sc.mima.length > 1 ? ' vin în față!' : ' vine în față!'), numar);
   const arata = (t, acumApare) => {
     LOC[t].classList.add('da');
     if (acumApare) LOC[t].classList.add('nou');
