@@ -24,6 +24,8 @@ Deschide linkul pe calculator și apasă **Probă rapidă**. Lângă ecranul mar
 Nu există un server al jocului. Ecranul mare ține jocul în browserul lui, iar telefoanele vorbesc cu el prin servere publice de mesaje (MQTT: HiveMQ, EMQX, Mosquitto). Mesajele sunt criptate cu o cheie făcută din codul camerei, care se vede doar pe ecranul mare.
 
 - Trebuie internet pe calculator și pe telefoane. Nu trebuie să fie pe același Wi-Fi.
+- Jocul stă pe HiveMQ. Dacă nu răspunde, ecranul trece singur pe EMQX, iar telefoanele îl găsesc.
+- Ce au de aflat telefoanele pleacă într-un singur mesaj strâns, cam cât pentru unul singur. Așa merge și pe internet slab, și pe EMQX, care lasă doar 10 mesaje pe secundă.
 - Jocul se salvează în browserul ecranului mare: dacă pagina se reîncarcă, continuă de unde era, iar telefoanele se leagă singure. După 12 ore se face o cameră nouă.
 - Ce ține minte browserul are limită: ultimul joc și ce cărți s-au folosit de curând, ca să nu se repete.
 - Într-un meci, o carte văzută nu se mai întoarce: nici pe ecranul mare, nici în mâna unei echipe. Dacă pachetul e prea mic pentru câți joacă, se întorc întâi cele care n-au ajuns pe ecran, la echipe care nu le-au văzut.
@@ -44,7 +46,7 @@ Ecranul mare e la http://localhost:3000/ecran, iar codul QR de pe el duce telefo
 
 ## Cum se schimbă ceva
 
-Orice schimbare urcată pe ramura `main` se publică singură, dacă trec testele (`.github/workflows/site.yml`). O pagină deschisă de curând poate rămâne la versiunea veche cel mult zece minute. Testele se pornesc cu:
+Orice schimbare urcată pe ramura `main` se publică singură, dacă trec testele (`.github/workflows/site.yml`). O pagină deschisă de curând poate rămâne la versiunea veche cel mult zece minute. Testele joacă sute de jocuri întregi și probează legătura cu servere inventate, care fac ce am văzut la cele adevărate: tac, mor fără să închidă, cad, pierd mesaje. Merg fără internet:
 
 ```bash
 npm test
@@ -70,6 +72,7 @@ npm run retea
 | `server.js` | jocul fără internet |
 | `unelte/site.js` | face site-ul în `_site/` |
 | `unelte/ceas.js` | ceasul inventat cu care se joacă un joc întreg într-o clipă, la probe |
-| `test/` | jocuri întregi, simulate, și legătura prin internet |
+| `unelte/browser.js` | un browser cât îi trebuie legăturii, ca probele să ruleze chiar fișierele site-ului |
+| `test/` | jocuri întregi, simulate; legătura cu servere inventate; legătura prin internet |
 | `simulare.js` | calculele din spatele punctelor |
-| `atelier/` | de unde ies imaginile: altarul, rama telefonului, cărțile în cerneală (deocamdată doar mostra) |
+| `atelier/` | de unde ies imaginile: altarul, rama telefonului, cărțile și ideile pentru 322 de cărți noi (deocamdată doar mostra) |

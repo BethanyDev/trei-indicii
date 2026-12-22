@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/joc.js",
+    "test": "node test/joc.js && node test/legatura.js",
     "site": "node unelte/site.js",
     "retea": "node unelte/site.js && node test/retea.js"
   },

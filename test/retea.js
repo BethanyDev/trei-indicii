@@ -3,10 +3,12 @@
 // serverele publice de mesaje, exact cu fișierele site-ului. Pe parcurs, câte patru telefoane rămân
 // fără legătură, iar în tura a doua ecranul mare se reîncarcă. Nu face parte din „npm test”, fiindcă
 // are nevoie de internet. Măsoară și cât întârzie un sunet, de la deget până la ecranul mare.
-// Ține cam un minut:  npm run retea   (ori, cu 28 de telefoane și mai aproape de viteza adevărată: node test/retea.js 28 6)
+// Ține cam un minut:  npm run retea   (ori, cu 28 de telefoane și mai aproape de viteza adevărată: node test/retea.js 28 6;
+// doar pe serverul de rezervă: node test/retea.js 20 18 emqx)
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { browser } = require('../unelte/browser.js');
 
 const SITE = path.join(__dirname, '..', '_site');
 const N = Math.min(28, Number(process.argv[2]) || 20); // câte telefoane
@@ -15,60 +17,25 @@ const inceput = Date.now();
 const zi = (...a) => console.log(((Date.now() - inceput) / 1000).toFixed(1).padStart(6) + 's', ...a);
 const doarme = ms => new Promise(gata => setTimeout(gata, ms));
 const unul = l => l[Math.floor(Math.random() * l.length)];
-const citeste = f => fs.readFileSync(path.join(SITE, f), 'utf8');
+const SERVER = process.argv[4]; // o parte din numele serverului, dacă vrem doar unul
+const citeste = f => {
+  const t = fs.readFileSync(path.join(SITE, f), 'utf8');
+  return SERVER && f === 'legatura.js' ? t.replace(/const SERVERE = (\[.*?\]);/, (tot, l) => `const SERVERE = ${l}.filter(x => x.includes('${SERVER}'));`) : t;
+};
 const trafic = { trimis: 0, primit: 0, mesaje: 0, mare: 0 };
 const masuri = { cereri: 0, refuzuri: {}, refuzate: 0, drum: [], stari: 0, intarziere: [], sunete: { trimise: 0, ecran: [] }, saluturi: 0 };
 const sunate = []; // când s-a apăsat fiecare sunet și care era, ca să știm cât a făcut până la ecran
 
-// Un browser cât îi trebuie legăturii: adresă, memorie, ceas și WebSocket adevărat. `inchide()` îl
-// oprește de tot, ca pagina care se reîncarcă: niciun ceas și nicio legătură nu mai trăiesc după ea.
-function browser(adresa, memorie, eEcran) {
-  const u = new URL(adresa);
-  const legaturi = [];
-  let mort = false;
-  class Legatura extends WebSocket {
-    constructor(...a) {
-      if (mort) throw new Error('Pagina e închisă.');
-      super(...a);
-      legaturi.push(this);
-      if (eEcran) this.addEventListener('message', e => { trafic.primit += e.data.byteLength || 0; });
-    }
-    send(d) {
-      if (eEcran) { trafic.trimis += d.length; trafic.mesaje++; trafic.mare = Math.max(trafic.mare, d.length); }
-      return super.send(d);
-    }
+// WebSocket-ul ecranului mare numără tot ce trece prin el.
+class Masurat extends WebSocket {
+  constructor(...a) {
+    super(...a);
+    this.addEventListener('message', e => { trafic.primit += e.data.byteLength || 0; });
   }
-  const viu = f => () => { if (!mort) f(); };
-  const w = {
-    console: { log() {}, warn: (...a) => zi('avertisment:', ...a.map(x => (x && x.message) || x)), error: (...a) => zi('EROARE:', ...a) },
-    setTimeout: (f, ms) => setTimeout(viu(f), ms), setInterval: (f, ms) => setInterval(viu(f), ms), clearTimeout, clearInterval,
-    crypto, TextEncoder, TextDecoder, URL, URLSearchParams, performance, WebSocket: Legatura,
-    location: { href: u.href, search: u.search, hash: u.hash, host: u.host, pathname: u.pathname },
-    screen: { width: 1000, height: 800 }, navigator: { onLine: true, userAgent: 'proba' }, history: { replaceState() {} },
-    localStorage: { getItem: k => (memorie.has(k) ? memorie.get(k) : null), setItem: (k, v) => { if (!mort) memorie.set(k, String(v)); }, removeItem: k => memorie.delete(k) },
-    addEventListener() {}, decalaj: 0, legaturi,
-    taie() { for (const s of legaturi) s.close(); },
-    inchide() { mort = true; if (w.JOC) w.JOC.opreste(); this.taie(); },
-  };
-  w.window = w;
-  w.self = w;
-  w.document = {
-    visibilityState: 'visible', currentScript: { src: 'https://exemplu.test/legatura.js?v=proba' },
-    addEventListener() {}, createElement: () => ({}),
-    head: { append(s) { // ecranul mare își aduce singur motorul jocului
-      const fisier = s.src.split('?')[0];
-      setTimeout(() => {
-        vm.runInContext(citeste(fisier), w, { filename: fisier });
-        if (fisier === 'joc.js') vm.runInContext(`{ const J = TREI.joc.Joc; TREI.joc.Joc = class extends J { constructor(o) { super({ ...o, viteza: ${VITEZA} }); globalThis.JOC = this; } }; }`, w);
-        s.onload();
-      }, 1);
-    } },
-  };
-  vm.createContext(w);
-  vm.runInContext('globalThis.seteazaDecalaj = d => { decalaj = d; };', w);
-  for (const f of ['continut.js', 'carti.js']) vm.runInContext(citeste(f), w, { filename: f });
-  vm.runInContext(citeste('legatura.js') + '\nglobalThis.LEGATURA = LEGATURA;', w, { filename: 'legatura.js' });
-  return w;
+  send(d) {
+    trafic.trimis += d.length; trafic.mesaje++; trafic.mare = Math.max(trafic.mare, d.length);
+    return super.send(d);
+  }
 }
 
 // ——— ce face un om cu telefonul ———
@@ -82,7 +49,7 @@ function cuvant(v) {
 }
 
 async function telefon(cod, i) {
-  const w = browser('https://exemplu.test/joc/#' + cod, new Map(), false), L = w.LEGATURA;
+  const w = browser('https://exemplu.test/joc/#' + cod, { citeste, WebSocket, zi, vechi: i === 7 }), L = w.LEGATURA; // unul are un telefon vechi
   await L.pregateste('telefon');
   const ses = await L.intra(NUME[i], unul(vm.runInContext('TREI.continut.ANIMALE', w)).id);
   const T = { w, ses, v: null, necunoscut: false };
@@ -157,7 +124,7 @@ async function telefon(cod, i) {
 // ——— ecranul mare ———
 const memorieEcran = new Map();
 async function ecran() {
-  const w = browser('https://exemplu.test/joc/?ecran', memorieEcran, true);
+  const w = browser('https://exemplu.test/joc/?ecran', { citeste, WebSocket: Masurat, memorie: memorieEcran, viteza: VITEZA, zi });
   const E = { w, v: null, legat: false, info: await w.LEGATURA.pregateste('ecran') };
   w.LEGATURA.deschideEcran({
     stare(v) { E.v = v; },

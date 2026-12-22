@@ -6,8 +6,11 @@
 // făcută din codul camerei, care stă doar în codul QR: serverul public duce mesajele, dar nu le poate citi.
 const LEGATURA = (() => {
   // Serverele publice, în ordinea în care le încercăm. Ecranul rămâne pe primul care merge;
-  // telefoanele le încearcă pe toate și rămân pe cel prin care le răspunde ecranul.
+  // telefoanele le caută pe toate și rămân pe cel prin care le răspunde ecranul.
   const SERVERE = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  // Câte mesaje pe secundă lasă un server de la un singur ecran; ce trece peste se pierde. EMQX lasă 10,
+  // HiveMQ a dus 200 deodată (măsurat pe 22 decembrie 2026).
+  const PE_SECUNDA = { 'broker.emqx.io': 9 };
   const ALFABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // fără 0/O și 1/I/L, ca să nu se încurce
   const LUNGIME_COD = 8;
   const CHEIE_SALVARE = 'trei-gazda';
@@ -18,6 +21,7 @@ const LEGATURA = (() => {
   const decodare = new TextDecoder();
   const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
   const aleatoriu = n => crypto.getRandomValues(new Uint8Array(n));
+  const stai = ms => new Promise(gata => setTimeout(gata, ms));
 
   function verificaBrowserul() {
     if (!window.crypto || !crypto.subtle || !window.WebSocket || !window.TextEncoder) {
@@ -60,19 +64,26 @@ const LEGATURA = (() => {
     return { cheie, subiect: 'trei-indicii/v1/' + hex(biti.slice(32, 48)) };
   }
 
-  async function cripteaza(cheie, mesaj) {
+  // Strânge și desface (gzip). Telefoanele mai vechi de 2023 pot să nu știe; ele primesc mesajele nestrânse.
+  const treci = async (flux, date) => new Uint8Array(await new Response(new Blob([date]).stream().pipeThrough(flux)).arrayBuffer());
+  const strange = typeof CompressionStream === 'function' ? date => treci(new CompressionStream('gzip'), date) : null;
+  const desface = typeof DecompressionStream === 'function' ? date => treci(new DecompressionStream('gzip'), date) : null;
+
+  async function cripteaza(cheie, mesaj, strans) {
     const iv = aleatoriu(12);
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cheie, codare.encode(JSON.stringify(mesaj))));
+    let text = codare.encode(JSON.stringify(mesaj));
+    if (strans) text = await strange(text);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cheie, text));
     const p = new Uint8Array(12 + ct.length);
     p.set(iv);
     p.set(ct, 12);
     return p;
   }
 
-  async function decripteaza(cheie, date) {
+  async function decripteaza(cheie, date, strans) {
     if (date.length < 29) throw new Error('mesaj prea scurt');
     const text = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: date.subarray(0, 12) }, cheie, date.subarray(12));
-    return JSON.parse(decodare.decode(text));
+    return JSON.parse(decodare.decode(strans ? await desface(text) : text));
   }
 
   // Criptarea e asincronă; trecem totul printr-o coadă, ca mesajele să plece și să fie citite în ordine.
@@ -109,6 +120,8 @@ const LEGATURA = (() => {
       this.idPachet = 0;
       this.abonari = new Map();
       this.puls = null;
+      this.auzit = 0; // când am auzit ultima oară serverul
+      this.semn = 0; // când am trimis semnul de viață la care încă n-a răspuns
     }
 
     conecteaza(timpMaxim = 8000) {
@@ -143,6 +156,8 @@ const LEGATURA = (() => {
     }
 
     primeste(bucata, termina) {
+      this.auzit = Date.now();
+      this.semn = 0;
       const t = new Uint8Array(this.tampon.length + bucata.length);
       t.set(this.tampon);
       t.set(bucata, this.tampon.length);
@@ -167,7 +182,7 @@ const LEGATURA = (() => {
         if (tip === 2) { // CONNACK
           if (corp[1] === 0) {
             this.deschis = true;
-            this.puls = setInterval(() => this.trimite(new Uint8Array([0xC0, 0])), 20000);
+            this.puls = setInterval(() => this.bate(), 5000);
             termina();
           } else termina(new Error('Serverul a refuzat legătura.'));
         } else if (tip === 3) { // PUBLISH
@@ -180,18 +195,18 @@ const LEGATURA = (() => {
           const a = this.abonari.get(id);
           if (a) {
             this.abonari.delete(id);
-            if (corp[2] === 0x80) a.esec(new Error('Serverul n-a primit abonarea.')); else a.gata();
+            if (corp.subarray(2).includes(0x80)) a.esec(new Error('Serverul n-a primit abonarea.')); else a.gata();
           }
         }
       }
     }
 
-    aboneaza(subiect) {
+    aboneaza(subiecte) {
       const id = (this.idPachet++ % 65535) + 1;
       return new Promise((gata, esec) => {
         this.abonari.set(id, { gata, esec });
         setTimeout(() => { if (this.abonari.delete(id)) esec(new Error('Abonarea nu răspunde.')); }, 8000);
-        this.trimite(pachet(0x82, [id >> 8, id & 255, ...sir(subiect), 0]));
+        this.trimite(pachet(0x82, [id >> 8, id & 255, ...subiecte.flatMap(s => [...sir(s), 0])]));
       });
     }
 
@@ -209,6 +224,21 @@ const LEGATURA = (() => {
       if (this.ws && this.ws.readyState === 1) this.ws.send(p);
     }
 
+    // O legătură poate muri fără să se închidă (s-a schimbat Wi-Fi-ul, calculatorul s-a trezit din somn). Dacă
+    // serverul tace și nu răspunde nici la semnul de viață, o socotim pierdută; altfel am aștepta minute întregi.
+    bate() {
+      const t = Date.now();
+      if (t - this.auzit < 5000) return;
+      if (!this.semn) {
+        this.semn = t;
+        this.trimite(new Uint8Array([0xC0, 0]));
+      } else if (t - this.semn > 9000) {
+        const f = this.laInchidere;
+        this.inchide();
+        if (f) f();
+      }
+    }
+
     inchide() {
       this.laInchidere = null;
       this.deschis = false;
@@ -219,6 +249,28 @@ const LEGATURA = (() => {
         this.ws.close();
       } catch (e) { /* era deja închis */ }
     }
+  }
+
+  // Un server public răspunde uneori abia după câteva secunde ori deloc, deși altă legătură, pornită puțin mai
+  // târziu, merge din prima. Dacă răspunsul întârzie, mai pornim una alături și o păstrăm pe prima care merge.
+  async function deschideLegatura(url, subiecte, laMesaj, timpMaxim, maiTrebuie = () => true) {
+    const pornite = [];
+    let buna = null;
+    const una = async intarziere => {
+      await stai(intarziere);
+      if (buna || !maiTrebuie()) throw new Error('Nu mai trebuie.');
+      const m = new Mqtt(url, laMesaj);
+      pornite.push(m);
+      await m.conecteaza(timpMaxim);
+      await m.aboneaza(subiecte);
+      buna = buna || m;
+    };
+    try {
+      await Promise.any([0, 1500, 5000].map(una));
+    } finally {
+      for (const m of pornite) if (m !== buna) m.inchide();
+    }
+    return buna;
   }
 
   // ——— ecranul mare: aici se joacă jocul ———
@@ -233,7 +285,7 @@ const LEGATURA = (() => {
   let ecran = null; // funcțiile paginii: stare, aplauze, sunet, salut, legat, mutat
   let oprit = false;
   const sesiuneEcran = hex(aleatoriu(4));
-  const clienti = new Map(); // telefoanele: id client → { jucator, legat, vazut, ultima, n }
+  const clienti = new Map(); // telefoanele: id client → { jucator, legat, vazut, ultima, n, desface }
   const scosi = new Set();
 
   async function pregatesteEcran() {
@@ -288,7 +340,8 @@ const LEGATURA = (() => {
       programat = false;
       if (oprit) return;
       ecran.stare(joc.vedereEcran());
-      for (const [c, x] of clienti) if (x.jucator && x.legat) trimiteStare(c, x, false);
+      for (const [c, x] of clienti) if (x.jucator && x.legat && !deAnuntat.has(c)) deAnuntat.set(c, false);
+      trimiteCeAsteapta();
       programeazaSalvarea();
     }, 0);
   }
@@ -309,15 +362,14 @@ const LEGATURA = (() => {
 
   async function conecteazaEcran() {
     if (oprit) return;
-    const m = new Mqtt(SERVERE[indexServer], laMesajEcran);
+    let m;
     try {
-      await m.conecteaza();
-      await m.aboneaza(camera.subiect + '/s');
+      m = await deschideLegatura(SERVERE[indexServer], [camera.subiect + '/s'], laMesajEcran, Math.min(6000 + 2000 * esecuri, 14000));
     } catch (e) {
-      m.inchide();
       ecran.legat(false);
-      if (++esecuri >= 2) { esecuri = 0; indexServer = (indexServer + 1) % SERVERE.length; }
-      setTimeout(conecteazaEcran, 1500);
+      esecuri++;
+      indexServer = (indexServer + 1) % SERVERE.length;
+      setTimeout(conecteazaEcran, Math.min(500 * esecuri, 3000));
       return;
     }
     if (oprit) { m.inchide(); return; }
@@ -329,18 +381,78 @@ const LEGATURA = (() => {
       setTimeout(conecteazaEcran, 1000);
     };
     ecran.legat(true);
+    // Ce s-a schimbat cât n-am avut legătură nu a ajuns la telefoane. Le strigăm pe toate, iar cele care ne aud
+    // cer pe loc starea întreagă, fără să mai aștepte bătaia următoare.
+    for (const x of clienti.values()) x.ultima = null;
+    laSchimbare();
+    if (strange) trimiteAcum('/t', [['*', { t: 'aici' }]], true).catch(e => console.warn(e));
   }
+
+  // ——— ecranul către telefoane ———
+  // Tot ce așteaptă să plece intră într-un singur plic, același pentru toate telefoanele, și fiecare își ia din el
+  // ce-i al lui. Stările seamănă atât de mult între ele, încât plicul strâns cântărește cât una singură: pe internet
+  // slab contează mult, iar pe un server care lasă puține mesaje pe secundă, fără plic nu s-ar putea juca.
+  // Întâi se pun răspunsurile, apoi ora ecranului, apoi stările. Ora și starea se scriu abia la plecare, deci sunt noi.
+  const raspunsuri = []; // [telefonul, mesajul]
+  const deCeas = new Map(); // telefonul care a întrebat cât e ora → când a plecat și când a sosit întrebarea
+  const deAnuntat = new Map(); // telefonul care așteaptă starea → i-o trimitem chiar dacă e aceeași?
+  const plecate = []; // când au plecat mesajele din ultima secundă
+  let trimit = false;
 
   function catre(c, mesaj) {
-    inOrdine(async () => {
-      if (!mqttEcran || oprit) return;
-      const date = await cripteaza(camera.cheie, mesaj);
-      if (mqttEcran) mqttEcran.publica(camera.subiect + '/c/' + c, date);
-    });
+    raspunsuri.push([c, mesaj]);
+    trimiteCeAsteapta();
   }
 
-  function laMesajEcran(subiect, date) {
-    if (oprit || subiect !== camera.subiect + '/s') return;
+  function urmatorul() {
+    if (raspunsuri.length) return raspunsuri.shift();
+    for (;;) {
+      const din = deCeas.size ? deCeas : deAnuntat;
+      if (!din.size) return null;
+      const [c, ce] = din.entries().next().value;
+      din.delete(c);
+      // cât a stat întrebarea la rând nu se pune la drum, altfel telefonul și-ar potrivi greșit ceasul
+      const mesaj = din === deCeas ? { t: 'ceas', t0: ce.t0 + Date.now() - ce.sosit, acum: Date.now() } : stareNoua(c, ce);
+      if (mesaj) return [c, mesaj];
+    }
+  }
+
+  async function trimiteCeAsteapta() {
+    if (trimit) return;
+    trimit = true;
+    while (!oprit && (raspunsuri.length || deCeas.size || deAnuntat.size)) {
+      try {
+        const ms = catMaiAstept();
+        if (ms) { await stai(ms); continue; }
+        const plic = [];
+        let singur = null; // pentru un telefon care nu știe să desfacă plicul
+        for (let x; !singur && (x = urmatorul());) if (strange && (clienti.get(x[0]) || {}).desface) plic.push(x); else singur = x;
+        if (plic.length > 1) await trimiteAcum('/t', plic, true);
+        for (const [c, mesaj] of [...(plic.length === 1 ? plic : []), ...(singur ? [singur] : [])]) await trimiteAcum('/c/' + c, mesaj, false);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    trimit = false;
+  }
+
+  async function trimiteAcum(unde, mesaj, strans) {
+    if (!mqttEcran) return;
+    const date = await cripteaza(camera.cheie, mesaj, strans);
+    if (!mqttEcran) return;
+    mqttEcran.publica(camera.subiect + unde, date);
+    plecate.push(Date.now());
+  }
+
+  function catMaiAstept() {
+    const limita = mqttEcran && PE_SECUNDA[new URL(mqttEcran.url).hostname];
+    const t = Date.now();
+    while (plecate.length && t - plecate[0] >= 1050) plecate.shift();
+    return limita && plecate.length >= limita ? 1050 - (t - plecate[0]) : 0;
+  }
+
+  function laMesajEcran(subiect, date, prin) {
+    if (oprit || subiect !== camera.subiect + '/s' || (mqttEcran && prin !== mqttEcran)) return;
     inOrdine(async () => {
       let m;
       try { m = await decripteaza(camera.cheie, date); } catch (e) { return; } // mesaj străin ori stricat
@@ -361,8 +473,10 @@ const LEGATURA = (() => {
     try {
       switch (m.t) {
         case 'ceas':
-          catre(m.c, { t: 'ceas', t0: m.t0, acum: Date.now() });
+          x.desface = !!m.z;
+          deCeas.set(m.c, { t0: m.t0, sosit: acum });
           if (m.id) leaga(m.c, x, m.id, m.token, !!m.complet);
+          trimiteCeAsteapta();
           return;
         case 'intra': {
           const p = joc.adaugaJucator({ nume: m.nume, animal: m.animal });
@@ -408,23 +522,26 @@ const LEGATURA = (() => {
       x.ultima = null;
       joc.conectat(p.id); // schimbarea trimite și starea întreagă
     } else if (complet) {
-      trimiteStare(c, x, true);
+      deAnuntat.set(c, true);
+      trimiteCeAsteapta();
     }
   }
 
-  function trimiteStare(c, x, fortat) {
+  // Ce vede acum telefonul; nimic, dacă știe deja.
+  function stareNoua(c, oricum) {
+    const x = clienti.get(c);
+    if (!x || !x.jucator) return null;
     const v = joc.vedereJucator(x.jucator);
     if (!v) {
       x.jucator = null;
       x.legat = false;
-      catre(c, { t: 'necunoscut', motiv: 'scos' });
-      return;
+      return { t: 'necunoscut', motiv: 'scos' };
     }
     const { acum, ...restul } = v;
     const k = JSON.stringify(restul);
-    if (!fortat && k === x.ultima) return;
+    if (!oricum && k === x.ultima) return null;
     x.ultima = k;
-    catre(c, { t: 'stare', s: sesiuneEcran, n: ++x.n, v });
+    return { t: 'stare', s: sesiuneEcran, n: ++x.n, v };
   }
 
   function verificaTelefoane() {
@@ -494,24 +611,38 @@ const LEGATURA = (() => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
       stareCompleta = true;
-      bataie(true);
+      if (aleasa) bataie(true); else cauta();
     });
     return { cod: arataCod(cod) };
   }
 
-  // Ne legăm la toate serverele odată și rămânem pe cel prin care răspunde ecranul.
+  // Căutăm ecranul pe toate serverele și rămânem pe cel prin care răspunde. De obicei e pe primul, așa că pe
+  // celelalte pornim puțin mai târziu. Un server care n-a mers e încercat iar și iar, tot mai rar: poate fi
+  // chiar cel pe care e ecranul.
+  let cautare = 0; // a câta căutare e; una nouă le oprește pe cele vechi
   function cauta() {
-    if (aleasa || candidate.length) return;
-    for (const url of SERVERE) {
-      const m = new Mqtt(url, laMesajTelefon);
-      candidate.push(m);
-      m.conecteaza()
-        .then(() => m.aboneaza(camera.subiect + '/c/' + idClient))
-        .then(() => { if (!aleasa) trimiteCeas(m); })
-        .catch(() => {
-          m.inchide();
-          candidate = candidate.filter(x => x !== m);
-        });
+    if (aleasa) return;
+    for (const m of candidate) m.inchide();
+    candidate = [];
+    const asta = ++cautare;
+    SERVERE.forEach((url, i) => cautaPe(url, asta, i * 1500));
+  }
+
+  async function cautaPe(url, asta, intarziere) {
+    await stai(intarziere);
+    for (let n = 0; asta === cautare; n++) {
+      const m = await deschideLegatura(url, [camera.subiect + '/c/' + idClient, camera.subiect + '/t'], laMesajTelefon, 13000, () => asta === cautare).catch(() => null);
+      if (asta !== cautare) { if (m) m.inchide(); return; }
+      if (m) {
+        const inchisa = new Promise(gata => { m.laInchidere = gata; });
+        candidate.push(m);
+        trimiteCeas(m);
+        await Promise.race([inchisa, stai(Math.min(15000 * 2 ** n, 60000))]); // poate nu e aici ori nu s-a deschis încă
+        if (m === aleasa) return;
+        m.inchide();
+        candidate = candidate.filter(x => x !== m);
+      }
+      await stai(Math.min(500 * 2 ** n, 10000));
     }
   }
 
@@ -519,19 +650,18 @@ const LEGATURA = (() => {
     const t = Date.now();
     if (!aleasa) {
       for (const m of candidate) if (m.deschis) trimiteCeas(m);
-      if (!candidate.length) cauta();
       return;
     }
     if (imediat || t - ultimaBataie >= 9000) {
       ultimaBataie = t;
       trimiteCeas(aleasa);
     }
-    if (t - ultimulSemn > 40000) pierde();
-    else if (jucator && t - ultimulSemn > 25000) jucator.legat(false);
+    if (t - ultimulSemn > 28000) pierde();
+    else if (jucator && t - ultimulSemn > 18000) jucator.legat(false);
   }
 
   function trimiteCeas(m) {
-    const mesaj = { t: 'ceas', t0: Date.now() };
+    const mesaj = { t: 'ceas', t0: Date.now(), z: desface ? 1 : 0 };
     if (sesiuneJucator) {
       mesaj.id = sesiuneJucator.id;
       mesaj.token = sesiuneJucator.token;
@@ -548,19 +678,24 @@ const LEGATURA = (() => {
   }
 
   function laMesajTelefon(subiect, date, m) {
-    if (subiect !== camera.subiect + '/c/' + idClient) return;
+    const plic = subiect === camera.subiect + '/t';
+    if (!plic && subiect !== camera.subiect + '/c/' + idClient) return;
     inOrdine(async () => {
-      let mesaj;
-      try { mesaj = await decripteaza(camera.cheie, date); } catch (e) { return; }
-      if (!aleasa) adopta(m);
+      let mesaje;
+      try {
+        const d = await decripteaza(camera.cheie, date, plic);
+        mesaje = plic ? d.filter(x => x[0] === idClient || x[0] === '*').map(x => x[1]) : [d];
+      } catch (e) { return; }
+      if (!aleasa && m.deschis && mesaje.length) adopta(m);
       if (m !== aleasa) return;
       ultimulSemn = Date.now();
-      trateazaTelefon(mesaj);
+      for (const x of mesaje) trateazaTelefon(x);
     });
   }
 
   function adopta(m) {
     aleasa = m;
+    cautare++;
     for (const x of candidate) if (x !== m) x.inchide();
     candidate = [];
     m.laInchidere = () => { if (aleasa === m) pierde(); };
@@ -590,6 +725,10 @@ const LEGATURA = (() => {
       ultimaStare = { s: m.s, n: m.n };
       jucator.legat(true);
       jucator.stare(m.v);
+    } else if (m.t === 'aici') { // ecranul tocmai s-a legat din nou
+      stareCompleta = true;
+      ultimaBataie = Date.now();
+      trimiteCeas(aleasa);
     } else if (m.t === 'necunoscut') {
       if (!jucator) return;
       const j = jucator;
@@ -628,12 +767,14 @@ const LEGATURA = (() => {
   }
 
   async function cere(tip, date) {
-    await asteaptaLegatura(12000);
+    await asteaptaLegatura(15000);
     const cerere = 'r' + ++nrCerere;
+    const prin = aleasa;
     return new Promise((gata, esec) => {
       const ceas = setTimeout(() => {
         cereri.delete(cerere);
         esec(new Error('Ecranul mare nu răspunde. Încearcă din nou.'));
+        if (aleasa === prin) pierde(); // îl căutăm iar, ca a doua atingere să ajungă
       }, 9000);
       cereri.set(cerere, { gata, esec, ceas });
       trimiteEcranului(aleasa, { t: tip, cerere, ...date });
