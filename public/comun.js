@@ -20,10 +20,12 @@ function h(tag, atribute, ...copii) {
   adauga(el, copii);
   return el;
 }
+// „s-o”, „v-ați”, „te-a”: un rând nu se rupe la liniuță. Semnul pus după ea nu se vede.
+const legat = t => String(t).replace(/([A-Za-zĂÂÎȘȚăâîșț])-(?=[A-Za-zĂÂÎȘȚăâîșț])/g, '$1-\u2060');
 function adauga(el, copii) {
   for (const c of copii) {
     if (Array.isArray(c)) adauga(el, c);
-    else if (c != null && c !== false) el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    else if (c != null && c !== false) el.appendChild(c instanceof Node ? c : document.createTextNode(legat(c)));
   }
 }
 function pune(el, ...copii) { while (el.firstChild) el.removeChild(el.firstChild); adauga(el, copii); return el; }

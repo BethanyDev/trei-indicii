@@ -197,7 +197,7 @@ function baraGazdei() {
   const urm = h('button', { type: 'button', class: 'tare', onclick: () => {
     if (!urm.classList.contains('sigur')) {
       urm.classList.add('sigur');
-      pune(urm, 'Sigur? Apasă din nou');
+      pune(urm, 'Sigur? Da ▶');
       setTimeout(() => { urm.classList.remove('sigur'); pune(urm, 'Mai departe ▶'); }, 2200);
       return;
     }
