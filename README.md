@@ -71,5 +71,4 @@ npm run retea
 | `unelte/ceas.js` | ceasul inventat cu care se joacă un joc întreg într-o clipă, la probe |
 | `test/` | jocuri întregi, simulate, și legătura prin internet |
 | `simulare.js` | calculele din spatele punctelor |
-
 | `atelier/` | de unde ies imaginile: altarul, rama telefonului, cărțile în cerneală (deocamdată doar mostra) |
