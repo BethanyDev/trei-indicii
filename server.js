@@ -71,9 +71,8 @@ joc.on('schimbare', () => {
     }
   });
 });
-// Aplauzele, luminile, sunetele și saluturile pleacă pe loc, fără starea întreagă. Lumina ajunge și la telefoane.
-for (const nume of ['aplauze', 'lumina', 'sunet', 'salut']) joc.on(nume, x => { for (const r of ecrane) trimite(r, nume, x); });
-joc.on('lumina', c => { for (const set of telefoane.values()) for (const r of set) trimite(r, 'lumina', c); });
+// Aplauzele, sunetele și saluturile pleacă pe loc, fără starea întreagă.
+for (const nume of ['aplauze', 'sunet', 'salut']) joc.on(nume, x => { for (const r of ecrane) trimite(r, nume, x); });
 setInterval(() => {
   for (const r of ecrane) r.write(': ping\n\n');
   for (const set of telefoane.values()) for (const r of set) r.write(': ping\n\n');

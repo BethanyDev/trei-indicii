@@ -37,13 +37,8 @@ i, em { font-style: normal; }
 .pavaza .emo { font-size: 1.05em; line-height: 1.35; display: block; }
 .stema { width: 100%; }
 .semn { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; }
-.rozeta { width: 100%; height: auto; }
-.rozeta .pet { fill: #2f2540; transition: fill .15s; }
-.rozeta .rond { fill: #221a2d; }
-.rozeta .rond.da { fill: #f4eddd; }
-.rozeta .miez { fill: #17121c; }
-.rozeta .emo { font-size: 10.5px; text-anchor: middle; }
-.rozeta .cifra { font: 700 32px/1 var(--gotic); fill: #ffd98a; text-anchor: middle; dominant-baseline: central; }
+.vitraliu { width: 100%; height: auto; }
+.vitraliu .sticla { fill: var(--c); transition: fill .5s; }
 .mesaj { position: fixed; z-index: 50; left: calc(50% - var(--dock, 0px) / 2); bottom: calc(12% + var(--jos, 0px)); transform: translateX(-50%); width: max-content; max-width: 86vw; padding: .7em 1.2em; border-radius: .6em; background: var(--rosu); color: #fff; font-weight: 700; box-shadow: 0 .4em 1.6em rgba(0,0,0,.5); text-align: center; }
 @keyframes apare { from { opacity: 0; } }
 @keyframes urca { from { opacity: 0; transform: translateY(1.2em); } }
@@ -90,19 +85,18 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .pe-perdea .pavaza .stema { fill: #ffd98a; }
 .deschisa .pe-perdea { opacity: 0; }
 
-/* lumina scenei: tot ecranul, în culoarea de pe telefon */
-.reflector { position: fixed; left: 0; top: 0; right: var(--dock, 0px); bottom: var(--jos, 0px); opacity: 0; transition: background-color .12s linear, opacity .3s; }
+/* lumina din sală: tot ecranul, în culoarea aleasă de echipă */
+.reflector { position: fixed; left: 0; top: 0; right: var(--dock, 0px); bottom: var(--jos, 0px); opacity: 0; transition: background-color .2s linear, opacity .5s; }
 .reflector::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 46%, rgba(255,255,255,.5) 0, rgba(255,255,255,.14) 34%, rgba(13,10,17,.14) 62%, rgba(13,10,17,.66) 100%); }
 .reflector.aprins { opacity: 1; }
 .reflector.bezna::after { opacity: .3; }
-.pocnet { position: absolute; z-index: 3; font-size: 11rem; margin: -5.5rem 0 0 -5.5rem; pointer-events: none; animation: pocneste 1.4s cubic-bezier(.2, .8, .3, 1) both; }
-@keyframes pocneste { 0% { opacity: 0; transform: scale(.3); } 16% { opacity: 1; transform: scale(1.18) rotate(var(--r)); } 32% { transform: scale(1) rotate(var(--r)); } 100% { opacity: 0; transform: translate(var(--x), -17rem) scale(.8) rotate(var(--r)); } }
 
-/* pașii unei runde: mima, momelile, votul, răspunsul */
-.pasii { display: flex; align-items: center; margin-bottom: 1rem; font-size: 1.45rem; }
-.pasii li { display: flex; align-items: center; padding: .3rem 1rem .35rem .8rem; margin-right: .5rem; border-radius: 1.6rem; color: var(--sters); opacity: .55; }
-.pasii .semn { margin-right: .5rem; }
-.pasii .acum { opacity: 1; background: #ffd98a; color: var(--cerneala); font-weight: 800; }
+/* indiciile echipei: vitraliul, cuvântul și sunetul */
+.geam em { display: block; text-align: center; font-weight: 700; }
+.medalion { display: inline-flex; align-items: center; padding: .25em .9em .3em .3em; border-radius: 2em; background: rgba(13,10,17,.82); color: #fff; font-weight: 700; white-space: nowrap; }
+.medalion i { width: 1.9em; height: 1.9em; margin-right: .5em; border-radius: 50%; background: #f4eddd; line-height: 1.85em; text-align: center; }
+.medalion.bate i { animation: bate .5s; }
+@keyframes bate { 25% { transform: scale(1.7) rotate(-14deg); } 55% { transform: scale(1.3) rotate(10deg); } }
 
 /* tabăra */
 .intrare { position: absolute; left: 4rem; top: 2.6rem; width: 30rem; text-align: center; }
@@ -142,8 +136,11 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .oameni .scot > span:last-child { color: #ff9a8f; }
 .oameni .sare .om { animation: sare .75s cubic-bezier(.3, 0, .4, 1); position: relative; z-index: 2; }
 @keyframes sare { 0% { transform: none; } 14% { transform: scale(1.2, .8); } 44% { transform: translateY(-4.6rem) scale(1.75) rotate(-14deg); } 74% { transform: translateY(0) scale(1.3, .8); } 100% { transform: none; } }
-.vitrina { position: relative; }
-.vitrina .loc-car { width: 38rem; margin: -2.2rem auto 0; }
+.trei-odata { display: flex; align-items: center; justify-content: center; }
+.trei-odata .vitraliu { width: 12rem; margin: 0; }
+.trei-odata .loc-car { width: 29rem; margin: 0 1.6rem; }
+.trei-odata b { width: 13rem; font: 700 3.4rem/1 var(--gotic); text-align: center; animation: urca .6s both; }
+.vitrina { padding-top: .6rem; }
 .vitrina ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 1.2rem; margin-top: 1.4rem; }
 .vitrina li { text-align: center; font-size: 1.75rem; line-height: 1.2; font-weight: 700; }
 .vitrina .semn { display: block; width: 3.6rem; height: 3.6rem; margin: 0 auto .6rem; color: #ffd98a; }
@@ -161,166 +158,200 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 /* tutorialul */
 .ecran .tutorial .cum { position: absolute; z-index: 2; left: 50%; top: 0; padding: .7rem 2.2rem 1rem; transform: translateX(-50%); border-radius: 0 0 1.4rem 1.4rem; background: rgba(13,10,17,.8); font: 700 2.4rem/1 var(--gotic); color: #ffd98a; }
 .desen { position: absolute; left: 0; right: 0; top: 5.2rem; height: 34rem; animation: apare .5s; }
-.vorbe { position: absolute; left: 6rem; right: 6rem; top: 41rem; text-align: center; animation: urca .5s; }
-.vorbe p { font-size: 3.9rem; line-height: 1.14; font-weight: 700; text-wrap: balance; }
-.vorbe .mic { font-size: 2.3rem; font-weight: 500; margin-top: .8rem; }
-.vorbe.placata p { display: inline-block; padding: .4rem 2.4rem .8rem; border-radius: 1.6rem; background: rgba(13,10,17,.82); }
+.vorbe { position: absolute; left: 6rem; right: 6rem; top: 40.6rem; text-align: center; animation: urca .5s; }
+.vorbe p { font-size: 3.7rem; line-height: 1.14; font-weight: 700; text-wrap: balance; }
+.vorbe .mic { font-size: 2.3rem; font-weight: 500; margin-top: .7rem; }
+.reflector.aprins ~ .vorbe p { display: table; max-width: 66rem; margin-left: auto; margin-right: auto; padding: .3rem 2.4rem .7rem; border-radius: 1.6rem; background: rgba(13,10,17,.82); }
 .puncte-pasi { position: absolute; left: 0; right: 0; bottom: 1.8rem; text-align: center; }
 .puncte-pasi i { display: inline-block; width: .9rem; height: .9rem; margin: 0 .4rem; border-radius: 50%; background: rgba(255,255,255,.3); box-shadow: 0 0 0 .15rem rgba(13,10,17,.45); }
 .puncte-pasi .da { background: #ffd98a; }
 .sari { position: absolute; right: 1.6rem; bottom: 1rem; padding: .2rem 1rem .4rem; border-radius: 1rem; background: rgba(13,10,17,.55); font-size: 1.5rem; color: #fff; }
-.vede { position: absolute; left: 9rem; top: .4rem; width: 20rem; text-align: center; animation: cade .7s both; }
-.vede .carte { font-size: 2rem; box-shadow: 0 0 0 .35rem var(--aur), 0 0 4rem .6rem rgba(255,217,138,.5); }
-.vede p { margin: 0 -5rem; padding-top: .9rem; font-size: 2.1rem; font-weight: 700; color: #ffd98a; white-space: nowrap; }
-.vede p .semn { margin-right: .8rem; }
-.tutorial .loc-car { position: absolute; left: 37rem; top: 0; width: 38rem; }
-.nu-vad { position: absolute; left: 80rem; top: 5rem; width: 12rem; }
-.nu-vad span { position: relative; display: block; margin-bottom: 1.4rem; animation: urca .5s both; }
-.nu-vad .om { font-size: 3.6rem; }
-.nu-vad i { position: absolute; left: 5.2rem; top: 3rem; font-size: 4rem; }
-.tutorial .loc-car.mijloc { left: 33.5rem; top: -.1rem; width: 33rem; }
-.tutorial .loc-car.jos { left: 32rem; top: -.3rem; width: 36rem; }
-.ajutoare { position: absolute; left: 0; right: 0; bottom: 0; }
-.ajutor { position: absolute; bottom: 0; width: 22rem; text-align: center; opacity: .3; transition: opacity .3s; }
-.ajutor:nth-child(1) { left: 6rem; bottom: 6rem; }
-.ajutor:nth-child(2) { left: 72rem; bottom: 6rem; }
-.ajutor:nth-child(3) { left: 36rem; }
-.ajutor.da { opacity: 1; }
-.telefonas { width: 9rem; height: 13.6rem; margin: 0 auto; padding: 1rem .7rem 1.3rem; border-radius: 1.4rem; background: #0d0a11; box-shadow: 0 0 0 .22rem #6b5c78; }
-.telefonas i, .telefonas b { display: flex; align-items: center; justify-content: center; height: 100%; border-radius: .7rem; background: #f4eddd; color: var(--cerneala); font-size: 4.6rem; }
-.telefonas b { font: 700 1.9rem/1 var(--gotic); }
-.ajutor > .om { position: absolute; left: 4rem; top: 8.6rem; font-size: 2.5rem; }
-.ajutor.da .telefonas { animation: apasa .5s; }
-@keyframes apasa { 30% { transform: scale(1.18) rotate(-4deg); } }
-.ajutor p { display: inline-block; margin-top: 1rem; padding: .2rem 1.4rem .5rem 1rem; border-radius: 2rem; background: rgba(13,10,17,.82); font-size: 2.3rem; font-weight: 800; white-space: nowrap; }
-.ajutor p .semn { margin-right: .7rem; color: #ffd98a; }
-.ajutor:nth-child(3) .telefonas { display: none; }
-.ajutor:nth-child(3) > .om { position: static; font-size: 2.5rem; }
-.ajutor:nth-child(3) p { margin: 0 0 0 1rem; vertical-align: middle; }
-.bula { position: absolute; z-index: 2; left: 58.5rem; top: 28rem; padding: .7rem 2rem 1rem; border-radius: 2rem 2rem 2rem .3rem; background: #f4eddd; color: var(--cerneala); font: 700 4.6rem/1 var(--gotic); opacity: 0; transform: scale(.3); transform-origin: 0 100%; transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
-.bula.da { opacity: 1; transform: none; }
-.masa-mica { position: absolute; left: 10.500rem; top: 6.4rem; }
-.masa-mica .loc { position: absolute; left: 0; top: 0; width: 16rem; text-align: center; transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .4s; }
-.masa-mica .loc.momeala { opacity: 0; }
-.masa-mica .loc.momeala.da { opacity: 1; }
-.masa-mica .momeala .fete { transform: translateY(-9rem); transition: transform .55s cubic-bezier(.3, 1.4, .5, 1); }
-.masa-mica .momeala.da .fete { transform: none; }
+/* o echipă vede cartea, celelalte nu */
+.d-vad > div { position: absolute; }
+.d-vad .oamenii { display: flex; flex-wrap: wrap; justify-content: center; }
+.d-vad p { position: absolute; left: 0; right: 0; top: 24rem; font-size: 2.3rem; font-weight: 700; text-align: center; white-space: nowrap; }
+.vad { left: 4rem; top: 7rem; width: 31rem; }
+.vad .om { margin: 0 .6rem; font-size: 3.9rem; animation: urca .5s both; }
+.vad .oamenii { margin-top: 2.2rem; }
+.vad > span { position: relative; display: table; margin: 0 auto; animation: urca .5s both; }
+.vad > span .pavaza { font-size: 4.2rem; }
+.vad > span .om { margin: 3rem 0 0; font-size: 6.4rem; }
+.vad p { color: #ffd98a; }
+.desen .carte-mare { left: 40rem; top: 2rem; width: 20rem; animation: cade .7s both; }
+.desen .carte-mare .carte { box-shadow: 0 0 0 .35rem var(--aur), 0 0 4rem .6rem rgba(255,217,138,.5); }
+.nu-vad { left: 66rem; top: 7rem; width: 30rem; }
+.nu-vad span { position: relative; display: block; margin: .4rem 1.1rem 1.2rem; animation: urca .5s both; }
+.nu-vad .pavaza { font-size: 3.4rem; }
+.nu-vad i, .vad i { position: absolute; right: -1.6rem; bottom: -1rem; font-size: 3.6rem; }
+/* cele trei indicii */
+.cartea-lor { position: absolute; left: 4.5rem; top: 6rem; width: 14rem; }
+.cartea-lor .carte { box-shadow: 0 0 0 .3rem var(--aur); }
+.trei { position: absolute; left: 22rem; right: 3rem; top: 0; height: 34rem; display: flex; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; opacity: .22; transition: opacity .4s; }
+.col.da { opacity: 1; }
+.col .ce { display: flex; align-items: center; justify-content: center; height: 27rem; width: 100%; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); transform: scale(.82); }
+.col.da .ce { transform: none; }
+.col .vitraliu { width: 18rem; }
+.c3 { flex: 1.25; }
+.col .caruta { width: 29rem; }
+.bula { padding: 1.4rem 2.2rem 2rem; border-radius: 2.4rem 2.4rem 2.4rem .4rem; background: #f4eddd; color: var(--cerneala); }
+.bula b { font: 700 4.8rem/1 var(--gotic); }
+.col:not(.da) .bula b { visibility: hidden; }
+.col p { display: flex; align-items: center; margin-top: 1.4rem; padding: .3rem 1.6rem .4rem .4rem; border-radius: 3rem; background: rgba(13,10,17,.82); font-size: 2.3rem; font-weight: 800; white-space: nowrap; }
+.col p .om { font-size: 1.9rem; }
+.col p .semn { margin: 0 .7rem 0 1rem; color: #ffd98a; }
+/* cărțile false vin lângă cea adevărată; apoi se votează */
+.fasie { position: absolute; left: 0; right: 0; top: -.6rem; height: 8.6rem; display: flex; align-items: center; justify-content: center; }
+.fasie .vitraliu { width: 5.8rem; }
+.fasie b { margin: 0 2.6rem; font: 700 4rem/1 var(--gotic); }
+.fasie .loc-car { width: 9.6rem; }
+.masa-mica { position: absolute; left: 11rem; top: 8.8rem; }
+.masa-mica .loc { position: absolute; left: 0; top: 0; width: 15rem; text-align: center; transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .4s; opacity: 0; }
+.masa-mica .loc.da { opacity: 1; }
+.masa-mica .carte { font-size: 1.9rem; }
 .fete { position: relative; }
+.falsa .fete { transform: translateY(-8rem); transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+.falsa.da .fete { transform: none; }
 .fete .dos { position: absolute; left: 0; top: 0; width: 100%; }
-.masa-mica p { display: flex; align-items: center; justify-content: center; height: 4rem; font-size: 1.9rem; font-weight: 700; white-space: nowrap; transition: opacity .3s; }
+.fata .fete { animation: intoarce .4s; }
+.fata .dos { animation: piere .4s both; }
+@keyframes intoarce { 50% { transform: scaleX(0); } }
+@keyframes piere { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.masa-mica p { position: absolute; left: -3rem; right: -3rem; top: 23rem; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; white-space: nowrap; transition: opacity .3s; }
 .masa-mica p .pavaza { font-size: 1.2rem; margin-right: .7rem; }
-.masa-mica .real p { color: #ffd98a; }
+.masa-mica .adevarata p { color: #ffd98a; }
 .masa-mica .fara-nume p { opacity: 0; }
-.ecran .amintire { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
-.ecran .amintire i:first-child { width: 6rem; height: 3.4rem; border-radius: .5rem; box-shadow: 0 0 0 .2rem #f4eddd; }
-.ecran .amintire .emo { width: 4.8rem; height: 4.8rem; margin: 0 1.8rem; border-radius: 50%; background: #f4eddd; font-size: 3.1rem; line-height: 4.7rem; text-align: center; }
-.ecran .amintire b { font: 700 3.8rem/1 var(--gotic); }
-.tutorial .rand-carti { top: 2rem; }
-.tutorial .rand-carti:not(.mic) { --l: 18.5rem !important; }
-.tutorial .rand-carti:not(.mic) .loc { margin: 0 1.3rem; }
-.ceas { position: absolute; right: .9rem; top: 11rem; width: 7rem; height: 7rem; border-radius: 50%; background: var(--rosu); text-align: center; font: 700 4.4rem/6.6rem var(--gotic); }
-.au-votat { position: absolute; left: 0; right: 0; bottom: -1rem; text-align: center; font-size: 2.2rem; color: #ffd98a; }
-.pas4 .rand-carti { top: 0; --l: 11.5rem !important; }
-.pas4 .rand-carti .loc { margin: 0 2.4rem; }
-.tutorial .real .carte { box-shadow: 0 0 0 .3rem #fff, 0 0 3.4rem 1rem #ffd98a; }
-.tutorial .fals .carte svg { opacity: .55; }
-.pas4 .jetoane { margin: .7rem -2.4rem 0; font-size: 1.35rem; max-height: 8.4rem; overflow: hidden; }
-.socoteli { position: absolute; left: 0; right: 0; bottom: -.9rem; }
-.socoteli > div { display: flex; align-items: center; justify-content: center; margin-top: .7rem; font-size: 2.5rem; font-weight: 700; opacity: 0; transform: translateX(-3rem); transition: opacity .4s, transform .4s; }
-.socoteli.unu .bun, .socoteli.doi .rau { opacity: 1; transform: none; }
-.socoteli.doi .bun { opacity: .35; }
-.socoteli .semn { margin-right: 1rem; color: #ffd98a; }
-.socoteli i { margin: 0 1.6rem; color: #ffd98a; }
-.plus { display: inline-flex; align-items: center; margin-right: 1.4rem; }
-.plus .pavaza { font-size: 1.4rem; margin: 0 .7rem 0 .8rem; }
-.plus b { font: 700 3.6rem/1 var(--gotic); color: #ffd98a; }
-.poveste-mica { display: flex; align-items: center; justify-content: center; height: 34rem; }
-.poveste-mica .carte { flex: none; width: 21rem; padding-top: 31.5rem; margin-right: 4rem; font-size: 2rem; box-shadow: 0 0 0 .3rem #fff, 0 0 4rem 1rem rgba(255,217,138,.6); }
-.poveste-mica > div:last-child { width: 44rem; }
-.poveste-mica h2 { font-size: 5rem; }
-.poveste-mica p { font-size: 2.5rem; margin-top: 1.4rem; line-height: 1.28; }
-.poveste-mica .loc { font-size: 1.8rem; color: var(--sters); }
+.masa-mica .jetoane { position: absolute; left: -2rem; right: -2rem; bottom: .6rem; font-size: 1.5rem; max-height: 9.4rem; overflow: hidden; }
+.masa-mica .jetoane .om { box-shadow: 0 0 0 .16rem #fff; }
+.stiut .masa-mica .carte { opacity: .5; transition: opacity .5s; }
+.stiut .real .carte { opacity: 1; box-shadow: 0 0 0 .4rem #fff, 0 0 3.4rem 1.2rem #ffd98a; }
+.ceas { position: absolute; right: 1.2rem; top: 16rem; width: 7rem; height: 7rem; border-radius: 50%; background: var(--rosu); text-align: center; font: 700 4.4rem/6.6rem var(--gotic); }
+.ceas:empty { display: none; }
+.au-votat { position: absolute; left: 0; right: 0; top: 41rem; text-align: center; font-size: 2.1rem; color: #ffd98a; }
+/* punctele */
+.tabel { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; height: 33rem; animation: urca .4s; }
+.ec { display: flex; flex-direction: column; align-items: center; margin: 0 1.3rem; }
+.ec .pavaza { font-size: 3.4rem; }
+.ec i { height: 4.6rem; margin-top: .8rem; font: 700 3.8rem/4.6rem var(--text); }
+.ec.da i { color: #8fe0a0; }
+.ec.nu i { color: #ff8b7b; }
+.ec.nu .pavaza { opacity: .5; }
+.ec.scena .pavaza { font-size: 4.6rem; opacity: 1; }
+.ec.scena i { font-size: 2.3rem; color: #ffd98a; }
+.ec p { margin-top: 1rem; font-size: 2rem; font-weight: 700; }
+.celelalte { display: flex; margin-left: 5rem; padding: 2rem 1.6rem 1.4rem; border-radius: 2rem; background: rgba(255,255,255,.07); }
+/* morala vine abia după ce s-a văzut și „toate”, și „niciuna” */
+.d-puncte ~ .vorbe .mic { animation: apare .5s 3.4s both; }
+.tabel .zis { flex: 0 0 100%; text-align: center; font-size: 2.7rem; font-weight: 700; color: #ffd98a; }
+.plus { display: block; font: 700 5.4rem/1.1 var(--gotic); color: #ffd98a; }
+.plus.zero { color: var(--sters); }
+.pacaleala { display: flex; align-items: center; justify-content: center; height: 33rem; animation: urca .4s; }
+.pacaleala .ec { width: 21rem; height: 22rem; margin: 0; white-space: nowrap; }
+.pacaleala .ec .pavaza { font-size: 4.2rem; }
+.pacaleala .cu-carte { width: 16rem; margin: 0 2.4rem; text-align: center; font-size: 2rem; font-weight: 700; }
+.pacaleala .cu-carte p { margin-top: .8rem; }
+.pacaleala .semn { flex: none; width: 5.6rem; height: 5.6rem; color: #ffd98a; }
+.pacaleala .plus { margin-top: .6rem; font-size: 7rem; }
+.pacaleala > :nth-child(2) { animation: apare .4s .5s both; }
+.pacaleala > :nth-child(3) { animation: urca .4s .5s both; }
+.pacaleala > :nth-child(n+4) { animation: apare .4s 1.3s both; }
+/* încălzirea */
+.tutorial .loc-car.mijloc { position: absolute; left: 32rem; top: -.3rem; width: 36rem; }
 .strigat { position: absolute; left: 3rem; right: 3rem; bottom: -12.2rem; text-align: center; color: #fff; }
 .ecran .strigat { font-size: 5.8rem; text-shadow: 0 0 .2em #0d0a11, 0 0 .2em #0d0a11, 0 .05em .1em #0d0a11; }
-.pas6 ~ .vorbe { top: 38rem; }
-.pas6 ~ .vorbe p { font-size: 2.7rem; }
+.d-incalzire ~ .vorbe { top: 36.5rem; }
+.d-incalzire ~ .vorbe p { font-size: 2.7rem; }
 
-/* culisele */
+/* culisele: cine urcă pe scenă și cine ce face */
 .culise .loc-car { position: absolute; left: 4rem; top: 3rem; width: 44rem; }
 .culise .strigare { position: absolute; left: 4rem; top: 42.4rem; width: 44rem; text-align: center; font-size: 2rem; font-style: italic; color: var(--sters); }
 .strigare b { font-style: normal; }
-.culise .cine { position: absolute; left: 53rem; right: 3rem; top: 3.4rem; }
-.culise .cine .mic { font-size: 2rem; color: var(--sters); }
-.culise .cine h2 { font-size: 7.6rem; font-size: calc(62rem / var(--n)); max-height: 9rem; white-space: nowrap; margin: .3rem 0 1.4rem; }
-.culise .cine ul li { display: flex; align-items: center; margin-bottom: 1rem; font-size: 2.3rem; animation: urca .5s both; }
-.culise .cine ul li .om { flex: none; font-size: 2.1rem; margin-right: 1.3rem; }
-.culise .cine ul li b { margin-right: 1.4rem; white-space: nowrap; }
-.culise .cine ul li .ce { color: var(--sters); white-space: nowrap; }
-.culise .cine ul li .ce .semn { margin-right: .7rem; color: #ffd98a; }
-.culise .cine ul li.mima { font-size: 3.4rem; }
-.culise .cine ul li.mima .om { font-size: 3rem; }
-.culise .cine ul li.mima .ce { color: inherit; }
-.jocul { background: #4a4056; }
-.culise .cine ul li.lung { font-size: 1.9rem; }
-.culise .cine ul li.mima.lung { font-size: 2.6rem; }
-.culise .cine ul li.toate { flex-wrap: wrap; font-size: 2.9rem; margin-top: 1.8rem; }
-.culise .cine ul li.toate .ce { flex: 0 0 100%; margin-top: .9rem; font-size: 2.2rem; }
-.culise .cine .multi li { font-size: 1.95rem; margin-bottom: .7rem; }
-.culise .cine .multi li .om { font-size: 1.7rem; }
-.culise .cine .multi li.mima { font-size: 2.7rem; }
-.culise .cine .multi li.mima .om { font-size: 2.3rem; }
+.culise .cine { position: absolute; left: 53rem; right: 3rem; top: 2.6rem; }
+.culise .cine .mic { font-size: 1.9rem; color: var(--sters); }
+.culise .cine h2 { font-size: 7.6rem; font-size: calc(62rem / var(--n)); max-height: 9rem; white-space: nowrap; margin-top: .2rem; }
+.culise .urca { margin-bottom: 1.6rem; font-size: 2.6rem; font-weight: 700; }
+.culise .cine li { display: flex; align-items: center; height: 4.8rem; margin-bottom: .7rem; padding: 0 1.4rem 0 .5rem; border-radius: 2.6rem; background: rgba(255,255,255,.08); font-size: 2.2rem; animation: urca .5s both; }
+.culise .cine li .om { flex: none; margin-right: 1.1rem; }
+.culise .cine li b { white-space: nowrap; }
+.culise .cine .ce { display: flex; align-items: center; margin-left: auto; font-weight: 700; color: #ffd98a; white-space: nowrap; }
+.culise .cine .ce .semn { flex: none; width: 2.8rem; height: 2.8rem; margin-right: .8rem; }
+.culise .cine .trage .semn { opacity: .55; margin-right: 2rem; }
+.culise .cine li.mima:not(.trage) { background: var(--rosu); }
+.culise .cine li.mima .ce { color: #fff; }
+.culise .cine .ce:first-child { margin-left: .8rem; color: #fff; }
+.culise .bifa { flex: none; width: 2.2rem; margin-left: 1rem; text-align: right; opacity: 0; transition: opacity .3s; color: #8fe0a0; font-weight: 700; }
+.culise .gata .bifa { opacity: 1; }
+.culise .cine .multi li { height: 4rem; margin-bottom: .5rem; font-size: 1.85rem; }
+.culise .cine .multi .ce .semn { width: 2.2rem; height: 2.2rem; }
+.culise .cine .gloata { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.culise .cine .gloata li { width: 49%; height: 3.6rem; font-size: 1.6rem; }
+.culise .cine .gloata .ce span { display: none; }
 .culise > .panglica { position: absolute; left: 3rem; top: 41.8rem; width: 46rem; text-align: center; font-size: 2.7rem; line-height: 1.15; }
-.asteapta { position: absolute; left: 53rem; right: 3rem; bottom: 2.4rem; }
+.asteapta { position: absolute; left: 53rem; right: 3rem; bottom: 2rem; }
 .asteapta .lumanare { position: absolute; right: 5.6rem; bottom: 0; }
-.asteapta .stare { padding: 0 12rem 1rem 0; font-size: 2.6rem; }
-.culise .pasii { font-size: 1.25rem; }
+.asteapta .stare { padding: 0 13rem 1rem 0; font-size: 2.5rem; line-height: 1.2; font-weight: 700; }
 
-/* spectacolul */
-.spectacol .loc-rozeta { position: absolute; left: 27.500rem; top: 5.6rem; width: 45rem; }
-.spectacol .rozeta { filter: drop-shadow(0 0 2.4rem rgba(0,0,0,.45)); }
-.spectacol .rozeta .pet.acum { animation: palpita .8s infinite alternate; }
-@keyframes palpita { from { opacity: .72; } }
-.spectacol.desenat .loc-rozeta { left: 3rem; top: 9rem; width: 40rem; }
-.spectacol .loc-car { position: absolute; left: 48rem; top: 7.3rem; width: 46.5rem; }
+/* scena: cele trei indicii, apoi mima pe viu */
+.scena-vie .loc-geam, .scena-vie .spuse > div { opacity: 0; }
+.scena-vie .loc-geam.da, .scena-vie .spuse > .da { opacity: 1; }
+.scena-vie .loc-geam.nou { animation: apare .5s; }
+.scena-vie .spuse > .nou { animation: izbucneste .6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes izbucneste { from { opacity: 0; transform: scale(.4); } }
+.loc-geam { position: absolute; left: 6rem; top: 7.2rem; width: 28rem; }
+.loc-geam .vitraliu { filter: drop-shadow(0 0 2.6rem rgba(0,0,0,.5)); }
+.sub { display: flex; align-items: center; justify-content: center; margin: 1.2rem -4rem 0; }
+.sub em { font: 700 3.2rem/1 var(--gotic); color: #fff; text-shadow: 0 0 .3em #0d0a11, 0 0 .3em #0d0a11; }
+.spuse { position: absolute; left: 39rem; right: 3rem; top: 7rem; height: 41rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.loc-cuvant { text-align: center; }
+.scena-vie .loc-cuvant h2 { padding: 1.6rem 3.4rem 2.6rem; border-radius: 3rem; background: rgba(13,10,17,.84); font-size: 11rem; font-size: calc(92rem / var(--n)); max-height: 24rem; line-height: 1.05; white-space: nowrap; }
+.scena-vie .placa { margin-top: 1rem; }
+.loc-sunet { display: flex; align-items: center; margin-top: 2.4rem; }
+.loc-sunet .medalion { font-size: 3.4rem; }
+.loc-sunet .placa { margin-top: 0; }
+.scena-vie .loc-car { position: absolute; left: 51rem; top: 6.4rem; width: 41rem; }
+.desenat .loc-geam { left: 6rem; width: 16.5rem; }
+.desenat .sub { margin-top: .8rem; }
+.desenat .spuse { left: 1.5rem; right: auto; top: 37rem; width: 47rem; height: 17rem; }
+.scena-vie.desenat .loc-cuvant h2 { padding: .5rem 2.4rem 1.2rem; border-radius: 1.6rem; font-size: calc(39rem / var(--n)); max-height: none; }
+.desenat .loc-cuvant .placa { margin-top: .6rem; }
+.desenat .loc-sunet { position: absolute; left: 25rem; top: -22rem; margin: 0; flex-direction: column; }
+.desenat .loc-sunet .medalion { font-size: 2.4rem; }
+.desenat .loc-sunet .placa { margin-top: .8rem; }
 .placa { display: inline-flex; align-items: center; padding: .55rem 1.4rem .65rem 1rem; margin: 0 .5rem; border-radius: 3rem; background: rgba(13,10,17,.82); color: #fff; font-size: 2rem; white-space: nowrap; }
 .placa .semn { margin-right: .7rem; color: #ffd98a; }
 .placa .pavaza { font-size: 1.4rem; margin-right: 1rem; }
-.placa b { margin-left: .4em; }
-.placa.gata { box-shadow: 0 0 0 .2rem #ffd98a; }
-.mare-placa { font-size: 2.6rem; }
-.spectacol .sus { position: absolute; left: 0; right: 0; top: 1.3rem; text-align: center; white-space: nowrap; }
-.spectacol .sus .panglica { vertical-align: middle; font-size: 1.9rem; margin-left: 1rem; }
-.spectacol .jos { position: absolute; left: 0; right: 0; bottom: 1.2rem; text-align: center; }
-.nota-actor { position: absolute; left: 46.5rem; width: 50rem; top: 47.8rem; text-align: center; font-size: 1.6rem; line-height: 1.25; white-space: nowrap; color: #fff; text-shadow: 0 .1rem .5rem #000; }
+.placa.mare-placa { margin-top: 0; font-size: 2.6rem; }
+.placa.mare-placa b { margin-left: .3em; }
+.scena-vie .sus { position: absolute; left: 0; right: 0; top: 1rem; text-align: center; white-space: nowrap; }
+.scena-vie .sus .panglica { vertical-align: middle; font-size: 1.9rem; margin-left: 1rem; }
+.scena-vie .lumanare { position: absolute; right: 7.5rem; bottom: 1rem; }
+.scena-vie .lumanare::before { content: ""; position: absolute; left: -2rem; right: -6.2rem; top: -.5rem; bottom: -1.4rem; border-radius: 2rem; background: rgba(13,10,17,.7); }
+.urmeaza { position: absolute; left: 0; right: 0; bottom: 2rem; text-align: center; font-size: 3.4rem; color: #fff; text-shadow: 0 0 .3em #0d0a11, 0 0 .3em #0d0a11; opacity: 0; }
+.urmeaza .semn { margin-right: .4em; }
+.vine .urmeaza { opacity: 1; animation: urca .5s; }
+.nota-actor { position: absolute; left: 51rem; width: 31rem; top: 48.6rem; font-size: 1.7rem; line-height: 1.25; color: #fff; text-shadow: 0 .1rem .5rem #000; }
 .numar { position: absolute; z-index: 4; left: 0; right: 0; top: 13rem; text-align: center; font: 700 27rem/1 var(--gotic); color: #fff; text-shadow: 0 .02em .14em rgba(13,10,17,.8); opacity: 0; pointer-events: none; }
 .numar.da { animation: numara .95s both; }
 .numar.vorba { font-size: 11rem; padding-top: 7rem; }
-.numar.bis { animation: numara 2.6s both; font-size: 24rem; }
 @keyframes numara { 0% { opacity: 0; transform: scale(1.9); } 22% { opacity: 1; transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: scale(.86); } }
 .panglica-jos { position: absolute; left: 0; right: 0; bottom: 1.6rem; text-align: center; }
 
-/* cuvântul */
-.cuvant .loc-rozeta { position: absolute; left: 4rem; top: 9rem; width: 36rem; }
-.spus { position: absolute; left: 43rem; right: 3rem; top: 0; height: 56rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.spus .mic { font-size: 2.8rem; color: #ffd98a; font-weight: 700; }
-.spus .mic .semn { margin-right: 1rem; }
-.spus h2 { font-size: 8rem; font-size: calc(76rem / var(--n)); margin: .6rem 0 1rem; white-space: nowrap; }
-.spus p { font-size: 2.6rem; }
-.spus .lumanare { margin-top: 2rem; }
-.spus .mare-cuvant { font-size: calc(104rem / var(--n)); max-height: 20rem; line-height: 1.02; }
-.mare-cuvant span { display: inline-block; animation: urca .5s both; }
-
-/* indiciile, după spectacol */
-.indicii h2 { font-size: 5rem; }
-.ecran .indicii.mari { position: absolute; left: 5rem; top: 4rem; width: 31rem; text-align: center; }
-.ecran .indicii.mari h2 { font-size: calc(48rem / var(--n, 9)); max-height: 9rem; margin-top: 1rem; white-space: nowrap; }
-.ecran .vot .indicii { position: absolute; left: 4rem; top: 1.4rem; width: 48rem; display: flex; align-items: center; }
-.vot .indicii .rozeta { flex: none; width: 16.6rem; margin-right: 2.4rem; }
-.vot .indicii h2 { font-size: calc(52rem / var(--n, 9)); max-height: 8.6rem; line-height: 1.1; white-space: nowrap; }
+/* indiciile, cât se pun cărțile false și cât se votează */
+.indicii { display: flex; align-items: center; }
+.indicii h2 { white-space: nowrap; }
+.indicii .geam { flex: none; }
+.ecran .indicii.mari { position: absolute; left: 3rem; top: 3rem; width: 35rem; flex-direction: column; text-align: center; }
+.indicii.mari .geam { width: 21rem; font-size: 2rem; }
+.ecran .indicii.mari h2 { font-size: calc(46rem / var(--n)); max-height: 8.4rem; margin: .6rem 0 1rem; }
+.indicii.mari .medalion { font-size: 2rem; }
+.ecran .vot .indicii { position: absolute; left: 3.4rem; top: 1.4rem; width: 47rem; }
+.vot .geam { width: 10rem; margin-right: 2.4rem; font-size: 1.5rem; }
+.vot .indicii h2 { font-size: calc(50rem / var(--n)); max-height: 8.6rem; line-height: 1.1; }
+.vot .medalion { margin-top: .6rem; font-size: 1.8rem; }
 
 /* momelile */
-.momeala aside { position: absolute; left: 41rem; right: 13rem; top: 3.4rem; }
-.ecran .momeala aside h2 { font-size: 4.1rem; white-space: nowrap; }
+.momeala aside { position: absolute; left: 42rem; right: 12rem; top: 3.4rem; }
+.ecran .momeala aside h2 { font-size: 3.9rem; white-space: nowrap; }
 .momeala aside > p { font-size: 2.2rem; margin: .8rem 0 1.6rem; }
 .momeala aside li { display: flex; align-items: center; margin-bottom: 1rem; padding: .7rem 1.4rem .7rem 1rem; border-radius: .8rem; background: rgba(255,255,255,.07); border-left: .6rem solid var(--b); font-size: 2.3rem; }
 .momeala li .pavaza { font-size: 1.5rem; margin-right: 1.2rem; }
@@ -331,37 +362,41 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .timp-jos { position: absolute; right: 4rem; bottom: 6rem; }
 
 /* votul */
-.vot aside { position: absolute; left: 53rem; right: 2rem; top: 2rem; display: flex; align-items: flex-end; }
-.vot aside h3 { font-size: 3.1rem; }
+.vot aside { position: absolute; left: 52rem; right: 2rem; top: 3rem; display: flex; align-items: flex-end; }
+.vot aside h3 { font-size: 3.3rem; }
 .vot aside .lumanare { flex: none; margin-right: 5rem; }
 .vot aside .lumanare b { left: 82%; font-size: 4.2rem; }
-.vot aside .cati { font-size: 1.8rem; font-weight: 500; margin-top: .4rem; }
-.vot .pasii { font-size: 1.2rem; }
+.vot aside .cati { font-size: 1.8rem; line-height: 1.25; font-weight: 500; margin-top: .6rem; }
 .rand-carti { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
 .rand-carti .loc { width: var(--l); margin: 0 .9rem; font-size: 2rem; text-align: center; animation: urca .5s both; transition: opacity .6s, transform .6s; }
 .rand-carti .lit { font-size: 2.2rem; left: .25em; top: .25em; }
 .vot .rand-carti { top: 19.4rem; }
-.votanti { position: absolute; left: 3rem; right: 3rem; bottom: 2.2rem; text-align: center; font-size: 1.75rem; line-height: 1.25; }
-.votanti .om { margin: .15rem .25rem; opacity: .28; transition: opacity .3s, transform .3s; }
-.votanti .om.da { opacity: 1; transform: translateY(-.35rem) scale(1.12); }
-.jetoane { min-height: 3.2rem; line-height: 1; }
+.votanti { position: absolute; left: 3rem; right: 3rem; bottom: 2rem; display: flex; justify-content: center; }
+.votanti li { display: flex; align-items: center; margin: 0 .6rem; padding: .5rem 1.3rem .5rem .7rem; border-radius: 2.4rem; background: rgba(255,255,255,.08); font-size: 1.8rem; white-space: nowrap; }
+.votanti .pavaza { font-size: 1.1rem; margin-right: .8rem; }
+.votanti .boabe { margin-left: .9rem; }
+.votanti .boabe i { width: 1.3rem; height: 1.3rem; margin-left: .35rem; }
+.votanti li.gata { background: rgba(255,255,255,.2); }
+.votanti.n5 li, .votanti.n6 li { margin: 0 .3rem; font-size: 1.55rem; }
+.jetoane { line-height: 1; }
 .jetoane .om { margin: .15rem; }
-.jetoane .dublu { box-shadow: 0 0 0 .18em var(--aur); }
 
 /* dezvăluirea */
-.titlu-act { position: absolute; left: 0; right: 0; top: 2rem; text-align: center; }
-.titlu-act .pasii { justify-content: center; }
+.titlu-act { position: absolute; left: 0; right: 0; top: 2.2rem; text-align: center; }
+.titlu-act p { margin-top: .6rem; font-size: 2.5rem; font-weight: 700; }
+.verdictul { animation: urca .5s; }
+.ecran .verdictul h2 { font-size: 5rem; color: #ffd98a; }
 .dezvaluire .rand-carti { top: 13rem; }
-.dezvaluire .loc .verdict { min-height: 9rem; padding-top: 1rem; font-size: 1.75rem; }
-.dezvaluire .loc .verdict p { min-height: 2.6rem; font-weight: 700; line-height: 1.15; }
-.dezvaluire .loc .verdict i { font-weight: 400; color: var(--sters); }
+.scuturi { min-height: 6.4rem; padding-top: 1rem; line-height: 1; }
+.scuturi .pavaza { margin: 0 .25rem; font-size: 2.2rem; }
+.dezvaluire .loc .verdict { font-size: 1.75rem; line-height: 1.2; }
+.dezvaluire .verdict em { display: block; font: 700 3.4rem/1.1 var(--gotic); color: #ffd98a; }
 .dezvaluire .loc.fals .carte { box-shadow: 0 0 0 .28rem var(--b); }
-.dezvaluire .loc.fals .verdict p { animation: urca .4s; }
-.dezvaluire .gasita .fals { opacity: .5; }
+.dezvaluire .loc.fals .verdict { animation: urca .4s; }
+.dezvaluire .gasita .fals .carte, .dezvaluire .gasita .fals .scuturi { opacity: .5; }
 .dezvaluire .loc.real { transform: scale(1.09); transform-origin: 50% 0; }
 .dezvaluire .loc.real .carte { box-shadow: 0 0 0 .35rem #fff, 0 0 4rem 1.2rem var(--b); }
-.dezvaluire .loc.real .verdict p { font: 700 2.3rem/1.1 var(--gotic); color: #ffd98a; }
-.dezvaluire .jetoane { font-size: 1.55rem; }
+.dezvaluire .loc.real .verdict { font: 700 2.3rem/1.1 var(--gotic); color: #ffd98a; }
 .poveste { animation: apare .7s; }
 .carte-mare { position: absolute; left: 5rem; top: 3.4rem; width: 24.5rem; }
 .carte-mare .carte { font-size: 2.4rem; box-shadow: 0 0 0 .35rem #fff, 0 0 5rem 1rem rgba(255,217,138,.6); }
@@ -374,17 +409,18 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .poveste .credite p { display: inline-flex; align-items: center; margin: 0 .8rem .8rem 0; padding: .35rem 1.2rem .45rem .8rem; border-radius: 2rem; background: rgba(255,255,255,.1); font-size: 1.8rem; font-weight: 700; }
 .credite .semn { margin-right: .6rem; color: #ffd98a; }
 .ecran .cat { position: absolute; right: 3.5rem; top: 3.4rem; width: 26rem; text-align: center; }
-.cat .rozeta { width: 17rem; margin: 0 auto; }
-.ecran .cat .indicii h2 { font-size: 3.2rem; margin: .6rem 0 1.4rem; }
-.au-gasit { font-size: 2.4rem; }
+.cat .indicii { flex-direction: column; }
+.cat .geam { width: 13rem; font-size: 1.6rem; }
+.ecran .cat .indicii h2 { font-size: calc(26rem / var(--n)); max-height: 4.4rem; margin: .5rem 0 .8rem; }
+.cat .medalion { font-size: 1.6rem; }
+.au-gasit { margin-top: 1rem; font-size: 2.4rem; }
 .au-gasit b { font: 700 5.4rem/1 var(--gotic); color: #ffd98a; vertical-align: -.1em; }
-.cat .zis { font-size: 2rem; font-style: italic; }
 .ecran .puncte { position: absolute; left: 4rem; right: 4rem; bottom: 2.6rem; display: flex; justify-content: center; }
 .ecran .puncte li { flex: 1; max-width: 17rem; min-width: 0; margin: 0 .5rem; padding: .8rem .5rem .9rem; text-align: center; background: rgba(255,255,255,.07); border-bottom: .5rem solid var(--b); border-radius: .6rem .6rem 0 0; animation: urca .5s both; }
 .ecran .puncte li.pe-scena { background: rgba(255,255,255,.17); }
 .ecran .puncte p { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
 .ecran .puncte .pavaza { flex: none; font-size: 1.05rem; margin-right: .6rem; }
-.ecran .puncte .n6 p, .ecran .puncte.n7 p { font-size: 1.35rem; }
+.ecran .puncte.n6 p, .ecran .puncte.n7 p { font-size: 1.35rem; }
 .ecran .puncte b { display: block; font: 700 3.6rem/1.05 var(--gotic); color: #ffd98a; }
 .ecran .puncte em { font-size: 1.5rem; color: var(--sters); }
 .ecran .puncte em::before { content: "în total "; }
@@ -433,7 +469,7 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .titluri .cine { font: 700 2.6rem/1.05 var(--gotic); }
 .titluri p { font-size: 1.5rem; line-height: 1.2; }
 .galerie { position: absolute; left: 3rem; right: 3rem; bottom: 1.6rem; display: flex; justify-content: center; padding-top: 3.6rem; }
-.galerie > p { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 1.6rem; color: var(--sters); }
+.galerie > p { position: absolute; left: .35rem; top: 0; font-size: 1.6rem; color: var(--sters); animation: apare .5s 4.4s both; }
 .galerie figure { flex: 1; max-width: 10.4rem; min-width: 0; margin: 0 .35rem; text-align: center; animation: urca .5s both; }
 .galerie figcaption { margin-top: .4rem; font-size: 1.45rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: .3rem solid var(--b); }
 .iar { position: absolute; left: 43rem; bottom: 18.4rem; width: 26rem; }
@@ -479,7 +515,6 @@ body.telefon { min-height: 100vh; font-size: 17px; color: var(--cerneala); backg
 .eticheta { font-weight: 700; margin-top: 16px; }
 .telefon .mare { display: block; width: 100%; min-height: 54px; margin-top: 14px; padding: 10px 16px; border-radius: 11px; background: var(--rosu); color: #fff; font-size: 19px; font-weight: 700; }
 .telefon .mare:disabled { opacity: .5; }
-.telefon .usor { display: block; width: 100%; min-height: 46px; margin-top: 10px; padding: 8px 14px; border-radius: 11px; box-shadow: inset 0 0 0 2px var(--linie); font-weight: 700; }
 .telefon input { display: block; width: 100%; min-height: 54px; margin-top: 6px; padding: 8px 14px; border: 2px solid var(--cerneala); border-radius: 11px; background: #fffaf0; font-size: 21px; font-weight: 700; }
 .telefon input::placeholder { color: #9a8f9f; font-weight: 400; }
 .telefon :focus-visible { outline: 3px solid var(--rosu); outline-offset: 2px; }
@@ -529,13 +564,16 @@ body.telefon { min-height: 100vh; font-size: 17px; color: var(--cerneala); backg
 
 /* cărțile din mână și cartea mărită */
 .mana { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 11px; margin-top: 12px; }
-.mana.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; max-width: min(300px, 40vh); margin-left: auto; margin-right: auto; }
+.mana.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; max-width: min(300px, 35vh); margin-left: auto; margin-right: auto; }
 .mana .loc { position: relative; border-radius: 6px; }
 .alege { display: block; width: 100%; transition: transform .15s; }
 .alege:active { transform: scale(.96); }
 .mana .carte { font-size: 17px; }
-.lupa { position: absolute; right: 3px; top: 3px; width: 34px; height: 34px; border-radius: 50%; background: rgba(13,10,17,.66); color: #fff; font-size: 23px; line-height: 1; }
-.mana .cine { position: absolute; left: 3px; top: 4px; font-size: 12.5px; line-height: 1; pointer-events: none; }
+.lupa { position: absolute; right: 3px; top: 3px; width: 34px; height: 34px; border-radius: 50%; background: rgba(13,10,17,.66); color: #fff; }
+.lupa .semn { width: 19px; height: 19px; }
+/* cine din echipă a ales cartea aceasta: unul sub altul, pe margine, sub literă */
+.mana .cine { position: absolute; left: 3px; top: 4px; bottom: 30px; display: flex; flex-flow: column wrap; align-content: flex-start; font-size: 12.5px; line-height: 1; pointer-events: none; }
+.mana .cu-litera .cine { top: 34px; }
 .mana .cine .om { margin: 1px; box-shadow: 0 0 0 1.5px #fff; }
 .anoastra .carte svg { opacity: .35; }
 .eticheta-vot { display: none; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 1px; background: var(--plumb); color: #fff; font-size: 13.5px; font-weight: 700; text-align: center; border-radius: 0 0 5px 5px; pointer-events: none; }
@@ -545,9 +583,6 @@ body.telefon { min-height: 100vh; font-size: 17px; color: var(--cerneala); backg
 .oferta { align-items: start; }
 .oferta p { margin-top: 7px; font-size: 14px; line-height: 1.2; text-align: center; }
 .oferta .votata p { font-weight: 700; }
-.oferta .eticheta-vot { display: block; visibility: hidden; position: static; margin-top: 6px; border-radius: 5px; }
-.oferta .votata .eticheta-vot { visibility: visible; }
-.semn-mare { display: block; width: 92px; height: 92px; margin: 22px 0 8px; color: var(--rosu); }
 .foaie { position: fixed; z-index: 20; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: rgba(23,18,28,.95); color: var(--hartie); animation: apare .18s; overflow: auto; }
 .carte-foaie { width: 78vw; width: min(86vw, 400px, calc((100vh - 150px) / 1.5)); touch-action: pan-y; }
 .carte-foaie .carte { font-size: 22px; }
@@ -562,48 +597,50 @@ body.telefon { min-height: 100vh; font-size: 17px; color: var(--cerneala); backg
 .centru { text-align: center; margin-bottom: 14px; }
 .telefon .urias { font-size: 44px; }
 
-/* scena: pupitrele de lumini, sunete și cuvânt */
+/* pe scenă: cartea, indiciile echipei și uneltele fiecăruia */
 .tare { font-size: 20px; line-height: 1.28; }
-.treburi li { display: flex; margin-top: 14px; }
-.treburi .semn { flex: none; width: 32px; height: 32px; margin-right: 13px; color: var(--rosu); }
-.treburi b { display: block; font-size: 19px; }
-.treburi b::first-letter { text-transform: uppercase; }
-.pupitru { --loc: calc(100vh - 150px); }
-.telefon .pupitru { padding-top: 12px; }
-.lumini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 9px; margin-top: 12px; }
-.lumini button { position: relative; min-height: 62px; border-radius: 13px; background: var(--c); box-shadow: 0 0 0 2.5px var(--cerneala); overflow: hidden; touch-action: manipulation; }
-.lumini span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(23,18,28,.84); color: #fff; font-size: 14px; line-height: 1.55; }
-.lumini .ales { box-shadow: 0 0 0 3px var(--hartie), 0 0 0 8px var(--rosu); }
-.sunete { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 9px; margin-top: 12px; }
-.sunete button { min-height: 62px; padding: 5px 2px; border-radius: 13px; background: #e7dcc4; box-shadow: 0 0 0 2px rgba(35,27,43,.35); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-.sunete i { display: block; font-size: 33px; line-height: 1.15; }
-.sunete span { font-size: 14px; font-weight: 700; }
-.sunete .bate { animation: clapa .3s; }
-.sunete .oprit { opacity: .28; }
-@keyframes clapa { 25% { transform: scale(.88); background: var(--aur); } }
-.lumini button:disabled, .sunete button:disabled { opacity: .5; }
-.pupitru.cu1 .lumini { grid-template-rows: repeat(4, 1fr); height: calc(var(--loc) - 20px); min-height: 330px; }
-.pupitru.cu1 .sunete { grid-template-rows: repeat(5, 1fr); height: calc(var(--loc) - 20px); min-height: 400px; }
-.pupitru.cu1 .sunete i { font-size: 46px; }
-.cu2 .lumini, .cu3 .lumini { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 7px; }
-.cu2 .lumini button, .cu3 .lumini button { min-height: 58px; border-radius: 10px; }
-.cu2 .lumini span, .cu3 .lumini span { font-size: 12px; }
-.cu3 .sunete { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-gap: 6px; }
-.cu3 .sunete button { min-height: 54px; border-radius: 9px; }
-.cu3 .sunete i { font-size: 25px; }
-.cu3 .sunete span { font-size: 11.5px; }
-.cuvantul { margin-top: 14px; }
-.sala-canta { margin-top: 14px; padding: 18px; border-radius: 13px; background: #e7dcc4; font-size: 20px; font-weight: 700; text-align: center; }
+.telefon .culise h2 { font-size: 30px; }
+.telefon .culise .bloc > .sus { min-height: 62vh; }
+.telefon .culise .sus h2 { font-size: 38px; }
+.mica { display: block; }
+.intreaga { width: 100%; }
+.indiciile .bloc { display: flex; align-items: center; margin-top: 10px; }
+.indiciile .mica { flex: none; width: 29%; max-width: 128px; margin-right: 14px; }
+.indiciile ul { flex: 1; min-width: 0; }
+.indiciile li { display: flex; align-items: center; min-height: 38px; padding: 5px 0; border-top: 1.5px solid var(--linie); font-size: 16px; line-height: 1.15; }
+.indiciile li:first-child { border-top: 0; }
+.indiciile .semn { flex: none; width: 23px; height: 23px; margin-right: 10px; color: var(--rosu); }
+.indiciile li > span { opacity: .75; }
+.indiciile li b { font-size: 18px; }
+.indiciile li .emo, .telefon .amintire .emo { margin-right: .3em; font-style: normal; }
+.pata { display: inline-block; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--cerneala); vertical-align: -4px; }
+.cere { margin-top: 14px; font-weight: 700; line-height: 1.25; }
+.sfatul { margin-top: 16px; padding-top: 11px; border-top: 2px solid var(--linie); font-size: 15.5px; line-height: 1.3; }
+.culori { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 9px; margin-top: 9px; }
+.culori button { position: relative; min-height: 62px; border-radius: 11px; background: var(--c); box-shadow: 0 0 0 2.5px var(--cerneala); overflow: hidden; }
+.culori span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(23,18,28,.84); color: #fff; font-size: 13px; line-height: 1.6; }
+.sunete { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-gap: 7px; margin-top: 9px; }
+.sunete button { min-height: 60px; padding: 5px 1px; border-radius: 11px; background: #e7dcc4; box-shadow: 0 0 0 1.5px rgba(35,27,43,.35); }
+.sunete i { display: block; font-size: 27px; line-height: 1.2; }
+.sunete span { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; }
+.culori .ales, .sunete .ales { box-shadow: 0 0 0 2.5px var(--hartie), 0 0 0 7px var(--rosu); z-index: 1; }
+.cuvantul .mare { margin-top: 10px; }
 .mimez .carte-mijloc { width: 52%; }
+.ce-arat { margin-top: 12px; font-size: 18px; text-align: center; }
+.ce-arat::first-letter { text-transform: uppercase; }
+.suna { display: block; width: 210px; height: 210px; margin: 26px auto 0; border-radius: 50%; background: var(--rosu); color: #fff; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.suna i { display: block; font-size: 84px; line-height: 1.2; }
+.suna b { font-size: 24px; }
+.suna:disabled { opacity: .4; }
+.suna.bate { animation: clapa .3s; }
+@keyframes clapa { 35% { transform: scale(.88); } }
 .socoteala.clas + p { margin-top: 20px; }
-.mimez .desen { margin-top: 10px; font-size: 17px; opacity: 1; text-align: center; }
-.mimez .desen::first-letter { text-transform: uppercase; }
-/* telefonul din sală e o lampă */
-.telefon.lampa { transition: background-color .12s linear; }
-.telefon .lampa-mare { display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(100vh - 60px); text-align: center; }
-.lampa-mare p { margin: 0 auto 20px; padding: 13px 20px 14px; border-radius: 17px; background: rgba(13,10,17,.8); color: #fff; }
-.lampa-mare p b { display: block; font-size: 20px; }
-.lampa-mare .numar { margin: auto; font: 700 190px/1 var(--gotic); color: #fff; }
+/* telefoanele din sală țin culoarea aleasă de echipă */
+.telefon.lampa { transition: background-color .3s linear; }
+.telefon .sala-aprinsa { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 60px); text-align: center; }
+.sala-aprinsa p { margin: 0 auto; padding: 16px 24px 18px; border-radius: 17px; }
+.telefon.lampa .sala-aprinsa p { background: rgba(13,10,17,.8); color: #fff; }
+.sala-aprinsa b { display: block; font: 700 34px/1.1 var(--gotic); margin-bottom: 6px; }
 .salut { display: flex; flex-wrap: wrap; align-items: center; width: 100%; margin-top: 18px; padding: 12px 16px; border-radius: 13px; background: #e7dcc4; text-align: left; }
 .salut .emo { font-size: 50px; margin-right: 16px; }
 .salut b { font: 700 25px/1 var(--gotic); }
@@ -615,14 +652,12 @@ body.telefon { min-height: 100vh; font-size: 17px; color: var(--cerneala); backg
 .spus-tel p { text-wrap: balance; }
 .telefon.lampa .spus-tel { padding: 20px 18px 16px; border-radius: 17px; background: rgba(13,10,17,.82); color: #fff; }
 .telefon .tutorial h2 { font-size: 33px; }
-.telefon .amintire { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 21px; }
-.telefon .amintire > * { flex: none; max-width: 100%; }
-.telefon .amintire b { padding: 4px 0; font: 700 27px/1 var(--gotic); }
-.telefon .amintire .emo { margin-right: 11px; }
-.telefon .sus .amintire { justify-content: center; margin: 18px 0 0; }
-.fasie { display: flex; height: 25px; margin-right: 11px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px var(--cerneala); }
-.privesc .fasie { box-shadow: 0 0 0 2px var(--hartie); }
-.fasie i { width: 9px; }
+.telefon .tutorial > p { font-size: 17px; }
+.telefon .amintire { display: flex; align-items: center; margin: -4px 0 12px; text-align: left; }
+.telefon .amintire .vitraliu { flex: none; width: 36px; margin-right: 12px; }
+.telefon .amintire b { display: block; font: 700 27px/1.05 var(--gotic); }
+.telefon .amintire span { font-size: 15.5px; }
+.raspunsul { font-size: 1.15em; }
 
 /* votul și răspunsul */
 .carte-mijloc { width: 58%; margin: 18px auto 0; }

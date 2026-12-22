@@ -84,16 +84,18 @@ function desenAnimal(id) {
 // Semnele fiecărui rol și ale fiecărui pas din rundă: aceleași în tutorial, pe ecranul mare și pe telefon.
 const SEMNE = {
   mima: '<circle cx="12" cy="4.600" r="3"/><path d="M3.500 4.500L9.600 10H14.400L20.500 4.500M12 10V15M12 15L8 21.500M12 15L16 21.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
-  lumini: '<path d="M12 7.200a5.400 5.400 0 0 0-3 9.900V19h6v-1.900a5.400 5.400 0 0 0-3-9.900ZM9.600 20.300h4.800v1.900H9.600Z"/><path d="M12 1.500V4M4.300 4.300L6 6M19.700 4.300L18 6M1.500 12H4M20 12h2.500" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  sunete: '<path d="M12 2a2 2 0 0 1 2 2c3 .9 4.200 3.500 4.200 7 0 3.800.9 5 2 6.200H3.800c1.100-1.200 2-2.400 2-6.200 0-3.500 1.200-6.100 4.200-7a2 2 0 0 1 2-2ZM9.300 19h5.400a2.700 2.700 0 0 1-5.400 0Z"/>',
+  culoare: '<path d="M3.500 22V11Q4.500 4.500 12 1Q19.500 4.500 20.500 11V22ZM6 19.500H11V12H6ZM13 19.500H18V12H13ZM12 4.200A2.700 2.700 0 0 0 12 9.600A2.700 2.700 0 0 0 12 4.200Z" fill-rule="evenodd"/>',
+  sunet: '<path d="M12 2a2 2 0 0 1 2 2c3 .9 4.200 3.500 4.200 7 0 3.800.9 5 2 6.200H3.800c1.100-1.200 2-2.400 2-6.200 0-3.500 1.200-6.100 4.200-7a2 2 0 0 1 2-2ZM9.300 19h5.400a2.700 2.700 0 0 1-5.400 0Z"/>',
   cuvant: '<path d="M3 3.500h18a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1h-9.500L6 22v-5H3a1 1 0 0 1-1-1V4.500a1 1 0 0 1 1-1Z"/>',
   momeala: '<path d="M14.500 2V14.500a4.600 4.600 0 0 1-9.200 0V12L9 15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.500" cy="3" r="2.200"/><path d="M17 9.500q4-.5 5 2.500-3 2.500-6 .6Z"/>',
   vot: '<path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3.600 9.300 3.300 3.500 5.700-7.300" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
   raspuns: '<path d="M12 1.500l3 7 7.500.6-5.700 4.900 1.800 7.400L12 17.400l-6.600 4 1.800-7.400L1.500 9.100 9 8.500Z"/>',
+  lupa: '<circle cx="10" cy="10" r="6.600" fill="none" stroke="currentColor" stroke-width="2.800"/><path d="M15.200 15.200L21 21" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/>',
+  sageata: '<path d="M2.500 12H20M13.500 5.500L20.500 12L13.500 18.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   ochi: '<path d="M1.500 12Q6.500 5 12 5t10.500 7Q17.500 19 12 19T1.500 12Zm10.500-4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" fill-rule="evenodd"/><circle cx="12" cy="12" r="1.900"/>',
 };
 const semn = (nume, clasa) => desenat(`<svg class="semn ${clasa || ''}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SEMNE[nume]}</svg>`);
-const FACE = { mima: 'mimează', lumini: 'luminile', sunete: 'sunetele', cuvant: 'cuvântul' }; // rolurile, așa cum le vede toată lumea
+const FACE = { mima: 'mimează', culoare: 'culoarea', cuvant: 'cuvântul', sunet: 'sunetul' }; // rolurile, așa cum le vede toată lumea
 
 // Stema unei bresle și scutul unui om (animalul lui, pe culoarea breslei).
 const stema = b => desenat(`<svg class="stema" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">${BRESLE[b].stema}</svg>`);

@@ -2,14 +2,15 @@
 // Motorul jocului: echipe, roluri, tutorial, scene, momeli, voturi, puncte, Chemare și încheiere.
 // Merge la fel pe calculator (serverul local, probele) și în browserul ecranului mare (site-ul de pe internet).
 //
-// O rundă: culise (cine mimează își alege cartea) → spectacol (mima pe viu, cu lumini și sunete de pe telefoane)
-// → cuvânt → momeală → vot → dezvăluire. Doar cine mimează știe cartea; toți ceilalți ghicesc.
+// O rundă: culise (jocul trage la sorți cine ce face, iar echipa alege cartea, o culoare și un cuvânt) → indicii (apar pe
+// ecranul mare) → mima (pe viu) → momeală → vot → dezvăluire. Toată echipa de pe scenă știe cartea; celelalte echipe
+// pun lângă ea cărți false și o caută. Punctele se dau ca la Dixit, pe echipe.
 //
 // Toată starea e în `this.s`, din date simple: așa se poate salva și relua oricând. Timpul curge dintr-un
 // singur loc (`programeaza`): fiecare fază are un sfârșit (`pana`), iar jucătorii de probă au o listă de fapte.
 (function () {
 const NODE = typeof module === 'object' && !!module.exports;
-const { ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MOTIV_POZA, TOANE, STRIGARI, TUTORIAL, PILDE, INCALZIRI, PETALE, petale, NUME_BOTI, NUME_PROPRII } = NODE ? require('./continut') : TREI.continut;
+const { ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MOTIV_POZA, TOANE, STRIGARI, TUTORIAL, PAS, PILDE, INCALZIRI, NUME_BOTI, NUME_PROPRII } = NODE ? require('./continut') : TREI.continut;
 const { CARTI } = NODE ? require('./carti') : TREI.carti;
 const { SURORI } = NODE ? require('./surori') : TREI.surori;
 
@@ -19,17 +20,18 @@ const MAX_JUCATORI = 36;
 
 // Cât ține fiecare fază, în milisecunde. Toate se pot scurta (Spațiu) ori lungi (+15 s).
 const TIMP = {
-  culise: 38000, // cine mimează își alege cartea și urcă pe scenă; „Sunt gata” scurtează
+  sorti: 2800, // cine ce face: rolurile ies pe rând, pe ecranul mare
+  carte: 16000, // cine mimează alege cartea
+  culise: 30000, // colegii dau culoarea, cuvântul și sunetul; se scurtează când sunt toate
+  indiciu: 3000, // cât stă fiecare indiciu singur pe ecran
   start: 3800, // 3, 2, 1
-  spectacol: 25000,
-  pauzaBis: 2800,
-  bis: 12500,
-  cuvant: 13000,
-  cuvantSpus: 4400, // cât rămâne cuvântul singur pe ecran
+  mima: 25000,
   momeala: 32000,
   vot: 32000,
-  dezvaluire: 2200, // cât ține fiecare momeală
-  poveste: 18000, // cartea adevărată, povestea și punctele
+  alegeri: 2600, // ce a votat fiecare echipă
+  dezvaluire: 2400, // cât ține fiecare momeală
+  raspuns: 5400, // cartea adevărată și cine a ghicit
+  poveste: 14500, // povestea ei și punctele
   clasament: 9500,
   chemare: 26000,
   oferta: 20000,
@@ -37,16 +39,16 @@ const TIMP = {
 };
 const TARZIU = 10000; // la Chemare alege unul singur, iar în ultimele secunde oricine din echipă
 
-// Cine ce face pe scenă, după câți sunt în echipă. Cei în plus mimează și ei, apoi se dublează ajutoarele.
-const TREBURI = ['mima', 'lumini', 'sunete', 'cuvant'];
+// Cine ce face pe scenă, după câți oameni are echipa. Cei în plus mimează și ei.
+const TREBURI = ['mima', 'culoare', 'cuvant', 'sunet'];
+const INDICII = ['culoare', 'sunet', 'cuvant']; // în ordinea în care apar pe ecranul mare, înainte de mimă
 const ROLURI = {
-  1: [['mima']],
-  2: [['mima'], ['lumini', 'sunete', 'cuvant']],
-  3: [['mima'], ['lumini', 'cuvant'], ['sunete']],
-  4: [['mima'], ['lumini'], ['sunete'], ['cuvant']],
+  1: [['mima', 'culoare', 'cuvant']],
+  2: [['mima'], ['culoare', 'cuvant']],
+  3: [['mima'], ['culoare'], ['cuvant']],
+  4: [['mima'], ['culoare'], ['cuvant'], ['sunet']],
 };
-const IN_PLUS = [['mima'], ['mima'], ['sunete'], ['lumini'], ['cuvant']];
-const roluriPentru = n => ROLURI[Math.min(4, n)].concat(Array.from({ length: Math.max(0, n - 4) }, (_, i) => IN_PLUS[Math.min(i, IN_PLUS.length - 1)]));
+const roluriPentru = n => ROLURI[Math.min(4, n)].concat(Array.from({ length: Math.max(0, n - 4) }, () => ['mima']));
 
 // Desene fără oameni, animale ori mișcare: cel mult una din cele trei cărți oferite celui care mimează.
 const GRELE = new Set('lampa toiag lana ulcioare topor norul roti prag mere lacrimi stalp steaua usa nunta abur cetatea curcubeu funia zapada paineape treifire inima cetatemunte poarta tunica candele scanteia ancora trepte snopi'.split(' '));
@@ -104,8 +106,8 @@ class Joc extends Emitator {
     this.saluturi = new Map(); // când a salutat fiecare ultima oară
     this.timer = null;
     this.s = {
-      versiune: 2, faza: 'tabara', nr: 1, la: ceas.acum(), pana: null, pauza: null,
-      jucatori: [], cate: 0, ture: 2, tureAlese: 0, jocuri: 0, // la „cate” și „tureAlese”, 0 = cât trebuie
+      versiune: 3, faza: 'tabara', nr: 1, la: ceas.acum(), pana: null, pauza: null,
+      jucatori: [], cate: 0, ture: 2, jocuri: 0, // la „cate”, 0 = câte echipe trebuie
       tura: 0, ordine: [], pas: 0, echipe: [], pachet: [], arse: [],
       tutorial: null, scena: null, momeli: null, masa: null, rezultat: null, chemare: null, titluri: null,
       toane: [], strigari: [], pilde: [], incalziri: [], cuvinte: [], boti: [], fapte: { momeli: [], scene: [] },
@@ -149,7 +151,7 @@ class Joc extends Emitator {
       if (this.s.nr !== nr) break;
       try { this.faBot(b); } catch (e) { if (!(e instanceof EroareJoc)) throw e; }
     }
-    if (this.s.nr === nr && this.s.pana && this.s.pana <= t) this.incheieFaza();
+    if (this.s.nr === nr && this.s.pana && this.s.pana <= t) this.incheieFaza(true);
     this.programeaza();
     this.schimbare();
   }
@@ -184,7 +186,7 @@ class Joc extends Emitator {
     const a = ANIMALE.find(x => x.id === animal) || this.unul(ANIMALE.filter(x => !luate.includes(x.id)).concat(luate.length >= ANIMALE.length ? ANIMALE : []));
     const p = {
       id: codNou(6), token: codNou(18), nume, animal: a.id, bot, breasla: null, ales: false, echipa: null, plecat: bot ? null : this.ceas.acum(),
-      roluri: { mima: 0, lumini: 0, sunete: 0, cuvant: 0 }, gasite: 0, voturi: 0,
+      roluri: { mima: 0, culoare: 0, cuvant: 0, sunet: 0 }, gasite: 0, voturi: 0,
     };
     this.s.jucatori.push(p);
     if (this.inTabara()) this.aseaza(); else this.primeste(p);
@@ -241,10 +243,9 @@ class Joc extends Emitator {
     const n = this.s.jucatori.length, c = this.s.cate;
     if (c === 1 && n <= 7) return 0;
     if (c >= 3) { const m = Math.min(c, Math.floor(n / 2)); return m >= 3 ? m : 0; }
-    return n <= 5 ? 0 : n <= 11 ? 3 : n <= 17 ? 4 : n <= 22 ? 5 : 6;
+    // Scena ia puncte doar dacă ghicesc unele echipe și altele nu, deci trebuie cel puțin trei care să ghicească.
+    return n <= 7 ? 0 : n <= 17 ? 4 : n <= 22 ? 5 : 6;
   }
-  // Când joacă fiecare singur, sunt atâtea scene câți oameni: de la șase în sus, o tură ajunge.
-  cateTure() { return this.s.tureAlese || (!this.cateBresle() && this.s.jucatori.length > 5 ? 1 : 2); }
   aseaza() {
     const n = this.cateBresle();
     const js = this.s.jucatori;
@@ -291,7 +292,7 @@ class Joc extends Emitator {
       case 'boti': if (this.inTabara()) this.adaugaBoti(Math.max(1, Math.min(8, Number(d.cati) || 4))); break;
       case 'faraboti': if (this.inTabara()) { s.jucatori = s.jucatori.filter(p => !p.bot); this.aseaza(); } break;
       case 'cate': if (this.inTabara()) { s.cate = [0, 1, 3, 4, 5, 6].includes(Number(d.n)) ? Number(d.n) : 0; for (const p of s.jucatori) p.ales = false; this.aseaza(); } break;
-      case 'ture': if (this.inTabara()) s.tureAlese = [1, 2, 3].includes(Number(d.n)) ? Number(d.n) : 0; break;
+      case 'ture': if (this.inTabara()) s.ture = [1, 2, 3].includes(Number(d.n)) ? Number(d.n) : 2; break;
       case 'scoate': this.scoateJucator(String(d.id || '')); break;
       case 'nou': this.inapoiInTabara(); break;
       default: return;
@@ -311,7 +312,6 @@ class Joc extends Emitator {
     const s = this.s;
     s.la += d;
     if (s.pana) s.pana += d;
-    if (s.scena && s.scena.start && s.faza === 'spectacol') s.scena.start += d;
     for (const b of s.boti) b.la += d;
   }
   inapoiInTabara() {
@@ -332,17 +332,16 @@ class Joc extends Emitator {
     const aici = s.jucatori.filter(p => this.prezent(p) || (p.plecat && this.ceas.acum() - p.plecat < 120000));
     if (aici.length < 3) throw new EroareJoc('E nevoie de cel puțin trei jucători. Pentru o probă, adaugă jucători de probă.');
     const n = this.cateBresle();
-    const echipa = (nr, breasla, nume, culoare, membri) => ({ nr, breasla, nume, culoare, membri: membri.map(p => p.id), puncte: 0, gasite: 0, randDublu: 0, randChemare: 0 });
+    const echipa = (nr, breasla, nume, culoare, membri) => ({ nr, breasla, nume, culoare, membri: membri.map(p => p.id), puncte: 0, gasite: 0, randChemare: 0 });
     const grupe = n ? BRESLE.slice(0, n).map((b, i) => ({ b: i, nume: b.nume, culoare: b.culoare, oameni: aici.filter(p => p.breasla === i) })).filter(g => g.oameni.length)
       : aici.map((p, i) => ({ b: null, nume: p.nume, culoare: CULORI_SINGUR[i % CULORI_SINGUR.length], oameni: [p] }));
     if (grupe.length < 3) throw new EroareJoc('E nevoie de cel puțin trei echipe cu oameni în ele.');
     s.echipe = grupe.map((g, i) => echipa(i, g.b, g.nume, g.culoare, g.oameni));
     for (const p of s.jucatori) Object.assign(p, { echipa: null, gasite: 0, voturi: 0 });
     for (const e of s.echipe) for (const id of e.membri) this.jucator(id).echipa = e.nr;
-    s.ture = this.cateTure();
     s.tura = 0;
     s.titluri = null;
-    s.fapte = { momeli: [], scene: [] }; // pentru titlurile și rozetele de la sfârșit
+    s.fapte = { momeli: [], scene: [] }; // pentru titlurile și vitraliile de la sfârșit
     s.jocuri++;
     this.pachetNou();
     this.incepeTutorialul();
@@ -362,14 +361,14 @@ class Joc extends Emitator {
   }
 
   // ——— trecerea de la o fază la alta ———
-  incheieFaza() {
+  // `singura`: s-a terminat timpul, n-a apăsat nimeni „Mai departe”.
+  incheieFaza(singura) {
     const s = this.s;
     switch (s.faza) {
       case 'tutorial': this.incepeTura(1); break;
-      case 'culise': this.incepeSpectacolul(); break;
-      case 'spectacol': this.incheieSpectacolul(); break;
-      case 'bis': this.incepeCuvantul(); break;
-      case 'cuvant': this.incepeMomeala(); break;
+      case 'culise': if (singura && !s.scena.carte) this.alegeCartea(this.unul(s.scena.oferta)); else this.incepeIndiciile(); break;
+      case 'indicii': this.incepeMima(); break;
+      case 'mima': this.incepeMomeala(); break;
       case 'momeala': this.incepeVotul(); break;
       case 'vot': this.dezvaluie(); break;
       case 'dezvaluire': this.dupaRunda(); break;
@@ -380,17 +379,17 @@ class Joc extends Emitator {
     this.programeaza();
   }
 
-  // ——— tutorialul: un spectacol de probă, cu un vot adevărat, la începutul fiecărui meci ———
+  // ——— tutorialul: o rundă de probă, cu un vot adevărat, la începutul fiecărui meci ———
   incepeTutorialul() {
     const pilda = this.peRand('pilde', PILDE.length), p = PILDE[pilda];
     this.s.tutorial = { pilda, carti: this.amesteca([p.carte, ...p.momeli]), voturi: {}, incalzire: this.peRand('incalziri', INCALZIRI.length) };
     this.trece('tutorial', suma(TUTORIAL));
-    const vot = suma(TUTORIAL.slice(0, 3));
+    const vot = suma(TUTORIAL.slice(0, PAS.vot));
     for (const x of this.s.jucatori) if (x.bot) this.s.boti.push({ la: this.s.la + this.ms(vot + 2000 + this.rnd() * 6500), id: x.id, ce: 'votProba' });
     this.programeaza();
   }
   votProba(p, k) {
-    const s = this.s, t = s.tutorial, de = s.la + this.ms(suma(TUTORIAL.slice(0, 3))), pana = de + this.ms(TUTORIAL[3]);
+    const s = this.s, t = s.tutorial, de = s.la + this.ms(suma(TUTORIAL.slice(0, PAS.vot))), pana = de + this.ms(TUTORIAL[PAS.vot]);
     if (this.acum() < de || this.acum() > pana) throw new EroareJoc('Votul de probă nu e deschis acum.');
     if (!Number.isInteger(k) || !t.carti[k]) throw new EroareJoc('Alege una dintre cărți.');
     t.voturi[p.id] = k;
@@ -404,40 +403,35 @@ class Joc extends Emitator {
     s.tura = t;
     // Prima tură, la întâmplare; apoi începe cine are mai puține puncte, iar fruntașii joacă la urmă.
     s.ordine = t === 1 ? this.amesteca(s.echipe.map(e => e.nr)) : this.clasament().reverse().map(e => e.nr);
-    this.incepeRunda(0);
+    this.incepeRunda(Math.max(0, s.ordine.findIndex(nr => !this.plecata(nr))));
+  }
+  // Echipa din care au plecat toți de cel puțin o jumătate de minut își pierde rândul pe scenă.
+  plecata(nr) {
+    return this.s.echipe[nr].membri.every(id => { const p = this.jucator(id); return !this.prezent(p) && p.plecat && this.ceas.acum() - p.plecat > 30000; });
   }
   incepeRunda(pas) {
-    const s = this.s;
+    const s = this.s, e = s.echipe[s.ordine[pas]];
     s.pas = pas;
     s.tutorial = s.momeli = s.masa = s.rezultat = null;
     s.scena = {
-      ...this.imparteRolurile(s.echipe[s.ordine[pas]]), vazut: false, oferta: this.oferta(), carte: null, poze: null, toana: s.tura > 1 ? this.toanaNoua() : null,
-      strigare: this.peRand('strigari', STRIGARI.length), start: null, durata: 0, film: { l: [], s: [] }, petale: null, zgomote: null, spus: null, spusLa: null, deCine: null,
+      echipa: e.nr, ...this.imparteRolurile(e), oferta: this.oferta(), carte: null, ales: null, dat: {}, apar: null, start: null, poze: null,
+      toana: s.tura > 1 ? this.toanaNoua() : null, strigare: this.peRand('strigari', STRIGARI.length),
+      limpede: 0.8 + this.rnd() * 0.8, // cât de ușor o găsesc jucătorii de probă, care nu văd mima
     };
-    this.trece('culise', TIMP.culise);
-    if (this.jucator(s.scena.mima[0]).bot) for (const [ms, ce] of [[2600, 'urc'], [6200, 'alege'], [9800, 'gata']]) s.boti.push({ la: s.la + this.ms(ms), id: s.scena.mima[0], ce });
+    this.trece('culise', TIMP.sorti + TIMP.carte);
+    if (s.scena.mima.every(id => this.jucator(id).bot)) s.boti.push({ la: s.la + this.ms(TIMP.sorti + 2200 + this.rnd() * 2600), id: s.scena.mima[0], ce: 'alege' });
     this.programeaza();
   }
   toanaNoua() {
-    const t = TOANE[this.peRand('toane', TOANE.length)];
+    let t = TOANE[this.peRand('toane', TOANE.length)];
+    while (t.coleg && this.singuri()) t = TOANE[this.peRand('toane', TOANE.length)]; // cine joacă singur n-are coleg pe scenă
     return t.litera ? { id: t.id, litera: this.unul('ACDFGLMPRSTV'.split('')) } : { id: t.id };
   }
   toana() { const t = this.s.scena && this.s.scena.toana; return t ? TOANE.find(x => x.id === t.id) : null; }
 
-  // Fiecare primește rolul pe care l-a avut cel mai rar, dintre cei prezenți acum.
-  // Când joacă fiecare singur, cine mimează are un ajutor: de fiecare dată altul.
+  // Rolurile se trag la sorți între cei prezenți, dar nimeni nu primește din nou același rol până n-a fost de toate.
   imparteRolurile(e) {
-    const s = this.s, aici = e.membri.filter(id => this.prezent(this.jucator(id)));
-    const r = { echipa: e.nr, echipe: [e.nr], mima: [], lumini: [], sunete: [], cuvant: [] };
-    if (this.singuri()) {
-      r.mima = [e.membri[0]];
-      const n = s.ordine.length, de = 1 + ((s.tura - 1) % (n - 1));
-      const altii = Array.from({ length: n - 1 }, (_, i) => s.echipe[s.ordine[(s.pas + 1 + ((de - 1 + i) % (n - 1))) % n]]);
-      const a = altii.find(x => this.prezent(this.jucator(x.membri[0]))) || altii[0];
-      r.echipe.push(a.nr);
-      r.lumini = [a.membri[0]]; r.sunete = [a.membri[0]]; r.cuvant = [a.membri[0]];
-      return r;
-    }
+    const aici = e.membri.filter(id => this.prezent(this.jucator(id))), r = { mima: [], culoare: [], cuvant: [], sunet: [] };
     const oameni = this.amesteca(aici.length ? aici : e.membri).map(id => this.jucator(id));
     const roluri = roluriPentru(oameni.length);
     const cost = (p, l) => suma(l.map(t => p.roluri[t] * (t === 'mima' ? 3 : 2))) + this.rnd() * 0.5;
@@ -470,42 +464,59 @@ class Joc extends Emitator {
     return this.amesteca(l);
   }
 
-  // ——— spectacolul ———
-  incepeSpectacolul() {
+  // ——— culisele: echipa alege cartea și dă indiciile ———
+  alegeCartea(carte) { // de aici curge timpul pentru culoare, cuvânt și sunet
+    const s = this.s, sc = s.scena, t = this.acum();
+    sc.carte = carte;
+    sc.ales = t - s.la;
+    s.pana = t + this.ms(TIMP.culise);
+    for (const [ce, de, cat] of [['culoare', 1800, 4000], ['sunet', 2600, 5000], ['cuvant', 3500, 6000]]) {
+      if (sc[ce].length && this.jucator(sc[ce][0]).bot) s.boti.push({ la: t + this.ms(de + this.rnd() * cat), id: sc[ce][0], ce });
+    }
+  }
+  // Ce are de dat telefonul acesta: ce i-a căzut la sorți; ori treaba unui coleg care a plecat.
+  treburile(id) {
+    const s = this.s, sc = s.scena;
+    if (!sc.carte || !s.echipe[sc.echipa].membri.includes(id)) return [];
+    return ['culoare', 'cuvant', 'sunet'].filter(t => sc[t].length && (sc[t].includes(id) || !sc[t].some(x => this.prezent(this.jucator(x)))));
+  }
+  da(ce, v, id) { // se poate schimba cât mai e timp
+    const sc = this.s.scena;
+    sc.dat[ce] = { v, de: id };
+    if (INDICII.every(t => sc.dat[t] || !sc[t].length)) this.scurteaza(3200);
+  }
+
+  // ——— indiciile, unul după altul pe ecranul mare, apoi mima ———
+  incepeIndiciile() {
     const s = this.s, sc = s.scena;
     if (!sc.carte) sc.carte = this.unul(sc.oferta);
-    for (const t of TREBURI) for (const id of sc[t]) this.jucator(id).roluri[t]++;
-    // Dacă mimează un jucător de probă ori n-a mai rămas nimeni din echipă, joacă un actor desenat.
     const k = CARTE.get(sc.carte);
+    // Culoarea și cuvântul sunt mereu: ce n-a apucat să dea echipa pune jocul.
+    if (!sc.dat.culoare) sc.dat.culoare = { v: NUME_CULORI.indexOf(this.unul(k.culori)), de: null };
+    if (!sc.dat.cuvant) sc.dat.cuvant = { v: this.cuvantPentru(k), de: null };
+    s.cuvinte = s.cuvinte.concat(sc.dat.cuvant.v).slice(-60);
+    for (const t of TREBURI) for (const id of sc[t]) this.jucator(id).roluri[t]++;
+    const l = INDICII.filter(t => sc.dat[t]);
+    sc.apar = {};
+    l.forEach((t, i) => { sc.apar[t] = this.ms(700 + i * TIMP.indiciu); });
+    this.trece('indicii', 1300 + l.length * TIMP.indiciu);
+  }
+  incepeMima() {
+    const s = this.s, sc = s.scena, k = CARTE.get(sc.carte);
+    // Dacă mimează un jucător de probă ori omul nu mai e aici, joacă un actor desenat.
     if (sc.mima.every(id => { const p = this.jucator(id); return p.bot || !this.prezent(p); })) {
       const motive = Object.keys(k.m).sort((a, b) => k.m[b] - k.m[a]).map(m => MOTIV_POZA[m]).filter(x => x !== k.mima);
       sc.poze = [k.mima, motive[0] || k.mima];
     }
-    this.trece('spectacol', TIMP.start + TIMP.spectacol);
-    sc.start = s.la + this.ms(TIMP.start);
-    this.botiSpectacol(k);
-    this.programeaza();
-  }
-  incheieSpectacolul() {
-    const s = this.s, sc = s.scena, t = this.toana();
-    sc.durata = Math.max(1000, Math.min(this.acum(), s.pana) - sc.start);
-    sc.petale = petale(sc.film.l, sc.durata);
-    sc.zgomote = Array(PETALE).fill(null);
-    for (const [ms, k] of sc.film.s) sc.zgomote[Math.min(PETALE - 1, Math.floor(ms / sc.durata * PETALE))] = k;
-    if (t && t.bis && sc.durata > this.ms(8000)) this.trece('bis', TIMP.pauzaBis + sc.durata * this.viteza / 2);
-    else this.incepeCuvantul();
-  }
-  incepeCuvantul() {
-    const s = this.s, sc = s.scena;
-    this.trece('cuvant', sc.spus ? TIMP.cuvantSpus : TIMP.cuvant);
-    if (sc.spus) sc.spusLa = s.la + this.ms(700);
-    else this.botiCuvant(1500, 5000);
+    this.trece('mima', TIMP.start + TIMP.mima);
+    sc.start = this.ms(TIMP.start);
+    if (sc.dat.sunet && this.jucator(sc.sunet[0]).bot) for (const ms of [4000, 12500, 20500]) s.boti.push({ la: s.la + sc.start + this.ms(ms + this.rnd() * 2500), id: sc.sunet[0], ce: 'suna' });
   }
 
   // ——— momelile: celelalte echipe primesc cărți care seamănă și pun una (când sunt doar două, câte două) ———
   incepeMomeala() {
     const s = this.s, sc = s.scena;
-    const pun = s.echipe.filter(e => !sc.echipe.includes(e.nr));
+    const pun = s.echipe.filter(e => e.nr !== sc.echipa);
     const cate = !this.singuri() && pun.length === 2 ? 2 : 1, aproape = cate > 1 ? 4 : 3, mana = cate > 1 ? 6 : 5;
     const casa = Math.max(0, 4 - pun.length * cate); // pe masă sunt mereu cel puțin cinci cărți; ce lipsește pune jocul
     this.ajungCartile(pun.length * mana + casa + 1);
@@ -529,64 +540,84 @@ class Joc extends Emitator {
     while (puse.length < this.s.momeli.cate) puse.push({ carte: alte.shift(), cine: [] });
     return puse;
   }
-  auAles(nr) { // câți din echipă au ales și din câți
-    const e = this.s.echipe[nr], m = this.s.momeli.echipe[nr], aici = e.membri.filter(id => this.prezent(this.jucator(id)));
-    return { cati: aici.filter(id => (m.alese[id] || []).length >= this.s.momeli.cate).length, din: aici.length };
+  // Câți oameni din echipă și-au făcut treaba și câți sunt de față.
+  catiDin(nr, gata) {
+    const aici = this.s.echipe[nr].membri.filter(id => this.prezent(this.jucator(id)));
+    return { cati: aici.filter(gata).length, din: aici.length };
   }
+  auAles(nr) { const m = this.s.momeli.echipe[nr]; return this.catiDin(nr, id => (m.alese[id] || []).length >= this.s.momeli.cate); }
+  auVotat(nr) { return this.catiDin(nr, id => this.s.masa.voturi[id] !== undefined); }
 
-  // ——— votul ———
+  // ——— votul: fiecare om votează, iar echipa răspunde cu cartea cea mai votată ———
   incepeVotul() {
     const s = this.s, sc = s.scena;
-    const carti = [{ carte: sc.carte, echipa: sc.echipa, real: true, cine: sc.mima }];
+    const carti = [{ carte: sc.carte, echipa: sc.echipa, real: true }];
     for (const [nr, m] of Object.entries(s.momeli.echipe)) for (const x of this.momelile(m)) carti.push({ carte: x.carte, echipa: Number(nr), real: false, cine: x.cine });
     for (const carte of s.momeli.casa) carti.push({ carte, echipa: null, real: false, cine: [] });
-    s.masa = { carti: this.amesteca(carti), voturi: {}, dublu: {}, aplauze: {} };
+    s.masa = { carti: this.amesteca(carti), voturi: {}, aplauze: {} };
     s.momeli = null;
-    // Echipele cu mai puțini oameni au, pe rând, câte un vot dublu. Pe scenă nu votează cine mimează, așa că
-    // acolo se socotesc doar ajutoarele: câte are echipa și câte are cea mai plină.
-    const aici = e => e.membri.filter(id => this.prezent(this.jucator(id))), ajutoare = n => (n ? roluriPentru(n).filter(r => r[0] !== 'mima').length : 0);
-    for (const e of s.echipe) {
-      const peScena = sc.echipe.includes(e.nr), l = aici(e).filter(id => !sc.mima.includes(id));
-      const cat = Math.max(...s.echipe.map(x => (peScena ? ajutoare(aici(x).length) : aici(x).length)));
-      for (let i = 0; i < Math.min(l.length, cat - l.length); i++) s.masa.dublu[l[e.randDublu++ % l.length]] = true;
-    }
     this.trece('vot', TIMP.vot);
     for (const p of this.votanti()) if (p.bot) s.boti.push({ la: s.la + this.ms(3500 + this.rnd() * 13000), id: p.id, ce: 'vot' });
     if (this.istoric) for (const x of s.masa.carti) this.istoric.noteaza('carte:' + x.carte);
   }
-  votanti() { return this.s.jucatori.filter(p => p.echipa !== null && !this.s.scena.mima.includes(p.id)); }
+  celelalte() { return this.s.echipe.filter(e => e.nr !== this.s.scena.echipa); }
+  votanti() { return this.s.jucatori.filter(p => p.echipa !== null && p.echipa !== this.s.scena.echipa); }
+  // Voturile unei echipe, pe cărți. Voturile stau în ordinea în care au venit, deci și cărțile.
+  numara(nr) {
+    const cate = new Map();
+    for (const [id, k] of Object.entries(this.s.masa.voturi)) if (this.s.echipe[nr].membri.includes(id)) cate.set(k, (cate.get(k) || 0) + 1);
+    return cate;
+  }
+  raspunsul(nr) { // cartea cea mai votată; la egalitate, cea votată prima
+    const cate = this.numara(nr);
+    let ales = null;
+    for (const [k, n] of cate) if (ales === null || n > cate.get(ales)) ales = k;
+    return ales;
+  }
+  verificaVoturile() {
+    if (!this.votanti().every(x => this.s.masa.voturi[x.id] !== undefined || !this.prezent(x))) return;
+    // Au votat toți. Unde echipa nu e de o părere, mai au câteva secunde să se sfătuiască.
+    this.scurteaza(this.celelalte().every(e => this.numara(e.nr).size < 2) ? 2600 : 8000);
+  }
 
-  // ——— dezvăluirea: fiecare vot e un punct ———
-  //   ai găsit cartea → un punct la echipa ta și unul la scenă; te-a păcălit o momeală → un punct la cine a pus-o
+  // ——— dezvăluirea și punctele, ca la Dixit ———
+  //   au ghicit unele echipe, dar nu toate → câte 3 puncte pentru ele și 3 pentru echipa de pe scenă
+  //   au ghicit toate ori niciuna → scena nu ia nimic, iar celelalte iau câte 2
+  //   în plus, fiecare echipă ia câte un punct de la fiecare echipă păcălită de momeala ei
   dezvaluie() {
     const s = this.s, sc = s.scena, m = s.masa;
     const real = m.carti.findIndex(x => x.real);
-    const mult = s.ture > 1 && s.tura === s.ture ? 2 : 1;
-    const voturi = Object.entries(m.voturi).map(([p, la]) => ({ p, la, g: m.dublu[p] ? 2 : 1 }));
-    const gasit = suma(voturi.filter(v => v.la === real).map(v => v.g)), total = suma(voturi.map(v => v.g));
+    // O echipă care n-a votat n-a ghicit și nu ia nimic; una din care n-a mai rămas nimeni nu se pune la socoteală.
+    const raspunsuri = this.celelalte().map(e => ({ e: e.nr, la: this.raspunsul(e.nr) })).filter(x => x.la !== null || this.catiDin(x.e, () => true).din);
+    const gasit = raspunsuri.filter(x => x.la === real).length, total = raspunsuri.length, votat = raspunsuri.filter(x => x.la !== null);
+    const cum = !votat.length ? 'gol' : !gasit ? 'niciuna' : gasit === total ? 'toate' : 'unele';
     const plus = s.echipe.map(e => {
-      const alLor = v => this.jucator(v.p) && this.jucator(v.p).echipa === e.nr;
-      const scena = sc.echipe.includes(e.nr) ? gasit * mult : 0;
-      const gasite = suma(voturi.filter(v => v.la === real && alLor(v)).map(v => v.g)) * mult;
-      const pacalit = suma(voturi.filter(v => v.la !== real && m.carti[v.la].echipa === e.nr).map(v => v.g)) * mult;
-      return { scena, gasite, pacalit, tot: scena + gasite + pacalit };
+      const r = votat.find(x => x.e === e.nr), carte = cum === 'unele' ? (e.nr === sc.echipa || (r && r.la === real) ? 3 : 0) : r ? 2 : 0;
+      const momeli = votat.filter(x => x.la !== real && m.carti[x.la].echipa === e.nr).length;
+      return { carte, momeli, tot: carte + momeli };
     });
     const inainte = s.echipe.map(e => e.puncte);
-    for (const e of s.echipe) { e.puncte += plus[e.nr].tot; e.gasite += plus[e.nr].gasite / mult; }
-    for (const v of voturi) { const p = this.jucator(v.p); if (p) { p.voturi++; if (v.la === real) p.gasite++; } }
-    m.carti.forEach((x, k) => { if (!x.real && x.echipa !== null) s.fapte.momeli.push({ carte: x.carte, echipa: x.echipa, cine: x.cine, cati: voturi.filter(v => v.la === k).length }); });
-    s.fapte.scene.push({ echipa: sc.echipa, echipe: sc.echipe, carte: sc.carte, gasit, total, cuvant: sc.spus, mima: sc.mima, cineSuna: sc.sunete, sunete: sc.film.s.length, petale: sc.petale, zgomote: sc.zgomote, aplauze: 0, public: this.votanti().length });
-    s.rezultat = { real, voturi, gasit, total, plus, inainte, mult };
-    const spune = TIMP.dezvaluire * (m.carti.length - 1);
-    this.trece('dezvaluire', spune + TIMP.poveste);
-    for (const p of this.votanti()) if (p.bot && !sc.echipe.includes(p.echipa) && this.rnd() < 0.7) s.boti.push({ la: s.la + this.ms(spune + 3000 + this.rnd() * 8000), id: p.id, ce: 'aplauze' });
+    for (const e of s.echipe) e.puncte += plus[e.nr].tot;
+    for (const x of votat) if (x.la === real) s.echipe[x.e].gasite++;
+    const oameni = m.carti.map(() => 0);
+    for (const [id, k] of Object.entries(m.voturi)) { const p = this.jucator(id); oameni[k]++; if (p) { p.voturi++; if (k === real) p.gasite++; } }
+    m.carti.forEach((x, k) => { if (!x.real && x.echipa !== null) s.fapte.momeli.push({ carte: x.carte, echipa: x.echipa, cine: x.cine, echipe: votat.filter(y => y.la === k).length, oameni: oameni[k] }); });
+    const { culoare, cuvant } = sc.dat;
+    s.fapte.scene.push({ echipa: sc.echipa, carte: sc.carte, gasit, total, cum, cuvant: cuvant.v, deCuvant: cuvant.de, culoare: culoare.v, mima: sc.mima, aplauze: 0, public: this.votanti().length });
+    // Momelile pe care nu le-a crezut nimeni cad toate odată; apoi vin pe rând cele care au păcălit, iar la urmă cartea adevărată.
+    const alese = k => votat.filter(x => x.la === k).length, restul = m.carti.map((_, k) => k).filter(k => k !== real);
+    const ordine = [restul.filter(k => !alese(k))].filter(l => l.length).concat(restul.filter(alese).sort((a, b) => alese(a) - alese(b)).map(k => [k]), [[real]]);
+    const cand = ordine.map((_, i) => this.ms(TIMP.alegeri + i * TIMP.dezvaluire)), ultima = TIMP.alegeri + (ordine.length - 1) * TIMP.dezvaluire;
+    s.rezultat = { real, raspunsuri, gasit, total, cum, plus, inainte, ordine, cand, poveste: this.ms(ultima + TIMP.raspuns) };
+    this.trece('dezvaluire', ultima + TIMP.raspuns + TIMP.poveste);
+    for (const p of this.votanti()) if (p.bot && this.rnd() < 0.7) s.boti.push({ la: s.la + this.ms(ultima + 3000 + this.rnd() * 8000), id: p.id, ce: 'aplauze' });
   }
   dupaRunda() {
     const s = this.s, folosite = s.masa.carti.map(x => x.carte);
     s.arse.push(...folosite);
     s.pachet = s.pachet.filter(id => !folosite.includes(id));
-    if (s.pas + 1 < s.ordine.length) { this.incepeRunda(s.pas + 1); return; }
-    this.trece('clasament', TIMP.clasament);
+    const urm = s.ordine.findIndex((nr, i) => i > s.pas && !this.plecata(nr));
+    if (urm > 0) this.incepeRunda(urm); else this.trece('clasament', TIMP.clasament);
   }
   clasament() { return this.s.echipe.slice().sort((a, b) => b.puncte - a.puncte || b.gasite - a.gasite || a.nr - b.nr); }
 
@@ -659,12 +690,14 @@ class Joc extends Emitator {
     const s = this.s, t = {}, scene = s.fapte.scene;
     const ochi = s.jucatori.filter(p => p.voturi).sort((a, b) => b.gasite - a.gasite || a.voturi - b.voturi)[0];
     if (ochi && ochi.gasite) t.ochi = { cine: [ochi.id], gasite: ochi.gasite, din: ochi.voturi };
-    const vulpe = s.fapte.momeli.slice().sort((a, b) => b.cati - a.cati)[0];
-    if (vulpe && vulpe.cati) t.vulpe = { cine: vulpe.cine, echipa: vulpe.echipa, carte: vulpe.carte, cati: vulpe.cati };
-    const mima = scene.filter(x => x.aplauze || x.gasit).sort((a, b) => b.aplauze / b.public - a.aplauze / a.public || b.gasit / (b.total || 1) - a.gasit / (a.total || 1))[0];
+    const vulpe = s.fapte.momeli.slice().sort((a, b) => b.echipe - a.echipe || b.oameni - a.oameni)[0];
+    if (vulpe && vulpe.echipe) t.vulpe = { cine: vulpe.cine, echipa: vulpe.echipa, carte: vulpe.carte, cate: vulpe.echipe };
+    const mima = scene.filter(x => x.aplauze).sort((a, b) => b.aplauze / b.public - a.aplauze / a.public)[0];
     if (mima) t.mima = { cine: mima.mima, echipa: mima.echipa, carte: mima.carte, aplauze: mima.aplauze };
-    const zgomot = scene.filter(x => x.sunete > 4 && x.cineSuna.length).sort((a, b) => b.sunete - a.sunete)[0];
-    if (zgomot) t.orchestra = { cine: zgomot.cineSuna, echipa: zgomot.echipa, cate: zgomot.sunete };
+    // Cuvântul serii: din scena care a împărțit sala cel mai aproape de jumătate.
+    const jumatate = x => Math.abs(x.gasit / x.total - 0.5);
+    const cuvant = scene.filter(x => x.cum === 'unele' && x.deCuvant).sort((a, b) => jumatate(a) - jumatate(b))[0];
+    if (cuvant) t.cuvant = { cine: [cuvant.deCuvant], cuvant: cuvant.cuvant, gasit: cuvant.gasit, total: cuvant.total };
     s.titluri = t;
     s.scena = s.masa = s.rezultat = null;
     this.trece('final', 0);
@@ -678,7 +711,7 @@ class Joc extends Emitator {
     if (!Object.prototype.hasOwnProperty.call(ACTIUNI, tip)) throw new EroareJoc('Nu știu ce vrei să faci.');
     if (tip !== 'gazda' && d.nr !== undefined && d.nr !== this.s.nr) throw new EroareJoc('Prea târziu: jocul a mers mai departe.');
     const r = ACTIUNI[tip].call(this, p, d) || {};
-    if (RAPIDE.has(tip)) return r; // luminile și sunetele pleacă pe drumul lor scurt, fără să trimită iar toată starea
+    if (RAPIDE.has(tip)) return r; // sunetele și saluturile pleacă pe drumul lor scurt, fără să trimită iar toată starea
     this.programeaza();
     this.schimbare();
     return r;
@@ -688,7 +721,12 @@ class Joc extends Emitator {
     if (!e) throw new EroareJoc('Intri în joc de la runda următoare.');
     return e;
   }
-  inFaza(...f) { if (!f.includes(this.s.faza)) throw new EroareJoc('Prea târziu: jocul a mers mai departe.'); }
+  inFaza(f) { if (f !== this.s.faza) throw new EroareJoc('Prea târziu: jocul a mers mai departe.'); }
+  culise(p, ce) { // are voie telefonul acesta să dea indiciul?
+    this.inFaza('culise');
+    if (!this.s.scena.carte) throw new EroareJoc('Întâi se alege cartea.');
+    if (!this.treburile(p.id).includes(ce)) throw new EroareJoc('Indiciul acesta îl dă altcineva.');
+  }
 
   curataCuvant(text) {
     let t = String(text || '').normalize('NFC').replace(/ş/g, 'ș').replace(/ţ/g, 'ț').replace(/Ş/g, 'Ș').replace(/Ţ/g, 'Ț')
@@ -699,8 +737,8 @@ class Joc extends Emitator {
     if (t.length > 16) throw new EroareJoc('Cuvântul e prea lung: cel mult 16 litere.');
     if (NUME_PROPRII.includes(faraSemne(t))) throw new EroareJoc('Fără nume proprii: nu toți știu povestea.');
     const toana = this.toana();
-    if (toana && toana.maxLitere && t.length > toana.maxLitere) throw new EroareJoc('Toana regelui: cel mult trei litere.');
-    if (toana && toana.litera && faraSemne(t)[0] !== faraSemne(this.s.scena.toana.litera)) throw new EroareJoc(`Toana regelui: cuvântul începe cu ${this.s.scena.toana.litera}.`);
+    if (toana && toana.maxLitere && t.length > toana.maxLitere) throw new EroareJoc('Porunca regelui: cel mult trei litere.');
+    if (toana && toana.litera && faraSemne(t)[0] !== faraSemne(this.s.scena.toana.litera)) throw new EroareJoc(`Porunca regelui: cuvântul începe cu ${this.s.scena.toana.litera}.`);
     t = t.toLocaleLowerCase('ro');
     return t[0].toLocaleUpperCase('ro') + t.slice(1);
   }
@@ -718,39 +756,23 @@ class Joc extends Emitator {
     }
     return this.unul(toate.map(c => [c, cos(CUVINTE[c], k.m)]).sort((a, b) => b[1] - a[1]).slice(0, 5))[0];
   }
-  // Luminile și sunetele puse de jucătorii de probă; tot așa face și jocul, când echipa a rămas fără ajutoare.
-  botiSpectacol(k) {
-    const s = this.s, sc = s.scena, t = this.toana(), pun = (ms, id, ce, d) => s.boti.push({ la: sc.start + this.ms(ms), id, ce, d });
-    const face = l => (!l.length ? null : this.jucator(l[0]).bot ? l[0] : undefined); // undefined: treaba o are un om
-    const lumini = face(sc.lumini), sunete = face(sc.sunete);
-    if (lumini !== undefined) for (let ms = 900 + this.rnd() * 1800; ms < TIMP.spectacol - 1500; ms += 4200 + this.rnd() * 4200) pun(ms, lumini, 'lumina', this.rnd() < 0.72 ? this.unul(k.culori) : this.unul(NUME_CULORI));
-    if (sunete !== undefined && !(t && t.sala)) {
-      const bune = [].concat(...Object.keys(k.m).map(m => [].concat(...Array(k.m[m]).fill(MOTIV_SUNET[m]))));
-      const unul = () => (this.rnd() < 0.78 ? this.unul(bune) : this.unul(SUNETE).id), mereu = unul();
-      for (let ms = 1800 + this.rnd() * 2500; ms < TIMP.spectacol - 1800; ms += 2600 + this.rnd() * 3800) pun(ms, sunete, 'sunet', t && t.unSunet ? mereu : unul());
-    }
-    this.botiCuvant(TIMP.start + 14000, TIMP.start + 22000);
+  sunetPentru(k) {
+    const id = this.unul([].concat(...Object.keys(k.m).map(m => [].concat(...Array(k.m[m]).fill(MOTIV_SUNET[m])))));
+    return SUNETE.findIndex(x => x.id === id);
   }
-  botiCuvant(de, pana) {
-    const s = this.s, sc = s.scena, id = sc.cuvant.length ? sc.cuvant[0] : null;
-    if (id === null || this.jucator(id).bot) s.boti.push({ la: s.la + this.ms(de + this.rnd() * (pana - de)), id, ce: 'cuvant' });
-  }
-  faBot({ id, ce, d }) {
+  faBot({ id, ce }) {
     const s = this.s, sc = s.scena, p = id ? this.jucator(id) : null;
     if (id && (!p || p.echipa === null)) return;
     switch (ce) {
       case 'votProba': this.votProba(p, this.rnd() < 0.6 ? s.tutorial.carti.indexOf(PILDE[s.tutorial.pilda].carte) : Math.floor(this.rnd() * s.tutorial.carti.length)); break;
-      case 'urc': sc.vazut = true; break;
-      case 'alege': if (!sc.carte) sc.carte = this.unul(sc.oferta); break;
-      case 'gata': if (sc.carte) this.incheieFaza(); break;
-      case 'lumina': this.puneLumina(NUME_CULORI.indexOf(d)); break;
-      case 'sunet': this.puneSunet(SUNETE.findIndex(x => x.id === d), id); break;
-      case 'cuvant': {
-        if (sc.spus) break;
-        const k = this.rnd() < 0.62 ? sc.carte : this.unul(SURORI[sc.carte].slice(0, 6));
-        this.spune(this.cuvantPentru(CARTE.get(k)), id);
+      case 'alege': if (!sc.carte) this.alegeCartea(this.unul(sc.oferta)); break;
+      case 'culoare': case 'cuvant': case 'sunet': { // cei mai mulți se gândesc la cartea lor; unii o iau pe departe
+        if (sc.dat[ce]) break;
+        const k = CARTE.get(this.rnd() < 0.8 ? sc.carte : this.unul(SURORI[sc.carte].slice(0, 6)));
+        this.da(ce, ce === 'culoare' ? NUME_CULORI.indexOf(this.unul(k.culori)) : ce === 'cuvant' ? this.cuvantPentru(k) : this.sunetPentru(k), id);
         break;
       }
+      case 'suna': this.emit('sunet', sc.dat.sunet.v); break;
       case 'momeala': {
         const m = s.momeli.echipe[p.echipa];
         m.alese[id] = m.carti.map(c => [asemanare(sc.carte, c) + this.clopot() * 0.22, c]).sort((a, b) => b[0] - a[0]).slice(0, s.momeli.cate).map(x => x[1]);
@@ -758,7 +780,7 @@ class Joc extends Emitator {
         break;
       }
       case 'vot': {
-        const note = s.masa.carti.map(x => (!x.real && x.echipa === p.echipa ? -99 : (x.real ? 1.3 : asemanare(sc.carte, x.carte)) + this.clopot() * 0.34));
+        const note = s.masa.carti.map(x => (!x.real && x.echipa === p.echipa ? -99 : (x.real ? sc.limpede : asemanare(sc.carte, x.carte)) + this.clopot() * 0.34));
         ACTIUNI.vot.call(this, p, { k: note.indexOf(Math.max(...note)) });
         break;
       }
@@ -767,31 +789,6 @@ class Joc extends Emitator {
       case 'merg': if (s.chemare.pas === 'oferta') this.pleaca(p); break;
       default:
     }
-  }
-
-  // ——— ce se schimbă pe scenă în timpul mimei ———
-  clipa() { // câte milisecunde au trecut din spectacol; null înainte de a începe
-    const t = this.acum() - this.s.scena.start;
-    return t < 0 ? null : t;
-  }
-  puneLumina(c) {
-    const f = this.s.scena.film.l, t = this.clipa(), u = f[f.length - 1];
-    if (t === null || !(c >= 0 && c < NUME_CULORI.length) || (u && (u[1] === c || t - u[0] < 90)) || f.length > 150) return;
-    f.push([t, c]);
-    this.emit('lumina', c);
-  }
-  puneSunet(k, id) {
-    const f = this.s.scena.film.s, t = this.clipa(), u = f[f.length - 1];
-    if (t === null || !SUNETE[k] || (u && t - u[0] < 70) || f.length > 200) return;
-    f.push([t, k]);
-    this.emit('sunet', k, id);
-  }
-  spune(cuvant, id) {
-    const s = this.s, sc = s.scena;
-    sc.spus = cuvant;
-    sc.deCine = id;
-    s.cuvinte = s.cuvinte.concat(cuvant).slice(-60);
-    if (s.faza === 'cuvant') { sc.spusLa = this.acum(); s.pana = sc.spusLa + this.ms(TIMP.cuvantSpus); }
   }
   verificaMomelile() {
     if (Object.keys(this.s.momeli.echipe).every(nr => { const a = this.auAles(nr); return a.cati === a.din; })) this.scurteaza(2400);
@@ -808,33 +805,31 @@ class Joc extends Emitator {
     return { ...x, ex: undefined, t: x.t.replace('{L}', t.litera || '') };
   }
   tutorialPublic() { const t = this.s.tutorial; return { pilda: t.pilda, carti: t.carti, incalzire: t.incalzire, pasi: TUTORIAL.map(x => this.ms(x)) }; }
-  // Ce poate vedea oricine din scenă. Cartea și cele trei oferite nu sunt aici niciodată.
+  // Ce poate vedea oricine din scenă. Cartea nu e aici niciodată, iar indiciile abia când e rândul lor.
   scenaPublica() {
-    const s = this.s, sc = s.scena, dupa = !['culise', 'spectacol', 'bis'].includes(s.faza);
-    const v = { echipa: sc.echipa, echipe: sc.echipe, mima: sc.mima, lumini: sc.lumini, sunete: sc.sunete, cuvant: sc.cuvant, toana: this.textToana(sc.toana), start: sc.start, desenat: !!sc.poze };
-    if (dupa) Object.assign(v, { petale: sc.petale, zgomote: sc.zgomote, spus: sc.spus, deCine: sc.deCine, spusLa: sc.spusLa });
+    const s = this.s, sc = s.scena;
+    const v = { echipa: sc.echipa, mima: sc.mima, culoare: sc.culoare, cuvant: sc.cuvant, sunet: sc.sunet, toana: this.textToana(sc.toana), sorti: this.ms(TIMP.sorti), ales: sc.ales, apar: sc.apar, start: sc.start, desenat: !!sc.poze };
+    if (s.faza === 'culise') v.gata = INDICII.filter(t => sc.dat[t]); else v.dat = sc.dat;
     return v;
   }
 
   vedereEcran() {
     const s = this.s, sc = s.scena, m = s.masa;
     const v = {
-      ...this.timpi(), ture: this.inTabara() ? this.cateTure() : s.ture, tura: s.tura, cate: s.cate, bresle: this.cateBresle(),
+      ...this.timpi(), ture: s.ture, tura: s.tura, cate: s.cate, bresle: this.cateBresle(),
       jucatori: s.jucatori.map(p => ({ id: p.id, nume: p.nume, animal: p.animal, bot: p.bot, breasla: p.breasla, echipa: p.echipa, aici: this.prezent(p) })),
       echipe: this.echipePublic(), ordine: s.ordine, pas: s.pas, gazda: (this.gazda() || {}).id || null,
     };
     if (s.faza === 'tutorial') v.tutorial = { ...this.tutorialPublic(), voturi: s.tutorial.voturi };
     if (sc) {
-      v.scena = { ...this.scenaPublica(), strigare: sc.strigare, aleasa: !!sc.carte, vazut: sc.vazut };
-      if (s.faza === 'spectacol' || s.faza === 'bis') Object.assign(v.scena, { film: sc.film, durata: sc.durata, poze: sc.poze, cuvantGata: !!sc.spus });
+      v.scena = { ...this.scenaPublica(), strigare: sc.strigare };
+      if (s.faza === 'mima') v.scena.poze = sc.poze;
     }
     if (s.faza === 'momeala') v.momeala = { cate: s.momeli.cate, echipe: Object.keys(s.momeli.echipe).map(nr => ({ nr: Number(nr), ...this.auAles(nr) })) };
     if (m) {
       v.masa = { carti: m.carti.map(x => x.carte) };
-      if (s.faza === 'vot') {
-        v.masa.auVotat = Object.keys(m.voturi);
-        v.masa.votanti = this.votanti().filter(p => this.prezent(p) || m.voturi[p.id] !== undefined).map(p => p.id);
-      } else if (s.faza === 'dezvaluire') {
+      if (s.faza === 'vot') v.masa.echipe = this.celelalte().map(e => ({ nr: e.nr, ...this.auVotat(e.nr) }));
+      else if (s.faza === 'dezvaluire') {
         v.masa.ale = m.carti.map(x => x.echipa);
         v.rezultat = s.rezultat;
       }
@@ -850,7 +845,7 @@ class Joc extends Emitator {
     if (!p) return null;
     const om = x => { const o = this.jucator(x); return o ? { id: o.id, nume: o.nume, animal: o.animal, echipa: o.echipa, bot: o.bot || undefined, lipsa: this.prezent(o) ? undefined : true } : null; };
     const g = this.gazda();
-    const v = { ...this.timpi(), eu: { id: p.id, nume: p.nume, animal: p.animal, echipa: p.echipa, breasla: p.breasla }, gazda: !!g && g.id === p.id, ture: this.inTabara() ? this.cateTure() : s.ture, tura: s.tura };
+    const v = { ...this.timpi(), eu: { id: p.id, nume: p.nume, animal: p.animal, echipa: p.echipa, breasla: p.breasla }, gazda: !!g && g.id === p.id, ture: s.ture, tura: s.tura };
     if (this.inTabara()) {
       const n = this.cateBresle();
       v.total = s.jucatori.length;
@@ -868,44 +863,39 @@ class Joc extends Emitator {
     if (s.faza === 'tutorial') { v.tutorial = this.tutorialPublic(); v.vot = s.tutorial.voturi[id] === undefined ? null : s.tutorial.voturi[id]; return v; }
     if (sc) {
       v.scena = this.scenaPublica();
-      v.scena.oameni = [...new Set([...sc.mima, ...sc.lumini, ...sc.sunete, ...sc.cuvant])].map(om).filter(Boolean);
+      v.scena.oameni = [...new Set([].concat(...TREBURI.map(t => sc[t])))].map(om).filter(Boolean);
       v.rol = TREBURI.filter(t => sc[t].includes(id));
-      v.peScena = sc.echipe.includes(e.nr);
-      v.runda = { a: (s.tura - 1) * s.ordine.length + s.pas + 1, din: s.ture * s.ordine.length };
+      v.peScena = sc.echipa === e.nr;
     }
-    const mimez = sc && sc.mima.includes(id);
-    if (mimez && s.faza !== 'culise') v.carte = sc.carte;
+    if (v.peScena) v.carte = sc.carte; // toată echipa de pe scenă știe cartea
     switch (s.faza) {
       case 'culise':
-        if (mimez) { v.vazut = sc.vazut; v.oferta = sc.vazut ? sc.oferta : null; v.carte = sc.carte; }
+        if (v.peScena) Object.assign(v, { oferta: sc.oferta, dat: sc.dat, treburi: this.treburile(id) });
         break;
-      case 'spectacol':
-        v.lumina = sc.film.l.length ? sc.film.l[sc.film.l.length - 1][1] : null;
-        if (sc.cuvant.includes(id)) v.cuvantulMeu = sc.spus;
-        if (sc.sunete.includes(id) && sc.film.s.length) v.unSunet = sc.film.s[0][1];
-        break;
-      case 'bis': v.film = sc.film.l; v.durata = sc.durata; break;
-      case 'cuvant': v.potSpune = !sc.spus && this.poateSpune(id); break;
       case 'momeala':
         if (s.momeli.echipe[e.nr]) v.momeala = { ...s.momeli.echipe[e.nr], cate: s.momeli.cate };
         break;
       case 'vot':
         v.masa = { carti: m.carti.map(x => x.carte) };
-        if (mimez) {
+        if (v.peScena) {
           v.direct = m.carti.map((_, k) => Object.values(m.voturi).filter(x => x === k).length);
           v.real = m.carti.findIndex(x => x.real);
         } else {
           v.aleNoastre = m.carti.map((x, k) => (!x.real && x.echipa === e.nr ? k : -1)).filter(k => k >= 0);
           v.vot = m.voturi[id] === undefined ? null : m.voturi[id];
-          v.dublu = !!m.dublu[id];
+          const cate = this.numara(e.nr), max = Math.max(...cate.values());
+          v.voturi = {}; // ale colegilor, ca echipa să se poată sfătui
+          for (const x of e.membri) if (m.voturi[x] !== undefined) v.voturi[x] = m.voturi[x];
+          v.raspuns = this.raspunsul(e.nr);
+          v.egal = [...cate.values()].filter(n => n === max).length > 1;
         }
         break;
       case 'dezvaluire': {
-        const r = s.rezultat;
+        const r = s.rezultat, al = r.raspunsuri.find(x => x.e === e.nr);
         v.masa = { carti: m.carti.map(x => x.carte), ale: m.carti.map(x => x.echipa) };
-        v.rezultat = { real: r.real, gasit: r.gasit, total: r.total, plus: r.plus[e.nr], mult: r.mult };
+        v.rezultat = { real: r.real, gasit: r.gasit, total: r.total, cum: r.cum, plus: r.plus[e.nr], raspuns: al ? al.la : null };
         v.vot = m.voturi[id] === undefined ? null : m.voturi[id];
-        v.dezvaluit = s.la + this.ms(TIMP.dezvaluire * (m.carti.length - 1) + 2500); // până atunci telefonul tace, ca surpriza să fie pe ecran
+        v.dezvaluit = s.la + r.cand[r.cand.length - 1] + this.ms(1200); // până atunci telefonul tace, ca surpriza să fie pe ecran
         v.aplauze = m.aplauze[id] || 0;
         break;
       }
@@ -923,7 +913,7 @@ class Joc extends Emitator {
         const l = this.clasament(), t = s.titluri || {};
         v.loc = 1 + l.filter(x => x.puncte > e.puncte || (x.puncte === e.puncte && x.gasite > e.gasite)).length; // la egalitate deplină, același loc
         v.din = l.length;
-        v.titluri = ['mima', 'ochi', 'vulpe', 'orchestra'].filter(x => t[x] && t[x].cine.includes(id));
+        v.titluri = ['mima', 'cuvant', 'ochi', 'vulpe'].filter(x => t[x] && t[x].cine.includes(id));
         v.gasite = p.gasite;
         v.voturi = p.voturi;
         break;
@@ -932,17 +922,10 @@ class Joc extends Emitator {
     }
     return v;
   }
-  // Cuvântul îl spune cine are rolul; altcineva din echipă, doar dacă acela a plecat.
-  poateSpune(id) {
-    const sc = this.s.scena, p = this.jucator(id);
-    if (sc.cuvant.includes(id)) return true;
-    return !sc.mima.includes(id) && sc.echipe.includes(p.echipa) && !sc.cuvant.some(x => this.prezent(this.jucator(x)));
-  }
-
   // ——— salvare și reluare ———
   instantaneu() { return { la: this.ceas.acum(), s: this.s }; }
   reia(salvat) {
-    if (!salvat || !salvat.s || salvat.s.versiune !== 2 || !Array.isArray(salvat.s.jucatori)) throw new Error('Jocul salvat nu se potrivește.');
+    if (!salvat || !salvat.s || salvat.s.versiune !== 3 || !Array.isArray(salvat.s.jucatori)) throw new Error('Jocul salvat nu se potrivește.');
     const s = JSON.parse(JSON.stringify(salvat.s));
     const carti = [...s.pachet, ...s.arse, ...(s.scena ? s.scena.oferta : []), ...(s.masa ? s.masa.carti.map(x => x.carte) : [])];
     if (carti.some(id => !CARTE.has(id))) throw new Error('Cărțile s-au schimbat între timp.');
@@ -956,7 +939,7 @@ class Joc extends Emitator {
 }
 
 // ——— faptele jucătorilor ———
-const RAPIDE = new Set(['lumina', 'sunet', 'salut']); // nu schimbă ce văd ceilalți în stare, deci nu o retrimit
+const RAPIDE = new Set(['suna', 'salut']); // nu schimbă ce văd ceilalți în stare, deci nu o retrimit
 const ACTIUNI = {
   muta(p, d) { this.muta(p, d.breasla); },
   salut(p) { // un bună ziua din tabără: animalul tău sare pe ecranul mare
@@ -971,56 +954,43 @@ const ACTIUNI = {
     if (d.ce === 'scoate') return;
     this.comanda(String(d.ce || ''), d);
   },
-  // În culise: cine mimează își vede cele trei cărți doar după ce spune că urcă; până atunci poate da rolul altcuiva.
-  urc(p) {
-    this.inFaza('culise');
-    if (!this.s.scena.mima.includes(p.id)) throw new EroareJoc('Runda aceasta mimează altcineva.');
-    this.s.scena.vazut = true;
-  },
-  schimba(p, d) {
-    this.inFaza('culise');
-    const sc = this.s.scena, x = this.jucator(d.cu);
-    if (!sc.mima.includes(p.id) || sc.vazut) throw new EroareJoc('Rolul se poate da doar înainte de a vedea cărțile.');
-    if (!x || sc.mima.includes(x.id) || x.echipa !== p.echipa) throw new EroareJoc('Alege pe cineva din echipa ta.');
-    for (const t of TREBURI) sc[t] = sc[t].map(id => (id === p.id ? x.id : id === x.id ? p.id : id));
-    if (!sc.mima.includes(x.id)) sc.mima = sc.mima.map(id => (id === p.id ? x.id : id));
-    if (x.bot && sc.mima[0] === x.id) for (const [ms, ce] of [[2000, 'urc'], [5000, 'alege'], [8000, 'gata']]) this.s.boti.push({ la: this.acum() + this.ms(ms), id: x.id, ce });
-  },
+  // În culise: cine mimează alege cartea echipei, apoi fiecare dă indiciul care i-a căzut la sorți.
   alege(p, d) {
     this.inFaza('culise');
     const sc = this.s.scena;
-    if (!sc.mima.includes(p.id) || !sc.vazut) throw new EroareJoc('Cartea o alege cine mimează.');
+    if (!sc.mima.includes(p.id)) throw new EroareJoc('Cartea o alege cine mimează.');
+    if (sc.carte) throw new EroareJoc('Cartea e aleasă deja.');
     if (!sc.oferta.includes(d.carte)) throw new EroareJoc('Alege una dintre cele trei cărți.');
-    sc.carte = d.carte;
+    this.alegeCartea(d.carte);
   },
-  gata(p) {
-    this.inFaza('culise');
-    if (!this.s.scena.mima.includes(p.id) || !this.s.scena.carte) throw new EroareJoc('Întâi alege o carte.');
-    this.incheieFaza();
-  },
-  lumina(p, d) {
-    this.inFaza('spectacol');
-    if (!this.s.scena.lumini.includes(p.id)) throw new EroareJoc('Luminile le are altcineva.');
-    this.puneLumina(Number(d.c));
-  },
-  sunet(p, d) {
-    this.inFaza('spectacol');
-    const sc = this.s.scena, t = this.toana(), k = Number(d.k);
-    if (!sc.sunete.includes(p.id)) throw new EroareJoc('Sunetele le are altcineva.');
-    if (t && t.sala) throw new EroareJoc('Acum sunetele le face sala.');
-    if (t && t.unSunet && sc.film.s.length && sc.film.s[0][1] !== k) throw new EroareJoc('Toana regelui: un singur fel de sunet.');
-    this.puneSunet(k, p.id);
+  culoare(p, d) {
+    const c = Number(d.c);
+    this.culise(p, 'culoare');
+    if (!NUME_CULORI[c]) throw new EroareJoc('Alege una dintre culori.');
+    this.da('culoare', c, p.id);
   },
   cuvant(p, d) {
-    this.inFaza('spectacol', 'cuvant');
-    if (!this.poateSpune(p.id)) throw new EroareJoc('Cuvântul îl spune altcineva.');
-    if (this.s.faza === 'cuvant' && this.s.scena.spus) throw new EroareJoc('Cuvântul s-a spus deja.');
-    this.spune(this.curataCuvant(d.text), p.id);
+    this.culise(p, 'cuvant');
+    this.da('cuvant', this.curataCuvant(d.text), p.id);
+  },
+  sunet(p, d) {
+    const k = Number(d.k);
+    this.culise(p, 'sunet');
+    if (!SUNETE[k]) throw new EroareJoc('Alege unul dintre sunete.');
+    this.da('sunet', k, p.id);
+  },
+  suna(p) { // în timpul mimei, sunetul echipei se poate repeta
+    this.inFaza('mima');
+    const s = this.s, sc = s.scena, t = this.ceas.acum();
+    if (!sc.dat.sunet || !sc.sunet.includes(p.id)) throw new EroareJoc('Sunetul îl are altcineva.');
+    if (this.acum() < s.la + sc.start || t - (this.saluturi.get(p.id) || 0) < 350) return;
+    this.saluturi.set(p.id, t);
+    this.emit('sunet', sc.dat.sunet.v);
   },
   momeala(p, d) {
     this.inFaza('momeala');
     const m = this.s.momeli.echipe[this.echipaLui(p).nr];
-    if (!m) throw new EroareJoc('Cine e pe scenă nu pune momeală.');
+    if (!m) throw new EroareJoc('Cine e pe scenă nu pune carte falsă.');
     m.alese[p.id] = [...new Set((Array.isArray(d.carti) ? d.carti : []).filter(c => m.carti.includes(c)))].slice(0, this.s.momeli.cate);
     this.verificaMomelile();
   },
@@ -1030,15 +1000,17 @@ const ACTIUNI = {
     this.inFaza('vot');
     const m = this.s.masa, e = this.echipaLui(p);
     if (!Number.isInteger(k) || !m.carti[k]) throw new EroareJoc('Alege una dintre cărți.');
-    if (this.s.scena.mima.includes(p.id)) throw new EroareJoc('Cine a mimat știe cartea, deci nu votează.');
-    if (!m.carti[k].real && m.carti[k].echipa === e.nr) throw new EroareJoc('Momeala aceasta e a voastră.');
+    if (e.nr === this.s.scena.echipa) throw new EroareJoc('Echipa de pe scenă știe cartea, deci nu votează.');
+    if (!m.carti[k].real && m.carti[k].echipa === e.nr) throw new EroareJoc('Cartea aceasta ați pus-o voi.');
+    if (m.voturi[p.id] === k) return;
+    delete m.voturi[p.id]; // votul schimbat trece la coadă: la egalitate contează ordinea
     m.voturi[p.id] = k;
-    if (this.votanti().every(x => m.voturi[x.id] !== undefined || !this.prezent(x))) this.scurteaza(2600);
+    this.verificaVoturile();
   },
   aplauze(p, d) {
     if (this.s.faza !== 'dezvaluire') return;
     const m = this.s.masa;
-    if (this.s.scena.mima.includes(p.id)) return;
+    if (p.echipa === this.s.scena.echipa) return;
     const n = Math.max(0, Math.min(10 - (m.aplauze[p.id] || 0), Math.round(Number(d.n)) || 0));
     if (!n) return;
     m.aplauze[p.id] = (m.aplauze[p.id] || 0) + n;

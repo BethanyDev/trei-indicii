@@ -230,7 +230,7 @@ const LEGATURA = (() => {
   let mqttEcran = null;
   let indexServer = 0;
   let esecuri = 0;
-  let ecran = null; // funcțiile paginii: stare, aplauze, lumina, sunet, salut, legat, mutat
+  let ecran = null; // funcțiile paginii: stare, aplauze, sunet, salut, legat, mutat
   let oprit = false;
   const sesiuneEcran = hex(aleatoriu(4));
   const clienti = new Map(); // telefoanele: id client → { jucator, legat, vazut, ultima, n }
@@ -272,8 +272,7 @@ const LEGATURA = (() => {
   function deschideEcran(h) {
     ecran = h;
     joc.on('schimbare', laSchimbare);
-    for (const nume of ['aplauze', 'lumina', 'sunet', 'salut']) joc.on(nume, x => { if (!oprit) ecran[nume](x); });
-    joc.on('lumina', c => tuturor({ t: 'lumina', c, n: ++nrLumina }));
+    for (const nume of ['aplauze', 'sunet', 'salut']) joc.on(nume, x => { if (!oprit) ecran[nume](x); });
     preiaFila();
     conecteazaEcran();
     setInterval(verificaTelefoane, 5000);
@@ -337,16 +336,6 @@ const LEGATURA = (() => {
       if (!mqttEcran || oprit) return;
       const date = await cripteaza(camera.cheie, mesaj);
       if (mqttEcran) mqttEcran.publica(camera.subiect + '/c/' + c, date);
-    });
-  }
-
-  // Luminile scenei ajung la toate telefoanele cu un singur mesaj.
-  let nrLumina = 0;
-  function tuturor(mesaj) {
-    inOrdine(async () => {
-      if (!mqttEcran || oprit) return;
-      const date = await cripteaza(camera.cheie, { ...mesaj, s: sesiuneEcran });
-      if (mqttEcran) mqttEcran.publica(camera.subiect + '/t', date);
     });
   }
 
@@ -485,9 +474,8 @@ const LEGATURA = (() => {
   let ultimulSemn = 0; // când am auzit ultima oară de ecran
   let ultimaBataie = 0;
   let sesiuneJucator = null;
-  let jucator = null; // funcțiile paginii: stare, lumina, necunoscut, legat
+  let jucator = null; // funcțiile paginii: stare, necunoscut, legat
   let ultimaStare = { s: null, n: 0 };
-  let ultimaLumina = 0;
   let stareCompleta = true; // cerem toată starea după ce ne legăm (din nou)
   let esantioane = [];
   const cereri = new Map();
@@ -518,7 +506,7 @@ const LEGATURA = (() => {
       const m = new Mqtt(url, laMesajTelefon);
       candidate.push(m);
       m.conecteaza()
-        .then(() => Promise.all([m.aboneaza(camera.subiect + '/c/' + idClient), m.aboneaza(camera.subiect + '/t')]))
+        .then(() => m.aboneaza(camera.subiect + '/c/' + idClient))
         .then(() => { if (!aleasa) trimiteCeas(m); })
         .catch(() => {
           m.inchide();
@@ -560,12 +548,11 @@ const LEGATURA = (() => {
   }
 
   function laMesajTelefon(subiect, date, m) {
-    const alMeu = subiect === camera.subiect + '/c/' + idClient;
-    if (!alMeu && subiect !== camera.subiect + '/t') return;
+    if (subiect !== camera.subiect + '/c/' + idClient) return;
     inOrdine(async () => {
       let mesaj;
       try { mesaj = await decripteaza(camera.cheie, date); } catch (e) { return; }
-      if (!aleasa && alMeu) adopta(m);
+      if (!aleasa) adopta(m);
       if (m !== aleasa) return;
       ultimulSemn = Date.now();
       trateazaTelefon(mesaj);
@@ -600,14 +587,9 @@ const LEGATURA = (() => {
       if (jucator && ultimaStare.s) jucator.legat(true);
     } else if (m.t === 'stare') {
       if (!jucator || (m.s === ultimaStare.s && m.n <= ultimaStare.n)) return; // una veche, venită târziu
-      if (m.s !== ultimaStare.s) ultimaLumina = 0; // ecranul s-a reîncărcat și numără de la capăt
       ultimaStare = { s: m.s, n: m.n };
       jucator.legat(true);
       jucator.stare(m.v);
-    } else if (m.t === 'lumina') {
-      if (!jucator || m.s !== ultimaStare.s || m.n <= ultimaLumina) return;
-      ultimaLumina = m.n;
-      jucator.lumina(m.c);
     } else if (m.t === 'necunoscut') {
       if (!jucator) return;
       const j = jucator;

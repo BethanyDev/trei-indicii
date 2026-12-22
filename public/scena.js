@@ -1,58 +1,30 @@
 'use strict';
-// Ce se desenează pe scenă: rozeta (vitraliul rotund care strânge luminile și sunetele unei mime), căruța-scenă
-// (așa jucau breslele piese pe străzi, în Evul Mediu) cu actorul desenat, și câteva unelte pentru culori.
+// Ce se desenează pe scenă: vitraliul care se aprinde în culoarea aleasă de echipă, căruța-scenă (așa jucau breslele
+// piese pe străzi, în Evul Mediu) cu actorul desenat, și câteva unelte pentru culori.
 const SCENA = (() => {
-  const { PETALE, SUNETE, CULORI } = TREI.continut;
+  const { CULORI } = TREI.continut;
   const A = TREI.actor;
   const HEXURI = Object.keys(CULORI).map(c => CULORI[c]);
   const dinHex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const amestec = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const css = (c, o) => 'rgba(' + c.map(v => Math.round(v)).join(',') + ',' + (o === undefined ? 1 : o) + ')';
 
-  // ——— rozeta: 12 petale, câte una de fiecare bucată din spectacol, și 12 rotocoale pentru sunete ———
-  const PET = 'M-6.4 -30.6L-15.4 -62A15.9 15.9 0 0 1 15.4 -62L6.4 -30.6A31.3 31.3 0 0 0 -6.4 -30.6Z';
-  function desenRozeta() {
-    let s = '<circle r="99" fill="#4a3d58"/><circle r="95.600" fill="#0d0a11"/>';
-    for (let i = 0; i < PETALE; i++) { // sticla albastră și roșie dintre petale
-      const u = (i + 0.5) * 360 / PETALE;
-      s += `<path transform="rotate(${u})" d="M0 -72L7.800 -85.500L4.200 -94H-4.200L-7.800 -85.500Z" fill="${i % 2 ? '#7a1f2b' : '#25477f'}" stroke="#0d0a11" stroke-width="1.600"/>`;
-    }
-    for (let i = 0; i < PETALE; i++) {
-      const u = i * 360 / PETALE;
-      s += `<g transform="rotate(${u})"><path class="pet" d="${PET}" stroke="#0d0a11" stroke-width="2.400"/>` +
-        '<path d="M-2.200 -38L-9.600 -61.500A9.800 9.800 0 0 1 -2.200 -72Z" fill="#fff" opacity=".2"/><path d="M0 -31V-78M-10.500 -49Q0 -53.500 10.500 -49" fill="none" stroke="#0d0a11" stroke-width="1.100"/>' +
-        `<circle class="rond" cy="-87" r="8.200" stroke="#0d0a11" stroke-width="1.800"/><text class="emo" transform="translate(0 -87) rotate(${-u})" y="3.700"></text></g>`;
-    }
-    return '<svg class="rozeta" viewBox="-100 -100 200 200" aria-hidden="true">' + s + '<circle r="29.500" fill="#0d0a11"/><circle r="27.600" fill="#e9b93a"/><circle class="miez" r="25.600"/><text class="cifra" y="0"></text></svg>';
-  }
-  class Rozeta {
-    constructor() {
-      this.el = desenat(desenRozeta());
-      this.pet = Array.from(this.el.querySelectorAll('.pet'));
-      this.rond = Array.from(this.el.querySelectorAll('.rond'));
-      this.semne = Array.from(this.el.querySelectorAll('.emo'));
-      this.cifra = this.el.querySelector('.cifra');
-      this.miez = this.el.querySelector('.miez');
-      this.stari = [];
-    }
-    petala(i, c) { // c: numărul culorii, ori null
-      if (this.stari[i] === c) return;
-      this.stari[i] = c;
-      this.pet[i].style.fill = c === null ? '' : HEXURI[c];
-    }
-    acum(i) { this.pet.forEach((p, k) => p.classList.toggle('acum', k === i)); }
-    sunet(i, k) {
-      const e = k === null || k === undefined ? '' : SUNETE[k].e;
-      if (this.semne[i].textContent !== e) this.semne[i].textContent = e;
-      this.rond[i].classList.toggle('da', !!e);
-    }
-    centru(text) { if (this.cifra.textContent !== String(text)) this.cifra.textContent = text; }
-    toata(petale, zgomote) {
-      for (let i = 0; i < PETALE; i++) { this.petala(i, petale ? petale[i] : null); this.sunet(i, zgomote ? zgomote[i] : null); }
-      return this;
-    }
-  }
-  const rozeta = (petale, zgomote) => new Rozeta().toata(petale, zgomote).el;
+  // ——— vitraliul: o fereastră gotică în două lancete, cu o rozetă sus; toată sticla are aceeași culoare ———
+  const LINII = 'fill="none" stroke="#0d0a11" stroke-linejoin="round"';
+  const lanceta = x => `<g transform="translate(${x} 0)"><path class="sticla" d="M0 162V96Q1 74 21 59Q41 74 42 96V162Z"/>` +
+    '<path d="M6 157H36V97Q35 80 21 68Q7 80 6 97Z" fill="#fff" opacity=".16"/><path d="M21 79L31 97L21 115L11 97ZM21 115L31 133L21 151L11 133Z" fill="#fff" opacity=".3"/><path d="M6 115L11 97L21 115L11 133ZM36 115L31 97L21 115L31 133Z" fill="#000" opacity=".16"/>' +
+    `<path d="M0 162V96Q1 74 21 59Q41 74 42 96V162ZM6 157H36V97Q35 80 21 68Q7 80 6 97Z" ${LINII} stroke-width="2"/><path d="M21 68V79M21 151V157M21 79L6 106M21 79L36 106M6 88L36 142M36 88L6 142M6 124L24 157M36 124L18 157M0 106H6M0 124H6M0 142H6M36 106H42M36 124H42M36 142H42M4 82L9 86M38 82L33 86" ${LINII} stroke-width="1.300"/></g>`;
+  const FEREASTRA = '<path d="M3 172V76Q7 26 60 1Q113 26 117 76V172Z" fill="#6b5c78"/><path d="M3 172V76Q7 26 60 1L60 6Q12 30 9 77V166H111V172Z" fill="#fff" opacity=".13"/><path d="M10 166V77Q14 33 60 9Q106 33 110 77V166Z" fill="#0d0a11"/>' +
+    lanceta(15) + lanceta(63) + '<circle class="sticla" cx="60" cy="42" r="18.500"/><path class="sticla" d="M17.500 73Q22 50 39 34Q37 52 47 60Q36 58 28 65Q21 70 17.500 78ZM102.500 73Q98 50 81 34Q83 52 73 60Q84 58 92 65Q99 70 102.500 78Z"/>' +
+    [0, 60, 120, 180, 240, 300].map(u => `<path transform="rotate(${u} 60 42)" d="M60 42L55.500 32A4.800 4.800 0 1 1 64.500 32Z" fill="#fff" opacity=".3" stroke="#0d0a11" stroke-width="1.300"/>`).join('') +
+    `<circle cx="60" cy="42" r="18.500" ${LINII} stroke-width="2.200"/><circle cx="60" cy="42" r="4" fill="#fff" opacity=".75" stroke="#0d0a11" stroke-width="1.300"/>`;
+  // c: numărul culorii; null = încă stins
+  const vitraliu = (c, clasa) => {
+    const el = desenat(`<svg class="vitraliu ${clasa || ''}" viewBox="0 0 120 173" aria-hidden="true">${FEREASTRA}</svg>`);
+    aprinde(el, c);
+    return el;
+  };
+  function aprinde(el, c) { el.classList.toggle('aprins', c !== null); el.style.setProperty('--c', c === null ? '#2a2136' : HEXURI[c]); }
 
   // ——— căruța-scenă ———
   const spate = '<svg class="strat" viewBox="0 0 200 172" aria-hidden="true"><path class="fundal" d="M20 38H180V134H20Z"/><circle cx="100" cy="82" r="50" fill="#fff" opacity=".2"/><circle cx="100" cy="82" r="32" fill="#fff" opacity=".22"/></svg>';
@@ -75,7 +47,6 @@ const SCENA = (() => {
       this.film = null;
       this.masurat = -1e9;
     }
-    lumina(c) { this.el.style.setProperty('--l', c === null ? '#f4eddd' : typeof c === 'number' ? HEXURI[c] : c); }
     deschide(da) { this.el.classList.toggle('deschisa', da !== false); }
     joaca(mime, reguli) { this.film = mime ? A.film(mime, reguli) : null; this.t0 = performance.now(); this.gol = !mime; }
     cadru(t) {
@@ -94,5 +65,5 @@ const SCENA = (() => {
       this.actor.arata(x, this.film.la(Math.max(0, s - 0.3)));
     }
   }
-  return { Rozeta, rozeta, Caruta, HEXURI, dinHex, amestec, css };
+  return { vitraliu, aprinde, Caruta, HEXURI, dinHex, amestec, css };
 })();
