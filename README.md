@@ -10,14 +10,14 @@ Regulile și calculele din spatele lor sunt în [REGULI.md](REGULI.md).
 
 1. Deschide linkul pe calculatorul legat la televizor ori la videoproiector. Dă un clic pe pagină, ca să pornească sunetul, și fă-o cât tot ecranul (tasta F).
 2. Fiecare scanează codul QR cu telefonul, își scrie numele și își alege animalul.
-3. Primul om intrat ține jocul: apasă „Pornește jocul” pe telefon ori pe ecranul mare.
-4. Urmează regulile, în cam un minut, cu un vot de probă. Cine le știe apasă „Sari peste”.
+3. Cine stă la calculator e gazda. Doar gazda pornește jocul și dă mai departe; de pe telefoane nu se poate.
+4. Urmează regulile, în puțin peste un minut, cu un vot de probă. Dacă le știe toată lumea, gazda apasă Spațiu și sare peste ele.
 
-De la tastatură: **Spațiu** trece mai departe, **P** oprește și pornește, **+** mai dă 15 secunde. Aceleași butoane sunt și pe telefonul celui care ține jocul.
+De la tastatură: **Spațiu** trece mai departe, **P** oprește și pornește, **+** mai dă 15 secunde. Butoanele apar și pe ecran, când mișcă gazda mausul.
 
 ## Cum îl probezi singur
 
-Deschide linkul pe calculator și apasă **Probă rapidă**. Lângă ecranul mare (ori sub el, dacă fereastra e îngustă) apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Când mimează un jucător de probă, îi ține locul un actor desenat; oamenii mimează mereu pe viu. Butonul „un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
+Deschide linkul pe calculator și apasă **Probă rapidă**. Lângă ecranul mare (ori sub el, dacă fereastra e îngustă) apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Când îi vine rândul la mimă unui jucător de probă, ecranul scrie ce ar face un om; oamenii mimează mereu pe viu, în fața tuturor. Butonul „un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
 
 ## Cum funcționează
 
@@ -61,10 +61,9 @@ npm run retea
 | `continut.js` | echipele, animalele, culorile, sunetele, poruncile regelui („toane” în cod) și textele tutorialului |
 | `carti.js` | cele 114 cărți: desenul provizoriu, titlul, povestea și locul din Biblie |
 | `surori.js` | ce cărți seamănă între ele, pentru cărțile false |
-| `actor.js` | actorul desenat din tutorial, care ține locul jucătorilor de probă |
 | `istoric.js` | ce cărți au mai fost, ca să nu se repete |
 | `public/ecran.js`, `public/jucator.js` | ecranul mare și telefonul |
-| `public/scena.js` | căruța și vitraliul |
+| `public/scena.js` | desenele din jurul cărților: vitraliul, odaia cu omul din fața ecranului și mâna care arată spre el |
 | `public/legatura-online.js`, `public/legatura-locala.js` | legătura dintre ele, prin internet ori prin Wi-Fi |
 | `public/sunet.js` | muzica și sunetele, făcute pe loc de browser |
 | `server.js` | jocul fără internet |

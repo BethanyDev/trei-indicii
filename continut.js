@@ -60,37 +60,46 @@ const SUNETE = [
   { id: 'toba', e: '🥁', nume: 'Tobă' }, { id: 'trambita', e: '🎺', nume: 'Trâmbiță' }, { id: 'clopot', e: '🔔', nume: 'Clopot' },
   { id: 'minune', e: '✨', nume: 'Minune' }, { id: 'bani', e: '💰', nume: 'Monede' }, { id: 'sforait', e: '😴', nume: 'Sforăit' },
 ];
-// La ce sunete și la ce mișcări se gândesc jucătorii de probă, după motivele cărții.
+// La ce sunete se gândesc jucătorii de probă, după motivele cărții.
 const MOTIV_SUNET = {
   apa: ['apa'], asteptare: ['clopot', 'pasi'], casa: ['ciocan'], drum: ['pasi', 'galop'], cer: ['minune', 'pasari'], impreuna: ['pasi', 'clopot'], greu: ['toba', 'ciocan'], ciudat: ['minune', 'raget'],
   caldura: ['foc'], noapte: ['vant', 'sforait'], odihna: ['sforait'], lumina: ['minune', 'foc'], singur: ['vant'], ascuns: ['pasi', 'ciocan'], frica: ['tunet', 'raget'], putere: ['trambita', 'toba'],
   foame: ['ciocan', 'pasi'], curaj: ['toba', 'trambita'], comoara: ['bani'], trist: ['vant', 'clopot'], bucurie: ['trambita', 'pasari'], munca: ['ciocan'], crestere: ['pasari'],
 };
-const MOTIV_POZA = {
+// Un jucător de probă nu poate ieși în față, așa că ecranul scrie ce ar mima un om în locul lui.
+const MIME = {
+  cauta: 'caută ceva pe jos', orbit: 'își acoperă ochii de atâta lumină', mananca: 'mănâncă', trage: 'trage din greu de o funie', urca: 'urcă o scară', doarme: 'doarme', mandru: 'se plimbă mândru', creste: 'crește ca o plantă',
+  alearga: 'aleargă', lumina: 'ține o lumânare aprinsă', furisat: 'se furișează', zboara: 'zboară', paseste: 'merge cu grijă', sufla: 'suflă din toate puterile', striga: 'strigă', arunca: 'aruncă ceva departe', cara: 'cară ceva greu',
+  vasleste: 'vâslește', strecoara: 'se strecoară printr-un loc strâmt', cutie: 'pipăie pereții unei cutii', vant: 'se luptă cu vântul', sapa: 'sapă', trist: 'plânge', aduna: 'adună ceva de pe jos', bate: 'bate la o ușă',
+  toarna: 'toarnă dintr-un ulcior', asculta: 'ascultă, cu mâna la ureche', scrie: 'scrie în aer', danseaza: 'dansează', inoata: 'înoată', imbratiseaza: 'îmbrățișează pe cineva', pescuieste: 'pescuiește', impinge: 'împinge ceva greu',
+  incoroneaza: 'își pune o coroană', seinchina: 'se înclină adânc', stoarce: 'stoarce ceva ud', canta: 'cântă la harpă', framanta: 'frământă lut', ofera: 'întinde un dar', imparte: 'împarte tuturor', seamana: 'aruncă semințe',
+  rupe: 'rupe niște lanțuri', numara: 'numără ceva de pe cer', rade: 'râde', inapoi: 'se dă înapoi, speriat', leagana: 'leagănă un copil', sare: 'sare ca o broască', cade: 'se împiedică și cade',
+};
+const MOTIV_MIMA = {
   apa: 'vasleste', asteptare: 'asculta', casa: 'cutie', drum: 'paseste', cer: 'numara', impreuna: 'imbratiseaza', greu: 'impinge', ciudat: 'danseaza', caldura: 'sufla', noapte: 'orbit', odihna: 'doarme', lumina: 'lumina',
   singur: 'trist', ascuns: 'furisat', frica: 'inapoi', putere: 'mandru', foame: 'mananca', curaj: 'arunca', comoara: 'cauta', trist: 'trist', bucurie: 'sare', munca: 'sapa', crestere: 'creste',
 };
 
 // Poruncile regelui (în cod, „toane”): din tura a doua, fiecare echipă care urcă pe scenă primește una.
 //   la: pe cine privește (mima ori cuvântul); t: cum se spune; ex: cuvinte pentru jucătorii de probă; coleg: cere încă un om.
-//   Restul sunt reguli pe care le ține jocul singur (joc.js), ori felul în care joacă actorul desenat (actor.js).
+//   Restul sunt reguli pe care le ține jocul singur (joc.js).
 const TOANE = [
-  { id: 'incet', la: 'mima', t: 'Totul se joacă cu încetinitorul.', ritm: 0.45 },
-  { id: 'repede', la: 'mima', t: 'Totul se joacă pe fugă.', ritm: 2 },
-  { id: 'maini', la: 'mima', t: 'Se mișcă doar mâinile. Restul trupului e de piatră.', doarMaini: true },
-  { id: 'faramaini', la: 'mima', t: 'Mâinile stau la spate.', faraMaini: true },
+  { id: 'incet', la: 'mima', t: 'Totul se joacă cu încetinitorul.' },
+  { id: 'repede', la: 'mima', t: 'Totul se joacă pe fugă.' },
+  { id: 'maini', la: 'mima', t: 'Se mișcă doar mâinile. Restul trupului e de piatră.' },
+  { id: 'faramaini', la: 'mima', t: 'Mâinile stau la spate.' },
   { id: 'spate', la: 'mima', t: 'Se joacă cu spatele la public.' },
   { id: 'picior', la: 'mima', t: 'Se joacă într-un picior.' },
   { id: 'scaun', la: 'mima', t: 'Se joacă de pe un scaun.' },
-  { id: 'statuie', la: 'mima', t: 'O singură statuie. Nimic nu mișcă.', poze: 1 },
-  { id: 'treistatui', la: 'mima', t: 'Trei statui, una după alta.', poze: 3 },
+  { id: 'statuie', la: 'mima', t: 'O singură statuie. Nimic nu mișcă.' },
+  { id: 'treistatui', la: 'mima', t: 'Trei statui, una după alta.' },
   { id: 'gheata', la: 'mima', t: 'Scena e de gheață.' },
-  { id: 'armura', la: 'mima', t: 'Se joacă într-o armură de o sută de kilograme.', ritm: 0.6 },
-  { id: 'vant', la: 'mima', t: 'Pe scenă suflă un vânt puternic.', vant: true },
-  { id: 'regesc', la: 'mima', t: 'Se joacă regește, cu mare plictiseală.', ritm: 0.7 },
-  { id: 'suta', la: 'mima', t: 'Se joacă la vârsta de o sută de ani.', ritm: 0.6 },
+  { id: 'armura', la: 'mima', t: 'Se joacă într-o armură de o sută de kilograme.' },
+  { id: 'vant', la: 'mima', t: 'Pe scenă suflă un vânt puternic.' },
+  { id: 'regesc', la: 'mima', t: 'Se joacă regește, cu mare plictiseală.' },
+  { id: 'suta', la: 'mima', t: 'Se joacă la vârsta de o sută de ani.' },
   { id: 'gaina', la: 'mima', t: 'Totul se joacă găinește, cu aripi cu tot.' },
-  { id: 'somn', la: 'mima', t: 'Se joacă pe jumătate în somn.', ritm: 0.6 },
+  { id: 'somn', la: 'mima', t: 'Se joacă pe jumătate în somn.' },
   { id: 'varfuri', la: 'mima', t: 'Se joacă pe vârfuri, să nu se trezească nimeni.' },
   { id: 'targ', la: 'mima', t: 'Se joacă la fel ca la târg: cartea trebuie vândută.' },
   { id: 'dirijor', la: 'mima', t: 'Se joacă de parcă în sală ar fi un cor de dirijat.' },
@@ -101,7 +110,7 @@ const TOANE = [
   { id: 'furnica', la: 'mima', t: 'Se joacă de parcă totul ar fi cât o furnică.' },
   { id: 'urias', la: 'mima', t: 'Se joacă de parcă totul ar fi cât un munte.' },
   { id: 'barca', la: 'mima', t: 'Scena e o barcă pe furtună.' },
-  { id: 'coada', la: 'mima', t: 'Povestea se joacă de la coadă la cap.', invers: true },
+  { id: 'coada', la: 'mima', t: 'Povestea se joacă de la coadă la cap.' },
   { id: 'umbra', la: 'mima', t: 'Încă un coleg stă în spate și copiază tot, cu o clipă întârziere.', coleg: true },
   { id: 'mancare', la: 'cuvant', t: 'Cuvântul e ceva de mâncare.', ex: ['Ciorbă', 'Colac', 'Smochine', 'Miere', 'Turtă', 'Struguri'] },
   { id: 'miros', la: 'cuvant', t: 'Cuvântul e un miros.', ex: ['Fum', 'Pâine', 'Ploaie', 'Lavandă', 'Mucegai', 'Rășină'] },
@@ -125,11 +134,11 @@ const STRIGARI = [
   'Orice asemănare cu un actor adevărat e întâmplătoare.', 'Cine a venit să doarmă să se trezească: începe!', 'Să lăsăm cuvintele la garderobă.', 'Moara s-a oprit, ca să vadă și morarul.',
 ];
 
-// Tutorialul de la începutul fiecărui meci: o rundă de probă, în mai puțin de un minut. Pașii (în milisecunde) îi știu și
+// Tutorialul de la începutul fiecărui meci: o rundă de probă, în ceva mai mult de un minut. Pașii (în milisecunde) îi știu și
 // motorul, și ecranul, și telefoanele: cartea, culoarea, cuvântul, mima, momelile, votul, punctele, încălzirea.
-const TUTORIAL = [5800, 3300, 3300, 5200, 5800, 10500, 19400, 8500];
+const TUTORIAL = [7000, 4400, 3800, 7600, 7400, 15000, 22500, 9500];
 const PAS = { carte: 0, culoare: 1, cuvant: 2, mima: 3, momeli: 4, vot: 5, puncte: 6, incalzire: 7 };
-const PUNCTE_LA = [0, 2400, 7800, 14300]; // în pasul cu punctele, când vine fiecare regulă
+const PUNCTE_LA = [0, 2800, 9300, 16800]; // în pasul cu punctele, când vine fiecare regulă
 // Ce scrie la fiecare pas, pe ecran și pe telefoane. Fraze scurte: se citesc o singură dată, din fundul sălii.
 // La puncte, fiecare rând e altă regulă; la ceilalți pași, al doilea rând se scrie mai mic.
 const SPUNE = {
@@ -138,7 +147,7 @@ const SPUNE = {
     ['O echipă vede o carte cu un desen. Doar ea!', 'Nu trebuie să știi Biblia: contează doar ce se vede în desen.'],
     ['Unul din echipă alege o culoare care se potrivește cu desenul.'],
     ['Altul scrie un singur cuvânt.'],
-    ['Altul iese în față și mimează. Fără vorbe!', 'De fiecare dată se trage la sorți cine ce face.'],
+    ['Altul iese în față și mimează pe viu, fără vorbe!', 'De fiecare dată se trage la sorți cine ce face.'],
     ['Celelalte echipe pun cărți false, care se potrivesc cu indiciile.', 'Ca să se păcălească unele pe altele!'],
     ['Care e cartea adevărată? Votați acum, pe telefon!'],
     ['Aceasta era cartea adevărată!',
@@ -151,7 +160,7 @@ const SPUNE = {
     ['Un om vede o carte cu un desen. Ceilalți, nu!', 'Nu trebuie să știi Biblia: contează doar ce se vede în desen.'],
     ['Alege o culoare care se potrivește cu desenul.'],
     ['Scrie un singur cuvânt.'],
-    ['Apoi iese în față și mimează. Fără vorbe!', 'Fiecare ajunge pe scenă, pe rând.'],
+    ['Apoi iese în față și mimează pe viu, fără vorbe!', 'Fiecare ajunge pe scenă, pe rând.'],
     ['Ceilalți pun cărți false, care se potrivesc cu indiciile.', 'Ca să se păcălească unii pe alții!'],
     ['Care e cartea adevărată? Votați acum, pe telefon!'],
     ['Aceasta era cartea adevărată!',
@@ -161,15 +170,15 @@ const SPUNE = {
     ['Încălzirea! Toată lumea în picioare. Mimați toți deodată:'],
   ],
 };
-// Câte un exemplu pe meci: cartea, momelile, indiciile echipei și cum o joacă actorul desenat. Culoarea singură și
-// cuvântul singur se potrivesc la două-trei cărți; abia toate trei la un loc duc la cea adevărată.
+// Câte un exemplu pe meci: cartea, momelile și indiciile echipei; mima e spusă în cuvinte. Culoarea singură și cuvântul
+// singur se potrivesc la două-trei cărți; abia toate trei la un loc duc la cea adevărată.
 const PILDE = [
-  { carte: 'perna', momeli: ['valuri', 'leu', 'undita'], poze: ['doarme', 'vasleste'], culoare: 'albastru', cuvant: 'Somn' },
-  { carte: 'fiul', momeli: ['strut', 'vantul', 'gaina'], poze: ['alearga', 'imbratiseaza'], culoare: 'galben', cuvant: 'Acasă' },
-  { carte: 'leu', momeli: ['perna', 'prastie', 'lupmiel'], poze: ['doarme', 'inapoi'], culoare: 'galben', cuvant: 'Curaj' },
-  { carte: 'semanator', momeli: ['corbi', 'spice', 'vantul'], poze: ['seamana', 'inapoi'], culoare: 'galben', cuvant: 'Câmp' },
-  { carte: 'cuptor', momeli: ['marea', 'tufis', 'carul'], poze: ['paseste', 'danseaza'], culoare: 'roșu', cuvant: 'Plimbare' },
-  { carte: 'undita', momeli: ['navod', 'valuri', 'banul'], poze: ['pescuieste', 'inapoi'], culoare: 'albastru', cuvant: 'Uriaș' },
+  { carte: 'perna', momeli: ['valuri', 'leu', 'undita'], culoare: 'albastru', cuvant: 'Somn', mima: 'doarme și se leagănă ca pe valuri' },
+  { carte: 'fiul', momeli: ['strut', 'vantul', 'gaina'], culoare: 'galben', cuvant: 'Acasă', mima: 'aleargă, apoi îmbrățișează pe cineva' },
+  { carte: 'leu', momeli: ['perna', 'prastie', 'lupmiel'], culoare: 'galben', cuvant: 'Curaj', mima: 'doarme, apoi trage cu ochiul, speriat' },
+  { carte: 'semanator', momeli: ['corbi', 'spice', 'vantul'], culoare: 'galben', cuvant: 'Câmp', mima: 'aruncă semințe, apoi alungă păsări' },
+  { carte: 'cuptor', momeli: ['marea', 'tufis', 'carul'], culoare: 'roșu', cuvant: 'Plimbare', mima: 'se plimbă și își șterge fruntea' },
+  { carte: 'undita', momeli: ['navod', 'valuri', 'banul'], culoare: 'albastru', cuvant: 'Uriaș', mima: 'pescuiește, apoi se sperie de ce a prins' },
 ];
 // Încălzirea de la sfârșitul tutorialului: toată sala mimează odată.
 const INCALZIRI = ['un cocoș care cântă dimineața', 'un leu care cască', 'o trâmbiță care nu vrea să sune', 'o cămilă care mestecă', 'un rege căruia îi cade coroana', 'un pescar care a prins ceva prea mare',
@@ -184,7 +193,7 @@ const NUME_PROPRII = ('adam eva noe avraam avram sara isaac iacov esau rebeca ra
   'mesia petru simon andrei ioan iacob matei marcu luca toma iuda pavel barnaba sila timotei stefan filip zaheu lazar marta nicodim pilat irod betleem nazaret ierusalim galileea iordan sinai eden ' +
   'egipt israel sodoma gomora goliath leviatan behemot satana gabriel mihail balaam naaman iair barac debora ana eli caleb corint efes roma').split(' ');
 
-const api = { ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MOTIV_POZA, TOANE, STRIGARI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, PILDE, INCALZIRI, NUME_BOTI, NUME_PROPRII };
+const api = { ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MIME, MOTIV_MIMA, TOANE, STRIGARI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, PILDE, INCALZIRI, NUME_BOTI, NUME_PROPRII };
 if (NODE) module.exports = api;
 else (globalThis.TREI = globalThis.TREI || {}).continut = api;
 })();

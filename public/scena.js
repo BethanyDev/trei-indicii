@@ -1,9 +1,8 @@
 'use strict';
-// Ce se desenează pe scenă: vitraliul care se aprinde în culoarea aleasă de echipă, căruța-scenă (așa jucau breslele
-// piese pe străzi, în Evul Mediu) cu actorul desenat, și câteva unelte pentru culori.
+// Ce se desenează: vitraliul care se aprinde în culoarea aleasă de echipă, odaia care arată unde stă cine mimează (în fața
+// ecranului, nu pe el) și câteva unelte pentru culori.
 const SCENA = (() => {
   const { CULORI } = TREI.continut;
-  const A = TREI.actor;
   const HEXURI = Object.keys(CULORI).map(c => CULORI[c]);
   const dinHex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const amestec = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -26,44 +25,21 @@ const SCENA = (() => {
   };
   function aprinde(el, c) { el.classList.toggle('aprins', c !== null); el.style.setProperty('--c', c === null ? '#2a2136' : HEXURI[c]); }
 
-  // ——— căruța-scenă ———
-  const spate = '<svg class="strat" viewBox="0 0 200 172" aria-hidden="true"><path class="fundal" d="M20 38H180V134H20Z"/><circle cx="100" cy="82" r="50" fill="#fff" opacity=".2"/><circle cx="100" cy="82" r="32" fill="#fff" opacity=".22"/></svg>';
-  const cute = (x, s) => Array.from({ length: 5 }, (_, i) => `<path d="M${x + s * (8 + i * 15)} 40V136" stroke="#5d1218" stroke-width="3.400" opacity=".75"/>`).join('');
-  const roata = x => `<g transform="translate(${x} 153)"><circle r="16" fill="#7c4a21"/><circle r="11" fill="#17121c"/><path d="M0 -13V13M-13 0H13M-9.200 -9.200L9.200 9.200M9.200 -9.200L-9.200 9.200" stroke="#7c4a21" stroke-width="3"/><circle r="4" fill="#e9b93a"/></g>`;
-  const fata = '<svg class="strat" viewBox="0 0 200 172" aria-hidden="true"><g stroke="#0d0a11" stroke-width="1.800" stroke-linejoin="round">' +
-    `<g class="perdea st"><path d="M20 38H101V137Q81 131 61 137T20 136Z" fill="#a3262a"/>${cute(20, 1)}</g><g class="perdea dr"><path d="M180 38H99V137Q119 131 139 137T180 136Z" fill="#a3262a"/>${cute(180, -1)}</g>` +
-    '<path d="M14 36H24V134H14ZM176 36H186V134H176Z" fill="#c98a45"/><path class="cu-b" d="M8 38L100 6L192 38V44Q180 54 169 44Q157 54 146 44Q134 54 123 44Q111 54 100 44Q89 54 77 44Q66 54 54 44Q43 54 31 44Q20 54 8 44Z"/><path d="M8 38L100 6L192 38Z" fill="#fff" opacity=".16" stroke="none"/><circle cx="100" cy="25" r="6.500" fill="#e9b93a"/><path d="M100 6V-1" stroke="#e9b93a" stroke-width="2"/>' +
-    `<path d="M6 133H194V142H6Z" fill="#c98a45"/><path d="M12 142H188V152H12Z" fill="#8a5428"/>${roata(46)}${roata(154)}</g></svg>`;
-  const M = 0.84; // cât de mare e actorul, ca să-i încapă capul sub acoperiș
-  class Caruta {
-    // o: { culoare: a echipei, inchisa: perdeaua trasă }
-    constructor(o) {
-      this.canvas = document.createElement('canvas');
-      this.canvas.width = 320;
-      this.canvas.height = 280;
-      this.el = h('div', { class: 'caruta' + (o.inchisa ? '' : ' deschisa'), style: `--b:${o.culoare};--l:#f4eddd` }, h('div', { class: 'loc-caruta' }, desenat(spate), this.canvas, desenat(fata), o.stema ? h('div', { class: 'pe-perdea' }, o.stema) : null));
-      this.x = this.canvas.getContext('2d');
-      this.actor = new A.Actor({ haina: o.culoare });
-      this.film = null;
-      this.masurat = -1e9;
-    }
-    deschide(da) { this.el.classList.toggle('deschisa', da !== false); }
-    joaca(mime, reguli) { this.film = mime ? A.film(mime, reguli) : null; this.t0 = performance.now(); this.gol = !mime; }
-    cadru(t) {
-      if (!this.film) { if (this.gol) { this.gol = false; this.x.setTransform(1, 0, 0, 1, 0, 0); this.x.clearRect(0, 0, this.canvas.width, this.canvas.height); } return; }
-      if (t - this.masurat > 500) {
-        this.masurat = t;
-        const w = Math.round(this.canvas.clientWidth * Math.min(2, window.devicePixelRatio || 1));
-        if (w && this.canvas.width !== w) { this.canvas.width = w; this.canvas.height = Math.round(w * A.INALT / A.LAT); }
-      }
-      const x = this.x, k = this.canvas.width / A.LAT, s = (t - this.t0) / 1000, intra = Math.min(1, s / 0.6);
-      x.setTransform(1, 0, 0, 1, 0, 0);
-      x.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      if (s < 0) return;
-      const u = 1 - (1 - intra) * (1 - intra);
-      x.setTransform(k * M, 0, 0, k * M, k * A.LAT * (1 - M) / 2 - (1 - u) * k * 70, k * A.PODEA * (1 - M)); // picioarele rămân pe podea
-      this.actor.arata(x, this.film.la(Math.max(0, s - 0.3)));
-    }
-  }
-  return { vitraliu, aprinde, Caruta, HEXURI, dinHex, amestec, css };
+  // ——— odaia: aici stă cine mimează. Ecranul e pe perete, omul stă în fața lui, în lumină, iar ceilalți se uită la om ———
+  // o: { culoare: a echipei, animal: al celui care mimează (null: locul e încă gol), sala: [{ animal, culoare }] }
+  const cap = (x, y, r, p) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${p.culoare}" stroke="#0d0a11" stroke-width="1.500"/><text class="emo" x="${x}" y="${y + r * 0.46}" font-size="${r * 1.3}" text-anchor="middle">${desenAnimal(p.animal)}</text>`;
+  const linii = (d, cul, gros) => `<path d="${d}" fill="none" stroke="#0d0a11" stroke-width="${gros + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cul}" stroke-width="${gros}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const omul = (cul, animal) => linii('M95 104L91 121H84M105 104L110 121H117', '#5a3f7a', 5) + linii('M92 80L76 77L69 59M108 80L125 88L137 78', cul, 6) + '<g fill="#f0c39a" stroke="#0d0a11" stroke-width="1.500"><circle cx="68.500" cy="56" r="4"/><circle cx="139.500" cy="76" r="4"/></g>' +
+    `<path d="M90 76Q100 71 110 76L117 108Q100 113 83 108Z" fill="${cul}" stroke="#0d0a11" stroke-width="1.500" stroke-linejoin="round"/><path d="M87.500 94Q100 98 112.500 94" fill="none" stroke="#e9b93a" stroke-width="2.600"/>` + cap(100, 62, 12, { animal, culoare: cul });
+  const odaia = o => desenat(`<svg class="odaia" viewBox="0 0 200 150" aria-hidden="true"><path d="M0 0H200V97H0Z" fill="#33283f"/><path d="M0 97H200V150H0Z" fill="#4a3b57"/><path d="M0 97H200" stroke="#0d0a11" stroke-width="1.500"/>` +
+    '<rect x="40" y="6" width="120" height="69" rx="3" fill="#0d0a11"/><rect class="sticla" x="44" y="10" width="112" height="61" rx="1.500"/><path d="M53 60V34Q54 23 63 16Q72 23 73 34V60Z" fill="#fff" opacity=".6" stroke="#0d0a11" stroke-width="1.500"/><rect x="118" y="25" width="29" height="13" rx="6.500" fill="#0d0a11" opacity=".75"/>' +
+    '<path d="M88 0L56 121H144L112 0Z" fill="#fff" opacity=".13"/><ellipse cx="100" cy="121" rx="45" ry="8.500" fill="#ffe9a3" opacity=".8"/>' +
+    `<g class="omul">${o.animal ? omul(o.culoare, o.animal) : ''}</g>` +
+    o.sala.slice(0, 7).map((p, i, l) => { const x = 100 + (i - (l.length - 1) / 2) * 27; return `<path d="M${x - 13} 151Q${x - 12} 142 ${x} 142Q${x + 12} 142 ${x + 13} 151Z" fill="${p.culoare}" stroke="#0d0a11" stroke-width="1.500"/>` + cap(x, 137, 9, p); }).join('') + '</svg>');
+  // vine în lumină cine mimează
+  function iese(el, culoare, animal) { const g = el.querySelector('.omul'); g.innerHTML = omul(culoare, animal); g.setAttribute('class', 'omul iese'); }
+
+  // Mâna care arată locul din fața ecranului, ca pe marginea cărților vechi.
+  const mana = () => desenat('<svg class="mana-jos" viewBox="0 0 64 112" aria-hidden="true"><g stroke="#0d0a11" stroke-width="2.600" stroke-linejoin="round"><path d="M20 24H45Q53 36 53 49Q53 60 47.500 61.500Q44.500 62 43 59.500Q42 66 37.500 66.500Q34 66.500 33.500 64V100Q33.500 107 28.500 107Q23.500 107 23.500 100V61Q19.500 64 15 60.500Q10.500 56 13.500 48Q17 38 20 24Z" fill="#f7efe0"/><path d="M43 59.500V48M33.500 64V50M23.500 61V50" fill="none"/><path d="M13 3H51V21Q46.500 28 41.500 21.500Q37 28 32 21.500Q27 28 22.500 21.500Q17.500 28 13 21Z" fill="#a3262a"/><path d="M13 9H51" stroke="#e9b93a" stroke-width="3.600"/></g></svg>');
+  return { vitraliu, aprinde, odaia, iese, mana, HEXURI, dinHex, amestec, css };
 })();

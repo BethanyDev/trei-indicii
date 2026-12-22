@@ -40,7 +40,6 @@ const FISIERE = {
   '/legatura.js': ['public/legatura-locala.js', JS],
   '/continut.js': ['continut.js', JS],
   '/carti.js': ['carti.js', JS],
-  '/actor.js': ['actor.js', JS],
 };
 
 const eLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);

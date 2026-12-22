@@ -1,11 +1,10 @@
 'use strict';
 // „npm test”: joacă sute de jocuri întregi într-o clipă, cu un ceas inventat, și verifică regulile la fiecare pas.
 // Jucătorii sunt fie de probă (îi mută jocul), fie „oameni” care apasă pe telefon exact ce le arată telefonul.
-const { Joc, EroareJoc, TREBURI, asemanare } = require('../joc');
+const { Joc, EroareJoc, TIMP, RAGAZ, TREBURI, asemanare } = require('../joc');
 const { CARTI } = require('../carti');
 const { SURORI } = require('../surori');
-const { film } = require('../actor');
-const { TOANE, PILDE, INCALZIRI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, SUNETE, CULORI } = require('../continut');
+const { TOANE, PILDE, MIME, MOTIV_MIMA, INCALZIRI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, SUNETE, CULORI } = require('../continut');
 const { Istoric } = require('../istoric');
 const { zar, CeasInventat } = require('../unelte/ceas');
 
@@ -100,8 +99,8 @@ function verificaStarea(joc) {
 
 // Nimeni din celelalte echipe nu are voie să afle înainte de vreme care e cartea adevărată ori ce indicii vin.
 const are = (t, carte) => new RegExp(`"${carte}"(?!:)`).test(t); // ca valoare, nu ca nume de câmp
-// unele animale, toane și poze au același id cu o carte
-const curat = v => JSON.stringify(v, (k, x) => (['animal', 'poze', 'toana', 'titluri', 'gata', 'rol'].includes(k) ? undefined : x));
+// unele animale și toane au același id cu o carte
+const curat = v => JSON.stringify(v, (k, x) => (['animal', 'toana', 'titluri', 'gata', 'rol'].includes(k) ? undefined : x));
 function verificaSecretele(joc) {
   const s = joc.s, sc = s.scena, pana = ['culise', 'indicii', 'mima', 'momeala'].includes(s.faza);
   for (const p of s.jucatori) {
@@ -112,6 +111,7 @@ function verificaSecretele(joc) {
     if (p.echipa === sc.echipa) { if (sc.carte) verifica(v.carte === sc.carte, 'cineva din echipa de pe scenă nu vede cartea'); continue; }
     if (pana && sc.carte) verifica(!are(t, sc.carte), `telefonul cuiva din altă echipă vede cartea adevărată (${s.faza})`);
     if (pana && s.faza !== 'momeala') verifica(!sc.oferta.some(c => are(t, c)), 'telefonul altcuiva vede cele trei cărți');
+    if (['culise', 'indicii'].includes(s.faza)) verifica(v.scena.proba === null, 'mima spusă în cuvinte se vede înainte de vreme');
     if (s.faza === 'culise') verifica(v.scena.dat === undefined && v.dat === undefined, 'indiciile se văd înainte de vreme');
     if (s.faza === 'vot') verifica(v.real === undefined && v.direct === undefined, 'telefonul cuiva care votează vede răspunsul');
   }
@@ -153,7 +153,7 @@ function joaca({ samanta, boti = 0, oameni = 0, cate = 0, ture = 2, pleaca = 0, 
   joc.comanda('ture', { n: ture });
   const start = ceas.acum();
   joc.comanda('porneste');
-  const st = { bune: 0, voturi: 0, runde: 0, unele: 0, toate: 0, niciuna: 0, gol: 0, scena: 0, carti: new Set(), repetate: 0, chemari: 0, schimburi: 0, desenate: 0, toane: 0 };
+  const st = { bune: 0, voturi: 0, runde: 0, unele: 0, toate: 0, niciuna: 0, gol: 0, scena: 0, carti: new Set(), repetate: 0, chemari: 0, schimburi: 0, toane: 0 };
   let nrVechi = 0, pasi = 0;
   while (joc.s.faza !== 'final') {
     verifica(pasi++ < 90000, 'jocul nu se termină');
@@ -163,7 +163,10 @@ function joaca({ samanta, boti = 0, oameni = 0, cate = 0, ture = 2, pleaca = 0, 
     nrVechi = s.nr;
     verificaStarea(joc);
     verificaSecretele(joc);
-    if (s.faza === 'mima') { if (s.scena.poze) st.desenate++; if (s.scena.toana) st.toane++; }
+    if (s.faza === 'mima') {
+      if (s.scena.toana) st.toane++;
+      verifica(!!s.scena.proba === s.scena.mima.every(id => joc.jucator(id).bot), 'în cuvinte se spune doar mima jucătorilor de probă; oamenii mimează pe viu');
+    }
     if (s.faza === 'dezvaluire') {
       const z = s.rezultat, m = s.masa;
       puncteleBune(joc);
@@ -212,32 +215,32 @@ const J = o => { jocuri++; return joaca(o); };
   const ids = new Set(CARTI.map(k => k.id)), sunete = SUNETE.map(x => x.id);
   for (const k of CARTI) {
     verifica(Array.isArray(SURORI[k.id]) && SURORI[k.id].length >= 6 && SURORI[k.id].every(x => ids.has(x) && x !== k.id), 'cărțile care seamănă cu ' + k.id);
-    verifica(!!film(k.mima, {}), 'actorul nu știe să mimeze ' + k.id);
+    verifica(!!MIME[k.mima], 'mima nu e spusă în cuvinte: ' + k.id);
   }
+  verifica(Object.values(MOTIV_MIMA).every(x => MIME[x]), 'mimele potrivite cu motivele');
   verifica(new Set(TOANE.map(t => t.id)).size === TOANE.length && TOANE.every(t => ['mima', 'cuvant'].includes(t.la)), 'toanele');
   for (const p of PILDE) {
     verifica([p.carte, ...p.momeli].every(x => ids.has(x)) && new Set([p.carte, ...p.momeli]).size === 4, 'exemplul din tutorial: ' + p.carte);
-    verifica(CULORI[p.culoare] !== undefined && CARTI.find(k => k.id === p.carte).culori.includes(p.culoare) && !!film(p.poze, {}), 'indiciile din tutorial: ' + p.carte);
+    verifica(CULORI[p.culoare] !== undefined && CARTI.find(k => k.id === p.carte).culori.includes(p.culoare) && !!p.mima, 'indiciile din tutorial: ' + p.carte);
   }
   verifica(sunete.length === 15 && Object.keys(CULORI).length === 8, 'opt culori și cincisprezece sunete');
   for (const l of [SPUNE.echipe, SPUNE.singuri]) verifica(l.length === TUTORIAL.length && l[PAS.puncte].length === PUNCTE_LA.length, 'textele tutorialului');
   verifica(TUTORIAL.length === Object.keys(PAS).length && PUNCTE_LA[PUNCTE_LA.length - 1] + 3000 < TUTORIAL[PAS.puncte] && INCALZIRI.length >= 10, 'pașii tutorialului');
-  verifica(TUTORIAL.reduce((a, b) => a + b, 0) <= 63000, 'tutorialul ține mai mult de un minut');
+  verifica(TUTORIAL.reduce((a, b) => a + b, 0) <= 80000, 'tutorialul ține mai mult de 80 de secunde');
 }
 
 // 1. orice număr de oameni, cu jucători de probă
 for (let n = 3; n <= 32; n++) for (let k = 0; k < 3; k++) J({ samanta: n * 100 + k, boti: Math.min(28, n), oameni: Math.max(0, n - 28) });
 // 2. oameni care apasă ce le arată telefonul, cu plecări, pauze și reluări
 {
-  let erori = 0, desenate = 0, runde = 0, toane = 0, schimburi = 0;
+  let erori = 0, runde = 0, toane = 0, schimburi = 0;
   for (let k = 0; k < 60; k++) {
     const x = J({ samanta: 9000 + k, oameni: 3 + (k % 22), boti: k % 4, pleaca: k % 3 ? 0.04 : 0, pauze: k % 2 === 0, reia: k % 5 === 0 });
     erori += x.lista.reduce((a, o) => a + (o.erori || 0), 0);
-    desenate += x.desenate; runde += x.runde; toane += x.toane; schimburi += x.schimburi;
+    runde += x.runde; toane += x.toane; schimburi += x.schimburi;
   }
-  verifica(desenate < runde * 0.25, `actorul desenat a jucat în ${desenate} scene din ${runde}, deși erau oameni`);
   verifica(toane > runde * 0.4 && schimburi > 10, 'toanele și Chemarea');
-  if (process.argv.includes('-v')) console.log({ erori, desenate, runde, toane, schimburi });
+  if (process.argv.includes('-v')) console.log({ erori, runde, toane, schimburi });
 }
 // 3. toate felurile de împărțire
 for (const cate of [1, 3, 4, 5, 6]) for (const n of [5, 6, 9, 12, 20]) for (const ture of [1, 2, 3]) J({ samanta: cate * 1000 + n * 10 + ture, boti: n, cate, ture });
@@ -311,17 +314,20 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   joc.actiune(p.id, 'culoare', { nr: joc.s.nr, c: 4 });
   joc.actiune(p.id, 'culoare', { nr: joc.s.nr, c: 2 });
   joc.actiune(p.id, 'cuvant', { text: '„liniŞte”!' });
-  verifica(joc.s.pana - ceas.acum() === 3200 && joc.vedereJucator(p.id).dat.cuvant.v === 'Liniște' && joc.vedereEcran().scena.dat === undefined && joc.vedereEcran().scena.gata.length === 2, 'când sunt date toate indiciile, faza se scurtează, dar indiciile rămân ascunse');
+  verifica(joc.s.pana - ceas.acum() === RAGAZ.culise && joc.vedereJucator(p.id).dat.cuvant.v === 'Liniște' && joc.vedereEcran().scena.dat === undefined && joc.vedereEcran().scena.gata.length === 2, 'când sunt date toate indiciile, faza se scurtează, dar indiciile rămân ascunse');
   while (joc.s.faza === 'culise') ceas.urmatorul();
   const v = joc.vedereEcran().scena;
   verifica(joc.s.faza === 'indicii' && v.dat.culoare.v === 2 && v.dat.cuvant.v === 'Liniște' && v.dat.cuvant.de === p.id && v.apar.culoare < v.apar.cuvant, 'indiciile apar pe ecran, întâi culoarea');
   while (joc.s.faza === 'indicii') ceas.urmatorul();
-  verifica(joc.s.faza === 'mima' && joc.s.scena.poze === null, 'omul mimează pe viu, fără actor desenat');
+  verifica(joc.s.faza === 'mima' && joc.vedereEcran().scena.proba === null, 'omul mimează pe viu: ecranul nu spune nimic în locul lui');
   refuza(() => joc.actiune(p.id, 'suna', {}), 'altcineva');
   joc.comanda('continua'); joc.comanda('continua');
   refuza(() => joc.actiune(p.id, 'vot', { k: 0 }), 'nu votează');
   refuza(() => joc.actiune(p.id, 'vot', { nr: 1, k: 0 }), 'Prea târziu');
-  verifica(joc.vedereJucator(p.id).gazda === true, 'primul om legat e gazda');
+  // de pe telefon nu se poate nici grăbi, nici opri jocul: asta face doar gazda, la calculator
+  const { nr, pana } = joc.s;
+  for (const ce of ['continua', 'pauza', 'timp', 'nou', 'porneste', 'scoate']) for (const tip of ['gazda', 'comanda', ce]) refuza(() => joc.actiune(p.id, tip, { ce, id: p.id }), 'Nu știu');
+  verifica(joc.s.nr === nr && joc.s.pana === pana && !joc.s.pauza && !/gazda|reglaje/.test(JSON.stringify(joc.vedereJucator(p.id))), 'un telefon a mișcat jocul ori primește butoanele gazdei');
 }
 // 7. o echipă de oameni: rolurile, sunetul repetat, indiciile unui coleg plecat, votul echipei
 {
@@ -333,7 +339,7 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   verifica(refuzat(() => joc.actiune(unul('cuvant'), 'alege', { carte: sc.oferta[0] })), 'cartea o alege cine mimează');
   // nimeni n-alege: la sfârșitul timpului alege jocul, iar colegii mai au timp pentru indicii
   while (!sc.carte) ceas.urmatorul();
-  verifica(s.faza === 'culise' && s.pana - ceas.acum() === 30000 && sc.oferta.includes(sc.carte), 'cartea o alege jocul, dacă n-o alege echipa');
+  verifica(s.faza === 'culise' && s.pana - ceas.acum() === TIMP.culise && sc.oferta.includes(sc.carte), 'cartea o alege jocul, dacă n-o alege echipa');
   verifica(joc.vedereJucator(unul('cuvant')).treburi.join() === 'cuvant' && !joc.vedereJucator(unul('mima')).treburi.length, 'fiecare are doar treaba lui');
   joc.deconectat(unul('cuvant'));
   verifica(joc.vedereJucator(unul('culoare')).treburi.join() === 'culoare,cuvant', 'treaba celui plecat o poate face un coleg');
@@ -363,9 +369,9 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   for (const i of [0, 1, 2, 3]) voteaza(b, i, alta(b.nr));
   const inainte = s.pana;
   for (const i of [0, 1, 2, 3]) voteaza(c, i, alta(c.nr));
-  verifica(s.pana - ceas.acum() === 8000 && s.pana < inainte, 'când au votat toți, echipa care nu e de o părere mai are opt secunde');
+  verifica(s.pana - ceas.acum() === RAGAZ.sfat && s.pana < inainte, 'când au votat toți, echipa care nu e de o părere mai are câteva secunde de sfat');
   voteaza(a, 0, real);
-  verifica(s.pana - ceas.acum() === 2600, 'când fiecare echipă e de o părere, votul se încheie');
+  verifica(s.pana - ceas.acum() === RAGAZ.vot, 'când fiecare echipă e de o părere, votul se încheie');
   joc.comanda('continua');
   verifica(s.rezultat.cum === 'unele' && s.echipe[sc.echipa].puncte === 3 && a.puncte >= 3 && a.gasite === 1 && b.gasite === 0, 'a ghicit o echipă din trei: 3 puncte ea, 3 puncte scena');
 }

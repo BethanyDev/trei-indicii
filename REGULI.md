@@ -6,7 +6,7 @@ Un joc de grup pentru 3–36 de oameni aflați în aceeași cameră, cu un ecran
 
 Nu trebuie să știi nimic dinainte: nici din Biblie, nici despre jocuri.
 
-În Evul Mediu, breslele din York jucau scene din Biblie pe căruțe, pe străzile orașului ([York Mystery Plays](https://en.wikipedia.org/wiki/York_Mystery_Plays)). De acolo vin căruța de pe ecran și numele echipelor: Pescarii, Păstorii, Zidarii, Corăbierii, Semănătorii, Olarii.
+În Evul Mediu, breslele din York jucau scene din Biblie pe căruțe, pe străzile orașului ([York Mystery Plays](https://en.wikipedia.org/wiki/York_Mystery_Plays)). De acolo vin numele echipelor: Pescarii, Păstorii, Zidarii, Corăbierii, Semănătorii, Olarii.
 
 ## Regulile, de citit cu voce tare
 
@@ -19,21 +19,23 @@ Nu trebuie să știi nimic dinainte: nici din Biblie, nici despre jocuri.
 
 Deci: indicii bune, dar nu perfecte!
 
-La începutul fiecărui meci le arată ecranul, cu desene și cu un vot de probă, în cam un minut. Cine le știe apasă „Sari peste”.
+La începutul fiecărui meci le arată ecranul, cu desene și cu un vot de probă, în puțin peste un minut. Dacă le știe toată lumea, gazda sare peste ele.
 
-## O rundă (două minute și ceva)
+## O rundă (cam trei minute)
 
 | Faza | Pe ecranul mare | Pe telefoane | Secunde |
 |---|---|---|---|
-| **Sorții** | cine urcă pe scenă și ce i-a căzut fiecăruia | echipa de pe scenă vede trei cărți; cine mimează alege una | cel mult 19 |
-| **Culisele** | echipa se pregătește | toată echipa vede cartea; unul alege culoarea, unul scrie cuvântul, unul alege sunetul | cel mult 30 |
-| **Indiciile** | se aprinde vitraliul în culoarea aleasă, apoi apar pe rând celelalte | telefoanele din sală se fac în aceeași culoare | 7–10 |
-| **Mima** | indiciile rămân la vedere, lângă ceas | cine a ales sunetul îl poate repeta | 29 |
-| **Cărțile false** | câți au ales din fiecare echipă | fiecare om din celelalte echipe atinge o carte care se potrivește; echipa o pune pe cea mai atinsă | cel mult 32 |
-| **Votul** | cărțile amestecate, cu litere | votează celelalte echipe; echipa de pe scenă vede voturile și nu are voie să se trădeze | cel mult 32 |
-| **Răspunsul** | cine pe cine a păcălit, apoi cartea adevărată, povestea ei și punctele | aplauze pentru mimă | 25–32 |
+| **Sorții** | cine urcă pe scenă și ce i-a căzut fiecăruia | echipa de pe scenă vede trei cărți; cine mimează alege una | cel mult 25 |
+| **Culisele** | echipa se pregătește | toată echipa vede cartea; unul alege culoarea, unul scrie cuvântul, unul alege sunetul | cel mult 42 |
+| **Indiciile** | se aprinde vitraliul în culoarea aleasă, apoi apar pe rând celelalte | telefoanele din sală se fac în aceeași culoare | 9–13 |
+| **Mima** | scrie cine mimează și arată spre om: mima e în fața voastră, nu pe ecran; indiciile rămân la vedere, lângă ceas | cine a ales sunetul îl poate repeta | 34 |
+| **Cărțile false** | câți au ales din fiecare echipă | fiecare om din celelalte echipe atinge o carte care se potrivește; echipa o pune pe cea mai atinsă | cel mult 42 |
+| **Votul** | cărțile amestecate, cu litere | votează celelalte echipe; echipa de pe scenă vede voturile și nu are voie să se trădeze | cel mult 42 |
+| **Răspunsul** | cine pe cine a păcălit, apoi cartea adevărată, povestea ei și punctele | aplauze pentru mimă | 29–38 |
 
-Culisele, cărțile false și votul se termină mai devreme dacă au ales toți.
+Culisele, cărțile false și votul se termină mai devreme dacă au ales toți, așa că timpul în plus nu ține pe nimeni pe loc.
+
+Doar gazda, de la calculator, poate trece mai departe, opri jocul ori da timp în plus. Pe telefoane nu e niciun buton pentru asta.
 
 ## Cine ce face pe scenă
 
@@ -86,10 +88,10 @@ Dacă nu alege gazda altfel, jocul hotărăște singur. Duratele sunt pentru dou
 
 | Oameni | Cum se joacă | Durata |
 |---|---|---|
-| 3–7 | fără echipe | 17–35 de minute |
-| 8–17 | 4 echipe | cam 21 de minute |
-| **18–22** | **5 echipe (la 20: 5 de câte 4)** | **cam 26 de minute** |
-| 23–36 | 6 echipe | cam 31 de minute |
+| 3–7 | fără echipe | 21–44 de minute |
+| 8–17 | 4 echipe | cam 27 de minute |
+| **18–22** | **5 echipe (la 20: 5 de câte 4)** | **cam 33 de minute** |
+| 23–36 | 6 echipe | cam 38 de minute |
 
 Gazda poate alege și ea câte echipe și câte ture se joacă. Fără echipe se poate juca în cel mult șapte.
 
@@ -104,7 +106,7 @@ Gazda poate alege și ea câte echipe și câte ture se joacă. Fără echipe se
 
 - **Vine cineva mai târziu:** scanează codul și intră în echipa cea mai mică, de la runda următoare.
 - **Pleacă cineva ori i se stinge telefonul:** rolurile se trag la sorți doar între cei prezenți, iar dacă pleacă în timpul scenei, indiciul lui îl poate da un coleg. Când revine, e tot acolo.
-- **Pleacă chiar cine trebuia să mimeze:** îi ține locul un actor desenat, pe ecran.
+- **Pleacă chiar cine trebuia să mimeze:** mimează altcineva din echipă, fiindcă toți știu cartea.
 - **Nu alege nimeni cartea, culoarea, cuvântul ori cartea falsă:** le alege jocul.
 - **Se închide ecranul mare ori pică internetul:** jocul e salvat în browserul lui. La redeschidere, continuă de unde era.
 
@@ -130,6 +132,6 @@ Motorul e verificat separat, cu `npm test`: peste 330 de jocuri întregi, de la 
 
 - **Cât de tare se râde.** Asta se vede doar cu oameni adevărați.
 - **Dacă primele runde sunt prea ușoare.** Într-o probă de 12 runde cu modele de calculator, în 7 au ghicit toate echipele. Punctajul ar trebui să îndrepte singur lucrurile: cine nu ia nimic arată mai puțin data viitoare. Dacă nu, facem cărțile false mai asemănătoare.
-- **Dacă ajung 30 de secunde în culise și 25 de mimă** și cât se pierde pe drumul până în față.
+- **Dacă ajung 42 de secunde în culise și 30 de mimă** și cât se pierde pe drumul până în față.
 
 Cum se pornește, cum se probează singur și ce e în fiecare fișier: vezi [README.md](README.md).
