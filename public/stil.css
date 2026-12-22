@@ -291,7 +291,7 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .spectacol .sus { position: absolute; left: 0; right: 0; top: 1.3rem; text-align: center; white-space: nowrap; }
 .spectacol .sus .panglica { vertical-align: middle; font-size: 1.9rem; margin-left: 1rem; }
 .spectacol .jos { position: absolute; left: 0; right: 0; bottom: 1.2rem; text-align: center; }
-.nota-actor { position: absolute; left: 49rem; width: 45rem; top: 47.6rem; text-align: center; font-size: 1.6rem; line-height: 1.25; color: #fff; text-shadow: 0 .1rem .5rem #000; }
+.nota-actor { position: absolute; left: 46.5rem; width: 50rem; top: 47.8rem; text-align: center; font-size: 1.6rem; line-height: 1.25; white-space: nowrap; color: #fff; text-shadow: 0 .1rem .5rem #000; }
 .numar { position: absolute; z-index: 4; left: 0; right: 0; top: 13rem; text-align: center; font: 700 27rem/1 var(--gotic); color: #fff; text-shadow: 0 .02em .14em rgba(13,10,17,.8); opacity: 0; pointer-events: none; }
 .numar.da { animation: numara .95s both; }
 .numar.vorba { font-size: 11rem; padding-top: 7rem; }

@@ -553,7 +553,7 @@ function scenaVie(v0, bis) {
   const jos = h('div', { class: 'jos' }, altii.map(x => h('span', { class: 'placa', 'data-t': x.t.join(' ') }, x.t.map(t => semn(t)), h('b', {}, x.id === null ? 'jocul' : numele(x.id)))));
   const el = h('section', { class: 'faza spectacol' + (car ? ' desenat' : '') }, lum.el, h('div', { class: 'loc-rozeta' }, r.el), car ? h('div', { class: 'loc-car' }, car.el) : null,
     h('div', { class: 'sus' }, h('span', { class: 'placa mare-placa' }, pavazaE(e), bis ? 'Încă o dată: ' : sc.mima.length > 1 ? 'Mimează împreună ' : 'Mimează ', h('b', {}, cine)), panglica(sc.toana)), jos,
-    car ? h('p', { class: 'nota-actor' }, sc.mima.every(id => omul(id).bot) ? 'E un jucător de probă, așa că îi ține locul un actor desenat. Oamenii mimează pe viu, în fața tuturor.' : 'Cine trebuia să mimeze a plecat, așa că îi ține locul un actor desenat.') : null, numar);
+    car ? h('p', { class: 'nota-actor' }, sc.mima.every(id => omul(id).bot) ? 'Jucător de probă, cu actor desenat. Oamenii mimează pe viu.' : 'Cine trebuia să mimeze a plecat. Îi ține locul un actor desenat.') : null, numar);
   let culoare = null, petala = -1, anunt = null, k = 0, j = 0;
   const pune1 = c => { culoare = c; lum.pune(c); if (car) car.lumina(c); };
   const canta = n => { SUNET.scena(SUNETE[n].id); if (petala >= 0) r.sunet(petala, n); pocneste(el, n, car ? 27 : 50, 25); };
