@@ -12,16 +12,27 @@ let v = null; // starea de acum
 let f = null; // faza de pe ecran: { el, schimba(v), cadru(t) }
 let cheia = '';
 
-// Telefoanele de probă stau în dreapta, în aceeași pagină; planșa se strânge ca să le facă loc.
+// Telefoanele de probă stau în aceeași pagină, lângă planșă ori, într-o fereastră îngustă, sub ea:
+// acolo unde planșa rămâne mai mare.
 let raft = null; // memoria filei acesteia; unele browsere n-o dau
 try { raft = sessionStorage; } catch (e) { raft = null; }
 const probe = tine.ia('trei-probe', raft) || [];
+const rafturi = h('aside', { class: 'telefoane' });
+function asezare(cate) {
+  const lat = innerWidth, inalt = innerHeight, tel = Math.max(290, Math.min(390, Math.round(lat * 0.27)));
+  const langa = { tel, jos: 0, scara: Math.min((lat - cate * tel) / 100, inalt / 56.25) };
+  if (!cate) return langa;
+  const jos = Math.max(480, Math.round(inalt - lat * 0.5625));
+  const sub = { tel: Math.floor(lat / cate), jos, scara: Math.min(lat / 100, (inalt - jos) / 56.25) };
+  return sub.tel >= 290 && sub.scara > langa.scara ? sub : langa;
+}
 function potriveste() {
-  const tel = Math.max(290, Math.min(390, Math.round(innerWidth * 0.27))), radacina = document.documentElement.style;
-  radacina.setProperty('--tel', tel + 'px');
-  radacina.setProperty('--dock', probe.length * tel + 'px');
-  radacina.fontSize = Math.min((innerWidth - probe.length * tel) / 100, innerHeight / 56.25) + 'px';
-  return tel;
+  const a = asezare(probe.length), radacina = document.documentElement.style;
+  radacina.setProperty('--tel', a.tel + 'px');
+  radacina.setProperty('--dock', (a.jos ? 0 : probe.length * a.tel) + 'px');
+  radacina.setProperty('--jos', a.jos + 'px');
+  radacina.fontSize = a.scara + 'px';
+  rafturi.className = 'telefoane' + (a.jos ? ' jos' : '');
 }
 addEventListener('resize', potriveste);
 potriveste();
@@ -313,7 +324,7 @@ const FAZE = {
   scena(v0) {
     const m = v0.masa, e = m.casa ? null : v0.echipe[m.echipa];
     const x = fereastraVie(m);
-    const lum = x.viu.length ? lumanare('mica') : null;
+    const lum = x.viu.length ? lumanare() : null;
     const cineFace = (t, eticheta) => (e && m.sarcini && e.breasla !== null ? h('span', {}, h('i', {}, eticheta), ' ', lista(m.sarcini[t].map(numele))) : null);
     const anunt = h('div', { class: 'anunt', style: '--b:' + (e ? e.culoare : '#a97a10') },
       m.casa ? [h('p', { class: 'mic' }, 'Încălzire, fără puncte'), h('h2', {}, 'Joacă toată lumea'), h('p', { class: 'roluri' }, 'Indiciile le dă jocul. Priviți bine, apoi ghiciți la ce carte se gândește.')]
@@ -351,7 +362,7 @@ const FAZE = {
 
   // Momeala: fereastra rămâne, iar scuturile breslelor se aprind pe rând.
   momeala(v0) {
-    const m = v0.masa, x = fereastraVie(m), de = x.el.getBoundingClientRect(), lum = lumanare('mica');
+    const m = v0.masa, x = fereastraVie(m), de = x.el.getBoundingClientRect(), lum = lumanare();
     asigura(x, m);
     const doua = v0.echipe.length === 3, solo = singuri();
     const cine = m.gata.map(g => { const e = v0.echipe[g.nr]; return h('li', { style: '--b:' + e.culoare }, pavazaE(e), h('span', {}, e.nume), h('i')); });
@@ -367,7 +378,7 @@ const FAZE = {
 
   // Votul: indiciile sus, cărțile mari, iar jos se aprinde fiecare om care a votat.
   vot(v0) {
-    const m = v0.masa, x = fereastraVie(m), de = x.el.getBoundingClientRect(), lum = lumanare('mica');
+    const m = v0.masa, x = fereastraVie(m), de = x.el.getBoundingClientRect(), lum = lumanare();
     asigura(x, m);
     x.g.actori.forEach((a, i, l) => { a.spre = 160 + (i - (l.length - 1) / 2) * 84; });
     const cate = h('p', { class: 'cati' }), jos = h('div', { class: 'votanti' });
@@ -455,7 +466,7 @@ const FAZE = {
   // Chemarea: ultima breaslă cheamă un om de la alta, iar în locul lui pleacă cine se oferă.
   chemare(v0) {
     lumineaza('#d93a34', 0.26);
-    const c = v0.chemare, a = v0.echipe[c.echipa], b = c.la === null || c.la === undefined ? null : v0.echipe[c.la], lum = lumanare('mica');
+    const c = v0.chemare, a = v0.echipe[c.echipa], b = c.la === null || c.la === undefined ? null : v0.echipe[c.la], lum = lumanare();
     let mij;
     if (c.pas === 'alege') mij = [h('p', { class: 'vorba' }, h('b', {}, a.nume), ' sunt pe ultimul loc, așa că pot chema la ei pe cineva de la altă breaslă.'), h('p', {}, `Alege ${numele(c.cine)}, pe telefon. Ceilalți pot da idei.`)];
     else if (c.pas === 'oferta') mij = [h('div', { class: 'schimb' }, pavazaE(a, 'uriasa'), h('i', {}, '←'), token(c.chemat, 'urias')), h('p', { class: 'vorba' }, h('b', {}, numele(c.chemat)), ', te cheamă ', h('b', {}, a.nume), '!'), h('p', {}, `Cine de la ${laEi(a)} pleacă la schimb, la\u00a0${laEi(b)}? Cine vrea apasă pe telefon.`)];
@@ -574,12 +585,11 @@ async function probaRapida() {
 // Un telefon adevărat, dar deschis lângă ecran: așa poți proba jocul singur, într-o singură fereastră.
 function telefonDeProba() {
   SUNET.ac();
-  const nr = [1, 2, 3].find(x => !probe.includes(x)), tel = potriveste();
-  if (!nr || (probe.length && innerWidth - (probe.length + 1) * tel < 480)) { arataMesaj('Nu mai e loc pentru încă un telefon.'); return; }
+  const nr = [1, 2, 3].find(x => !probe.includes(x));
+  if (!nr || (probe.length && asezare(probe.length + 1).scara < 4.8)) { arataMesaj('Nu mai e loc pentru încă un telefon.'); return; }
   probe.push(nr);
   arataProbele();
 }
-const rafturi = h('aside', { class: 'telefoane' });
 function arataProbele() {
   tine.pune('trei-probe', probe, raft);
   if (!rafturi.parentNode) document.body.appendChild(rafturi);

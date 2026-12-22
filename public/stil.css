@@ -36,7 +36,7 @@ i, em { font-style: normal; }
 .pavaza { display: inline-block; width: 2em; height: 2.3em; padding: .32em; background: var(--b); -webkit-clip-path: polygon(0 0, 100% 0, 100% 58%, 82% 84%, 50% 100%, 18% 84%, 0 58%); clip-path: polygon(0 0, 100% 0, 100% 58%, 82% 84%, 50% 100%, 18% 84%, 0 58%); text-align: center; vertical-align: middle; }
 .pavaza .emo { font-size: 1.05em; line-height: 1.35; display: block; }
 .stema { width: 100%; }
-.mesaj { position: fixed; z-index: 50; left: calc(50% - var(--dock, 0px) / 2); bottom: 12%; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: .7em 1.2em; border-radius: .6em; background: var(--rosu); color: #fff; font-weight: 700; box-shadow: 0 .4em 1.6em rgba(0,0,0,.5); text-align: center; }
+.mesaj { position: fixed; z-index: 50; left: calc(50% - var(--dock, 0px) / 2); bottom: calc(12% + var(--jos, 0px)); transform: translateX(-50%); width: max-content; max-width: 86vw; padding: .7em 1.2em; border-radius: .6em; background: var(--rosu); color: #fff; font-weight: 700; box-shadow: 0 .4em 1.6em rgba(0,0,0,.5); text-align: center; }
 @keyframes apare { from { opacity: 0; } }
 @keyframes urca { from { opacity: 0; transform: translateY(1.2em); } }
 @keyframes cade { 0% { opacity: 0; transform: translateY(-2.4em); } 60% { opacity: 1; transform: translateY(.15em); } 100% { transform: none; } }
@@ -45,9 +45,9 @@ i, em { font-style: normal; }
 
 /* ═════════ ECRANUL MARE ═════════ */
 body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: var(--noapte); }
-.ecran #aplicatie { position: absolute; left: calc(50% - var(--dock, 0px) / 2); top: 50%; width: 100rem; height: 56.25rem; margin: -28.125rem 0 0 -50rem; font-size: 1.8rem; }
-.ecran::before { content: ""; position: fixed; left: 0; top: 0; right: var(--dock, 0px); bottom: 0; background: radial-gradient(75% 95% at 50% 22%, var(--aura, transparent), rgba(23,18,28,0) 100%); }
-.sala { position: fixed; left: 0; top: 0; right: var(--dock, 0px); bottom: 0; }
+.ecran #aplicatie { position: absolute; left: calc(50% - var(--dock, 0px) / 2); top: calc(50% - var(--jos, 0px) / 2); width: 100rem; height: 56.25rem; margin: -28.125rem 0 0 -50rem; font-size: 1.8rem; }
+.ecran::before { content: ""; position: fixed; left: 0; top: 0; right: var(--dock, 0px); bottom: var(--jos, 0px); background: radial-gradient(75% 95% at 50% 22%, var(--aura, transparent), rgba(23,18,28,0) 100%); }
+.sala { position: fixed; left: 0; top: 0; right: var(--dock, 0px); bottom: var(--jos, 0px); }
 .sala svg { width: 100%; height: 100%; }
 .ecran .faza { position: absolute; left: 0; top: 0; width: 100rem; height: 56.25rem; }
 .ecran h2 { font-size: 4.4rem; }
@@ -178,7 +178,7 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .panglica-jos { position: absolute; left: 0; right: 0; bottom: 1.3rem; text-align: center; }
 .scena .panglica-jos { opacity: 0; transition: opacity .8s .8s; }
 .scena.aprinsa .panglica-jos { opacity: 1; }
-.anunt { position: fixed; left: 0; right: var(--dock, 0px); top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(50% 60% at 50% 48%, rgba(23,18,28,.93), rgba(23,18,28,.72)); transition: opacity .6s; animation: apare .5s; }
+.anunt { position: fixed; left: 0; right: var(--dock, 0px); top: 0; bottom: var(--jos, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(50% 60% at 50% 48%, rgba(23,18,28,.93), rgba(23,18,28,.72)); transition: opacity .6s; animation: apare .5s; }
 .scena.aprinsa .anunt { opacity: 0; pointer-events: none; }
 .anunt .mic { font-size: 2.8rem; margin-top: 1.4rem; }
 .anunt h2 { font-size: 9rem; }
@@ -324,11 +324,13 @@ body.ecran { overflow: hidden; height: 100vh; color: var(--hartie); background: 
 .pe-pauza .faza { opacity: .3; }
 .pe-pauza.ecran #aplicatie::after { content: "Pauză"; position: absolute; left: 0; right: 0; top: 21rem; text-align: center; font: 700 12rem/1 var(--gotic); }
 .ecran:not(.cu-sunet):not(.in-tabara)::after { content: "Apasă o dată pe ecran, ca să pornească sunetul."; position: fixed; right: calc(.8rem + var(--dock, 0px)); top: .5rem; padding: .25rem 1rem; border-radius: .5rem; background: var(--plumb); color: var(--sters); font-size: 1.35rem; }
-.ecran.deconectat::after, .ecran.deconectat:not(.cu-sunet):not(.in-tabara)::after { content: "Fără legătură cu telefoanele. Reîncerc…"; position: fixed; left: 1.6rem; bottom: 1.2rem; padding: .5rem 1.1rem; border-radius: .5rem; background: var(--rosu); color: #fff; font-size: 1.6rem; z-index: 6; }
+.ecran.deconectat::after, .ecran.deconectat:not(.cu-sunet):not(.in-tabara)::after { content: "Fără legătură cu telefoanele. Reîncerc…"; position: fixed; left: 1.6rem; bottom: calc(1.2rem + var(--jos, 0px)); padding: .5rem 1.1rem; border-radius: .5rem; background: var(--rosu); color: #fff; font-size: 1.6rem; z-index: 6; }
 
-/* telefoanele de probă, lipite în dreapta */
+/* telefoanele de probă, lipite în dreapta ori jos */
 .telefoane { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; display: flex; }
 .telefoane div { width: var(--tel); height: 100%; display: flex; flex-direction: column; border-left: 6px solid var(--plumb); background: var(--plumb); }
+.telefoane.jos { top: auto; left: 0; height: var(--jos); }
+.telefoane.jos div { border-left: 0; border-top: 6px solid var(--plumb); }
 .telefoane p { flex: none; display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 4px 0 10px; font-size: 14px; color: var(--sters); }
 .telefoane button { padding: 5px 10px; font-size: 14px; color: #fff; }
 .telefoane iframe { flex: 1; width: 100%; border: 0; border-radius: 10px 10px 0 0; background: var(--hartie); }

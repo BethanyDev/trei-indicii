@@ -16,7 +16,7 @@ De la tastatură: **Spațiu** trece mai departe, **P** oprește și pornește, *
 
 ## Cum îl probezi singur
 
-Deschide linkul pe calculator și apasă **Probă rapidă**. În dreapta ecranului mare apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Butonul „un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
+Deschide linkul pe calculator și apasă **Probă rapidă**. Lângă ecranul mare (ori sub el, dacă fereastra e îngustă) apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Butonul „un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
 
 ## Cum funcționează
 
