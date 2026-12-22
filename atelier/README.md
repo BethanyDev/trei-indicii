@@ -59,5 +59,6 @@ De potrivit când intră în joc: la 4 cărți, cartea acoperă traforul; la 6 �
 
 - `carti/`: desenele așa cum au venit de la fal.ai. Sunt plătite, deci nu se șterg.
 - `gata/`: aceleași desene, netezite. Se refac din `carti/` cu `neted.py`.
-- `model/`: imaginile după care se ia stilul. Nu sunt ale noastre: nu ajung în GitHub, pe site sau pe vreo pagină.
+- `incercari/`: aceleași scene desenate cu alte modele, ca să alegem rețeta. Nu le citește nimic, dar sunt plătite, deci se întreabă înainte să fie șterse.
+- `model/` și `poze/`: decupajele după care se ia stilul și imaginile întregi din care sunt tăiate. Nu sunt ale noastre: nu ajung în GitHub, pe site sau pe vreo pagină.
 - restul (`altar.png`, `telefon.png`, `ecran.html`, `telefon.html`) se reface cu comenzile de mai sus.
