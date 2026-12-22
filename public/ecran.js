@@ -270,7 +270,9 @@ const FAZE = {
         if (Date.now() - (glasuri[id] || 0) < 700) return; // cine apasă repede sare de fiecare dată, dar glasul lui nu se calcă pe sine
         glasuri[id] = Date.now();
         SUNET.glas(p.animal, altfel, Math.max(-0.7, Math.min(0.7, (loc.left + loc.width / 2) / innerWidth * 1.6 - 0.8)));
-        const scara = parseFloat(document.documentElement.style.fontSize), plansa = app.getBoundingClientRect(), b = h('b', { class: 'vorba-lui', style: `left:${((loc.left + loc.width / 2 - plansa.left) / scara).toFixed(2)}rem;top:${((loc.top - plansa.top) / scara).toFixed(2)}rem` }, g[altfel ? 1 : 0]);
+        const scara = parseFloat(document.documentElement.style.fontSize), plansa = app.getBoundingClientRect(), stanga = (loc.left + loc.width / 2 - plansa.left) / scara;
+        // bula se deschide spre mijlocul ecranului: nu acoperă codul QR și nu iese pe margine
+        const b = h('b', { class: 'vorba-lui' + (stanga > 60 ? ' spre-stanga' : ''), style: `left:${stanga.toFixed(2)}rem;top:${((loc.top - plansa.top) / scara).toFixed(2)}rem` }, g[altfel ? 1 : 0]);
         el.appendChild(b);
         setTimeout(() => b.remove(), altfel ? 2300 : 1500);
       },

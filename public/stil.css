@@ -192,9 +192,12 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .meniu-proba p { margin: .3rem 0 .7rem; font-size: 1.35rem; line-height: 1.2; }
 .meniu-proba .dala { display: block; width: 100%; margin-top: .4rem; }
 /* animalul care salută: sare, își face glasul și îl scrie într-o bulă */
-.vorba-lui { position: absolute; z-index: 7; margin-top: -3.6rem; padding: .3rem 1.1rem .5rem; border-radius: 1.3rem; background: #f4e8c8; box-shadow: 0 0 0 .16rem #d9a441, 0 .4rem 1.2rem rgba(0,0,0,.6); color: var(--cerneala); font: 700 2.4rem/1.05 var(--gotic); white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); animation: vorbeste .4s cubic-bezier(.3, 1.7, .5, 1); }
-.vorba-lui::after { content: ""; position: absolute; left: 50%; bottom: -.85rem; margin-left: -.8rem; border: .8rem solid transparent; border-bottom: 0; border-top: 1rem solid #f4e8c8; }
-@keyframes vorbeste { from { opacity: 0; transform: translate(-50%, -40%) scale(.4); } }
+.vorba-lui { position: absolute; z-index: 7; margin-top: -.9rem; padding: .3rem 1.1rem .5rem; border-radius: 1.3rem; background: #f4e8c8; box-shadow: 0 0 0 .16rem #d9a441, 0 .4rem 1.2rem rgba(0,0,0,.6); color: var(--cerneala); font: 700 2.4rem/1.05 var(--gotic); white-space: nowrap; pointer-events: none; --x: -2.4rem; transform: translate(var(--x), -100%); animation: vorbeste .75s cubic-bezier(.3, 0, .4, 1); }
+.vorba-lui.spre-stanga { --x: calc(2.4rem - 100%); }
+.vorba-lui::after { content: ""; position: absolute; left: 1.6rem; bottom: -.85rem; border: .8rem solid transparent; border-bottom: 0; border-top: 1rem solid #f4e8c8; }
+.vorba-lui.spre-stanga::after { left: auto; right: 1.6rem; }
+/* urcă și coboară odată cu el, ca să se vadă al cui e glasul */
+@keyframes vorbeste { 0% { opacity: 0; transform: translate(var(--x), -60%) scale(.3); } 44% { opacity: 1; transform: translate(var(--x), -100%) translateY(-5.2rem) rotate(-4deg); } 74% { transform: translate(var(--x), -100%) scale(1.06, .88); } 100% { transform: translate(var(--x), -100%); } }
 
 /* tutorialul */
 .ecran .tutorial .cum { position: absolute; z-index: 2; left: 0; right: 0; top: 7.7rem; text-align: center; font: 700 2rem/1 var(--gotic); color: var(--aur); text-shadow: 0 .1rem .4rem #000; }
