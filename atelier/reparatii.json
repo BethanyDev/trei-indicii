@@ -1166,7 +1166,7 @@
     ]
    ]
   ],
-  "ce": "The young woman is fully and modestly dressed: a plain white medieval dress with long sleeves, closed up to the neck, so that only her face and hands are bare. The man in the upper part of the mirror is gone: there is only soft blue-grey mist on the glass in that place. The small wiped spot with her own blurred reflection stays.",
+  "petic": [[[0, 0], [1024, 0], [1024, 1536], [0, 1536]]], "ce": "The young woman is fully and modestly dressed: a plain white medieval dress with long sleeves, closed up to the neck, so that only her face and hands are bare. The man in the upper part of the mirror is gone: there is only soft blue-grey mist on the glass in that place. The small wiped spot with her own blurred reflection stays.",
   "afara": true
  },
  "sarea": {
@@ -1242,7 +1242,7 @@
     ]
    ]
   ],
-  "ce": "The scene is outdoors, on an open road in the evening. There is no room any more: no beams, no shelf, no jugs, no hanging herbs, no chandelier, no arches, no wall. On the right, far away, exactly where the woman is looking, a walled city with towers burns under a glowing orange, smoky sky. The family is gone. On the left, behind the cook, there are only bare violet hills under a dusky sky, and the bird sits on a dry branch. The woman of salt, the cook and the goat stay exactly as they are."
+  "petic": [[[0, 0], [1024, 0], [1024, 1536], [0, 1536]]], "ce": "The scene is outdoors, on an open road in the evening. There is no room any more: no beams, no shelf, no jugs, no hanging herbs, no chandelier, no arches, no wall. On the right, far away, exactly where the woman is looking, a walled city with towers burns under a glowing orange, smoky sky. The family is gone. On the left, behind the cook, there are only bare violet hills under a dusky sky, and the bird sits on a dry branch. The woman of salt, the cook and the goat stay exactly as they are."
  },
  "piatra": {
   "unde": [
@@ -1380,6 +1380,6 @@
     ]
    ]
   ],
-  "ce": "Add a fifth young woman with a brightly burning lamp in her hand. She stands behind the other four, at the top end of their row, on the same scale, with the same kind of white veil, looking at the door like the others. So there are exactly five women with burning lamps on the left."
+  "petic": [[[0, 335], [300, 335], [285, 600], [235, 560], [205, 520], [150, 500], [100, 520], [60, 640], [0, 760]]], "ce": "Add a fifth young woman with a brightly burning lamp in her hand. She stands behind the other four, at the top end of their row, on the same scale, with the same kind of white veil, looking at the door like the others. So there are exactly five women with burning lamps on the left."
  }
 }

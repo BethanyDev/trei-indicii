@@ -41,7 +41,7 @@ const fisiere = {
     "const svg = require('qrcode/lib/renderer/svg-tag');\n" +
     'globalThis.QR_SVG = function (text, optiuni) { return svg.render(nucleu.create(text, optiuni), optiuni); };\n'),
 };
-for (const f of ['comun.js', 'scena.js', 'sunet.js', 'ecran.js', 'jucator.js']) fisiere[f] = citeste('public', f);
+for (const f of ['comun.js', 'scena.js', 'lista-sunete.js', 'sunet.js', 'ecran.js', 'jucator.js']) fisiere[f] = citeste('public', f);
 for (const f of ['continut.js', 'carti.js', 'surori.js', 'istoric.js', 'joc.js']) fisiere[f] = citeste(f);
 
 // Versiunea intră în adresele fișierelor, ca browserele să nu amestece fișiere vechi cu noi după o publicare.
@@ -58,6 +58,6 @@ fs.mkdirSync(DEST);
 for (const [nume, text] of Object.entries(fisiere)) fs.writeFileSync(path.join(DEST, nume), text);
 fs.writeFileSync(path.join(DEST, 'index.html'), pagina);
 fs.writeFileSync(path.join(DEST, '.nojekyll'), '');
-fs.cpSync(path.join(RAD, 'public', 'arta'), path.join(DEST, 'arta'), { recursive: true });
+for (const d of ['arta', 'sunete']) fs.cpSync(path.join(RAD, 'public', d), path.join(DEST, d), { recursive: true });
 const kb = Object.values(fisiere).reduce((s, t) => s + Buffer.byteLength(t), 0) / 1024;
 console.log(`Site-ul e gata în _site/ (versiunea ${versiune}, ${Object.keys(fisiere).length + 1} fișiere, ${Math.round(kb)} KB).`);

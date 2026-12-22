@@ -8,9 +8,11 @@ fa() {  # fa <iesire> <scriptul> <argumente…>, unde @ ține locul ieșirii
   blender -b --factory-startup -P $s -- ${@/@/$f} 2>&1 | grep -E 'Error|error:|Traceback'
   [ -f $f ] && echo "$f ✓" || echo "$f ✗"
 }
-for n in 5 6 7; do fa altar-$n altar.py @ 2560 110 $n; done
-fa sala sala.py @ 2560 110
-fa sala-rama sala.py @ 2560 110 rama
+# Ce umple ecranul se face cât un monitor 5K; duce.js scoate din el și mărimea obișnuită.
+fa sala sala.py @ 5120 72
+fa sala-rama sala.py @ 5120 72 rama
+for n in 5 6 7; do fa altar-$n altar.py @ 5120 72 $n; done
+for b in stanga dreapta coama poala; do fa imprejur-$b imprejur.py $b @ 51.2 72; done
 for c in alb negru stins rosu verde albastru violet; do fa fereastra-$c piese.py fereastra-$c @ 880 110; done
 # Blender stinge culorile foarte vii, așa că galbenul, portocaliul și flacăra se aprind după randare. La ferestre, doar sticla:
 # fereastra albă și cea neagră au aceeași formă, deci ce diferă între ele e sticlă.
@@ -24,7 +26,11 @@ done
 for p in sfesnic ceara; do fa $p piese.py $p @ 320 128; done
 [ -f lucru/flacara.png ] || { fa flacara piese.py flacara @ 320 128; aprinde flacara 1.1 1.04 0.5 }
 fa chenar piese.py chenar @ 480 128
-fa buton piese.py buton @ 300 128
 for b in sus mijloc jos; do fa tel-$b telefon.py $b @ 1170 128; done
 fa rama-mare rama.py @ 960 160
 fa scut blazon.py @ 1000 128
+# butoanele: plăcile, dalele și medalioanele
+for p in placa-rosu placa-albastru; do fa $p butoane.py $p @ 36 128; done
+for p in dala dala-aleasa camp; do fa $p butoane.py $p @ 32 128; done
+for s in sunet fara-sunet ecran ecran-mic pauza reia timp inchide lupa stanga dreapta proba; do fa nastur-$s butoane.py nastur-$s @ 26 128; done
+for s in rosu albastru; do fa nastur-gol-$s butoane.py nastur-gol-$s @ 52 128; done

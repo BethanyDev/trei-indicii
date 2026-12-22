@@ -13,11 +13,13 @@ Regulile și calculele din spatele lor sunt în [REGULI.md](REGULI.md).
 3. Cine stă la calculator e gazda. Doar gazda pornește jocul și dă mai departe; de pe telefoane nu se poate.
 4. Urmează regulile, în puțin peste un minut, cu un vot de probă. Dacă le știe toată lumea, gazda apasă Spațiu și sare peste ele.
 
-De la tastatură: **Spațiu** trece mai departe, **P** oprește și pornește, **+** mai dă 15 secunde. Butoanele apar și pe ecran, când mișcă gazda mausul.
+De la tastatură: **Spațiu** trece mai departe, **P** oprește și pornește, **+** mai dă 15 secunde, **M** oprește sunetul. Butoanele apar și pe ecran, când mișcă gazda mausul.
+
+Cât se adună lumea, fiecare poate saluta sala de pe telefon: animalul lui sare pe ecran și își face glasul.
 
 ## Cum îl probezi singur
 
-Deschide linkul pe calculator și apasă **Probă rapidă**. Lângă ecranul mare (ori sub el, dacă fereastra e îngustă) apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Când îi vine rândul la mimă unui jucător de probă, ecranul scrie ce ar face un om; oamenii mimează mereu pe viu, în fața tuturor. Butonul „un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
+Deschide linkul pe calculator, apasă medalionul **Probă**, apoi **15 jucători și un telefon**. Lângă ecranul mare (ori sub el, dacă fereastra e îngustă) apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Când îi vine rândul la mimă unui jucător de probă, ecranul scrie ce ar face un om; oamenii mimează mereu pe viu, în fața tuturor. „Încă un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
 
 ## Cum funcționează
 
@@ -62,18 +64,19 @@ npm run retea
 |---|---|
 | `joc.js` | motorul: echipe, roluri, faze, cărți false („momeli” în cod), voturi, puncte |
 | `continut.js` | echipele, animalele, culorile, sunetele, poruncile regelui („toane” în cod) și textele tutorialului |
-| `carti.js` | cele 432 de cărți: titlul, povestea, locul din Biblie și culorile din desen; scris de `atelier/duce.js` |
+| `carti.js` | cele 436 de cărți: titlul, povestea, locul din Biblie și culorile din desen; scris de `atelier/duce.js` |
 | `surori.js` | ce cărți seamănă între ele, pentru cărțile false; scris tot de `atelier/duce.js` |
 | `istoric.js` | ce cărți au mai fost, ca să nu se repete |
 | `public/ecran.js`, `public/jucator.js` | ecranul mare și telefonul |
 | `public/scena.js` | ce stă în jurul cărților: vitraliul, sala cu omul din fața ecranului și mâna care arată spre el |
-| `public/arta/` | imaginile: cărțile, altarul, ramele, blazoanele, animalele și semnele; făcute de `atelier/duce.js` |
+| `public/arta/` | imaginile: cărțile, altarul, ramele, butoanele, blazoanele, animalele și semnele; făcute de `atelier/duce.js`. În `mari/` stă altarul pentru monitoarele de peste 3000 de puncte |
 | `public/legatura-online.js`, `public/legatura-locala.js` | legătura dintre ele, prin internet ori prin Wi-Fi |
-| `public/sunet.js` | muzica și sunetele, făcute pe loc de browser |
+| `public/sunet.js` | pornește muzica fiecărei faze și sunetele, le potrivește între ele și ține în memorie doar ce s-a auzit de curând |
+| `public/sunete/`, `public/lista-sunete.js` | muzica, glasurile animalelor și sunetele, făcute cu ElevenLabs; scrise de `atelier/duce-sunete.js` |
 | `server.js` | jocul fără internet |
 | `unelte/site.js` | face site-ul în `_site/` |
 | `unelte/ceas.js` | ceasul inventat cu care se joacă un joc întreg într-o clipă, la probe |
 | `unelte/browser.js` | un browser cât îi trebuie legăturii, ca probele să ruleze chiar fișierele site-ului |
 | `test/` | jocuri întregi, simulate; legătura cu servere inventate; legătura prin internet |
 | `simulare.js` | calculele din spatele punctelor |
-| `atelier/` | de unde ies imaginile: ideile de cărți, desenele, reparațiile și sculpturile din Blender ([cum se lucrează](atelier/README.md)) |
+| `atelier/` | de unde ies imaginile și sunetele: ideile de cărți, desenele, reparațiile, sculpturile din Blender și cererile pentru ElevenLabs ([cum se lucrează](atelier/README.md)) |

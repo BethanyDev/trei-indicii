@@ -4,24 +4,27 @@
 (function () {
 const NODE = typeof module === 'object' && !!module.exports;
 
-// Fiecare jucător își alege un animal. Toate au o poveste în Biblie.
+const NUME = 'Trei indicii'; // numele jocului, pe ecranul mare și pe telefon; în fila browserului îl pune public/index.html
+
+// Fiecare jucător își alege un animal. Toate au o poveste în Biblie. La salut, animalul își face glasul pe ecranul mare, iar
+// uneori spune ceva din povestea lui (a doua vorbă).
 const ANIMALE = [
-  { id: 'magarita', nume: 'Măgărița lui Balaam', poveste: 'A văzut îngerul înaintea stăpânului ei și a vorbit cu glas omenesc.', ref: 'Numeri 22' },
-  { id: 'corb', nume: 'Corbul lui Ilie', poveste: 'Îi aducea profetului pâine și carne, dimineața și seara.', ref: '1 Împărați 17' },
-  { id: 'cocos', nume: 'Cocoșul lui Petru', poveste: 'A cântat exact atunci când spusese Isus.', ref: 'Luca 22' },
-  { id: 'porumbel', nume: 'Porumbelul lui Noe', poveste: 'S-a întors la corabie cu o frunză de măslin în cioc.', ref: 'Geneza 8' },
-  { id: 'leu', nume: 'Leul lui Daniel', poveste: 'Dumnezeu i-a închis gura, iar Daniel a ieșit din groapă fără nicio rană.', ref: 'Daniel 6' },
-  { id: 'furnica', nume: 'Furnica din Proverbe', poveste: 'Fără să aibă căpetenie, își strânge vara hrana pentru iarnă.', ref: 'Proverbe 6' },
-  { id: 'camila', nume: 'Cămila din urechea acului', poveste: 'Isus a spus că ea trece mai ușor prin urechea acului decât intră un bogat în Împărăția lui Dumnezeu.', ref: 'Matei 19' },
-  { id: 'vultur', nume: 'Vulturul din Isaia', poveste: 'Cei ce se încred în Domnul zboară ca vulturii.', ref: 'Isaia 40' },
-  { id: 'oaie', nume: 'Oaia pierdută', poveste: 'Păstorul a lăsat nouăzeci și nouă de oi ca s-o caute numai pe ea.', ref: 'Luca 15' },
-  { id: 'berbec', nume: 'Berbecul lui Avraam', poveste: 'Era prins cu coarnele într-un tufiș, exact când trebuia.', ref: 'Geneza 22' },
-  { id: 'peste', nume: 'Peștele lui Iona', poveste: 'L-a găzduit pe Iona trei zile și trei nopți, apoi l-a lăsat pe uscat.', ref: 'Iona 1–2' },
-  { id: 'cal', nume: 'Calul de foc', poveste: 'Un car de foc și cai de foc l-au despărțit pe Ilie de Elisei.', ref: '2 Împărați 2' },
-  { id: 'cerb', nume: 'Cerbul din Psalmi', poveste: 'Cum dorește el izvoarele de apă, așa Îl dorește sufletul pe Dumnezeu.', ref: 'Psalmul 42' },
-  { id: 'albina', nume: 'Albinele lui Samson', poveste: 'Samson a găsit la ele miere și a făcut din asta o ghicitoare.', ref: 'Judecători 14' },
-  { id: 'ied', nume: 'Iedul din Isaia', poveste: 'În împărăția păcii, pardosul se va culca lângă el.', ref: 'Isaia 11' },
-  { id: 'behemot', nume: 'Behemotul din Iov', poveste: 'Dumnezeu i-a arătat lui Iov cât de puternică e făptura aceasta.', ref: 'Iov 40' },
+  { id: 'magarita', nume: 'Măgărița lui Balaam', poveste: 'A văzut îngerul înaintea stăpânului ei și a vorbit cu glas omenesc.', ref: 'Numeri 22', glas: ['Ihaaa! Ihaaa!', 'De ce mă bați?'] },
+  { id: 'corb', nume: 'Corbul lui Ilie', poveste: 'Îi aducea profetului pâine și carne, dimineața și seara.', ref: '1 Împărați 17', glas: ['Cra! Cra!', 'Mâncare pentru Ilie!'] },
+  { id: 'cocos', nume: 'Cocoșul lui Petru', poveste: 'A cântat exact atunci când spusese Isus.', ref: 'Luca 22', glas: ['Cucuriguuu!', 'Cucurigu, Petre!'] },
+  { id: 'porumbel', nume: 'Porumbelul lui Noe', poveste: 'S-a întors la corabie cu o frunză de măslin în cioc.', ref: 'Geneza 8', glas: ['Gu-guuu!', 'Gata cu ploaia!'] },
+  { id: 'leu', nume: 'Leul lui Daniel', poveste: 'Dumnezeu i-a închis gura, iar Daniel a ieșit din groapă fără nicio rană.', ref: 'Daniel 6', glas: ['Raaar!', 'Mmmf! Mmmf!'] },
+  { id: 'furnica', nume: 'Furnica din Proverbe', poveste: 'Fără să aibă căpetenie, își strânge vara hrana pentru iarnă.', ref: 'Proverbe 6', glas: ['Hei-rup! Hei-rup!', 'La muncă, leneșule!'] },
+  { id: 'camila', nume: 'Cămila din urechea acului', poveste: 'Isus a spus că ea trece mai ușor prin urechea acului decât intră un bogat în Împărăția lui Dumnezeu.', ref: 'Matei 19', glas: ['Uuuaaargh!', 'Nu încap prin ac!'] },
+  { id: 'vultur', nume: 'Vulturul din Isaia', poveste: 'Cei ce se încred în Domnul zboară ca vulturii.', ref: 'Isaia 40', glas: ['Chiiii!', 'Eu nu obosesc!'] },
+  { id: 'oaie', nume: 'Oaia pierdută', poveste: 'Păstorul a lăsat nouăzeci și nouă de oi ca s-o caute numai pe ea.', ref: 'Luca 15', glas: ['Behehee!', 'M-am rătăcit iar!'] },
+  { id: 'berbec', nume: 'Berbecul lui Avraam', poveste: 'Era prins cu coarnele într-un tufiș, exact când trebuia.', ref: 'Geneza 22', glas: ['Beee! Poc!', 'Iar m-am prins în tufiș!'] },
+  { id: 'peste', nume: 'Peștele lui Iona', poveste: 'L-a găzduit pe Iona trei zile și trei nopți, apoi l-a lăsat pe uscat.', ref: 'Iona 1–2', glas: ['Blub, blub!', 'Iona, coboară la prima!'] },
+  { id: 'cal', nume: 'Calul de foc', poveste: 'Un car de foc și cai de foc l-au despărțit pe Ilie de Elisei.', ref: '2 Împărați 2', glas: ['Ihihihiii!', 'Urcă, Ilie, plecăm!'] },
+  { id: 'cerb', nume: 'Cerbul din Psalmi', poveste: 'Cum dorește el izvoarele de apă, așa Îl dorește sufletul pe Dumnezeu.', ref: 'Psalmul 42', glas: ['Uoooaaah!', 'Mi-e sete!'] },
+  { id: 'albina', nume: 'Albinele lui Samson', poveste: 'Samson a găsit la ele miere și a făcut din asta o ghicitoare.', ref: 'Judecători 14', glas: ['Bzzzzz!', 'Vrei miere din leu?'] },
+  { id: 'ied', nume: 'Iedul din Isaia', poveste: 'În împărăția păcii, pardosul se va culca lângă el.', ref: 'Isaia 11', glas: ['Mehehee!', 'Dorm lângă leopard!'] },
+  { id: 'behemot', nume: 'Behemotul din Iov', poveste: 'Dumnezeu i-a arătat lui Iov cât de puternică e făptura aceasta.', ref: 'Iov 40', glas: ['Hrrrumf!', 'Mănânc iarbă, ca boul!'] },
 ];
 
 // Breslele: numele și culoarea. Blazoanele sunt desenate (public/arta/blazoane/<numărul>.webp), pe câmpuri mai închise;
@@ -206,7 +209,7 @@ const NUME_PROPRII = ('adam eva noe avraam avram sara isaac iacov esau rebeca ra
   'mesia petru simon andrei ioan iacob matei marcu luca toma iuda pavel barnaba sila timotei stefan filip zaheu lazar marta nicodim pilat irod betleem nazaret ierusalim galileea iordan sinai eden ' +
   'egipt israel sodoma gomora goliath leviatan behemot satana gabriel mihail balaam naaman iair barac debora ana eli caleb corint efes roma').split(' ');
 
-const api = { ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MIME, MOTIV_MIMA, TOANE, STRIGARI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, PILDE, INCALZIRI, NUME_BOTI, NUME_PROPRII };
+const api = { NUME, ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MIME, MOTIV_MIMA, TOANE, STRIGARI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, PILDE, INCALZIRI, NUME_BOTI, NUME_PROPRII };
 if (NODE) module.exports = api;
 else (globalThis.TREI = globalThis.TREI || {}).continut = api;
 })();

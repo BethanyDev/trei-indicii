@@ -34,6 +34,7 @@ const FISIERE = {
   '/stil.css': ['public/stil.css', 'text/css; charset=utf-8'],
   '/comun.js': ['public/comun.js', JS],
   '/scena.js': ['public/scena.js', JS],
+  '/lista-sunete.js': ['public/lista-sunete.js', JS],
   '/sunet.js': ['public/sunet.js', JS],
   '/jucator.js': ['public/jucator.js', JS],
   '/ecran.js': ['public/ecran.js', JS],
@@ -41,8 +42,10 @@ const FISIERE = {
   '/continut.js': ['continut.js', JS],
   '/carti.js': ['carti.js', JS],
 };
-// Imaginile: doar fișierele .webp din public/arta, cu nume simple (litere, cifre, liniuțe), și semnul din browser.
-const ARTA = /^\/arta\/(?:(?:[a-z0-9-]+\/){0,2}[a-z0-9-]+\.webp|icoana\.png)$/;
+// Imaginile și sunetele: doar fișierele .webp din public/arta și .mp3 din public/sunete, cu nume simple (litere, cifre,
+// liniuțe), și semnul din browser.
+const ARTA = /^\/(?:arta\/(?:(?:[a-z0-9-]+\/){0,2}[a-z0-9-]+\.webp|icoana\.png)|sunete\/[a-z0-9-]+\.mp3)$/;
+const TIPURI = { '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 
 const eLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 const cheieBuna = c => typeof c === 'string' && c.length === CHEIE_GAZDA.length &&
@@ -135,7 +138,7 @@ async function trateaza(req, res) {
   if (req.method === 'GET' && ARTA.test(cale)) {
     return fs.readFile(path.join(__dirname, 'public', cale), (e, date) => {
       if (e) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'Content-Type': 'image/' + path.extname(cale).slice(1), 'Cache-Control': 'max-age=600' }); // ca pe site; altfel telefoanele le-ar cere la fiecare fază
+      res.writeHead(200, { 'Content-Type': TIPURI[path.extname(cale)], 'Cache-Control': 'max-age=600' }); // ca pe site; altfel telefoanele le-ar cere la fiecare fază
       res.end(date);
     });
   }

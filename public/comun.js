@@ -57,6 +57,8 @@ const laEi = e => (e.breasla === null ? e.nume : e.nume.slice(0, -1));
 // ——— arta: tot ce e desenat stă în arta/ (o face atelier/duce.js) ———
 const ARTA = 'arta/';
 const imagine = (cale, clasa, alt) => h('img', { src: ARTA + cale + '.webp', class: clasa || null, alt: alt || '', draggable: 'false', decoding: 'async' });
+// Un medalion aurit pe care apeși: semnul lui (arta/butoane/), ce scrie dedesubt (ori nimic) și ce face.
+const nastur = (semnul, eticheta, titlu, f, clasa) => h('button', { type: 'button', class: 'nastur ' + (clasa || ''), title: titlu, 'aria-label': titlu, onclick: f }, imagine('butoane/' + semnul), eticheta ? h('span', {}, eticheta) : null);
 // Aduce dinainte ce urmează să se vadă, ca nimic să nu apară pe bucăți.
 const aduse = new Map();
 function adu(cai) {
@@ -69,7 +71,6 @@ const desenSunet = k => imagine('sunete/' + SUNETE[k].id, 'sunetul');
 // Semnele fiecărui rol și ale fiecărui pas din rundă: aceleași în tutorial, pe ecranul mare și pe telefon.
 const SEMNE = { ochi: 'semne/ochi', culoare: 'semne/culoare', cuvant: 'semne/cuvant', mima: 'semne/mima', momeala: 'semne/momeala', vot: 'semne/vot', raspuns: 'semne/raspuns', sunet: 'sunete/clopot', coroana: 'semne/coroana' };
 const LINII = {
-  lupa: '<circle cx="10" cy="10" r="6.600" fill="none" stroke="currentColor" stroke-width="2.800"/><path d="M15.200 15.200L21 21" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/>',
   sageata: '<path d="M2.500 12H20M13.500 5.500L20.500 12L13.500 18.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const semn = (nume, clasa) => (SEMNE[nume] ? imagine(SEMNE[nume], 'semn ' + (clasa || '')) : desenat(`<svg class="semn ${clasa || ''}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${LINII[nume]}</svg>`));
@@ -89,6 +90,9 @@ function carte(id, litera, clasa, mare = document.body.classList.contains('ecran
   const unde = mare ? 'carti/' : 'carti/mici/';
   return h('div', { class: 'carte ' + (clasa || '') }, imagine(unde + id, 'poza', id === 'dos' ? '' : CARTE[id].alt), h('i', { class: 'rama' }), litera ? h('b', { class: 'lit' }, litera) : null);
 }
+
+// Literele groase se aduc de la început, ca să nu-și schimbe forma când apar prima oară.
+addEventListener('load', () => { if (document.fonts && document.fonts.load) for (const x of ['700 1em Grenze', '700 1em "Alegreya Sans"', '800 1em "Alegreya Sans"']) document.fonts.load(x, 'aăâîșț').catch(() => {}); });
 
 let timerMesaj = null;
 function arataMesaj(text, ms = 3400) {

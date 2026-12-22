@@ -12,6 +12,7 @@ const fs = require('fs'), path = require('path');
 const { carti } = require('./carti.js');
 const { cerere } = require('./stil.js');
 const { netezeste, lipsesc } = require('./neted.js');
+const { cheltuit } = require('./fal.js');
 const LUCRU = path.join(__dirname, 'lucru'), ORIGINALE = path.join(LUCRU, 'carti'), GATA = path.join(LUCRU, 'gata');
 const CERERI = path.join(LUCRU, 'cereri.json'), SOCOTEALA = path.join(LUCRU, 'cheltuieli.csv');
 const PRET = 0.105; // dolari pentru un desen de 1024×1536, măsurat pe primele cărți
@@ -19,7 +20,6 @@ const PRET = 0.105; // dolari pentru un desen de 1024×1536, măsurat pe primele
 const toate = carti.map(c => ({ id: c.id, scena: c.scena }));
 const cereri = fs.existsSync(CERERI) ? JSON.parse(fs.readFileSync(CERERI, 'utf8')) : {};
 const tineMinte = () => { fs.writeFileSync(CERERI + '.nou', JSON.stringify(cereri)); fs.renameSync(CERERI + '.nou', CERERI); };
-const cheltuit = () => (fs.existsSync(SOCOTEALA) ? fs.readFileSync(SOCOTEALA, 'utf8').trim().split('\n').filter(Boolean).reduce((s, l) => s + +l.split(',')[2], 0) : 0);
 const arg = process.argv.slice(2), are = x => arg.includes(x), dupa = (x, d) => are(x) ? +arg[arg.indexOf(x) + 1] : d;
 const plafon = dupa('--plafon', 10), odata = dupa('--odata', 2);
 const numite = arg.filter((x, i) => !x.startsWith('--') && !['--plafon', '--odata'].includes(arg[i - 1]));

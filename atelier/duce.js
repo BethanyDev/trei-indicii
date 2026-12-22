@@ -23,16 +23,27 @@ const treburi = []; // { din, spre, args, original: desenul plătit din care se 
 const du = (din, spre, args, original) => treburi.push({ din: path.join(L, din), spre: path.join(ARTA, spre), args, original: original && path.join(L, original) });
 
 // ——— sculpturile (cadre.sh) ———
-for (const n of [5, 6, 7]) du(`altar-${n}.png`, `altar-${n}.webp`, lat(2560, 78));
-du('sala.png', 'sala.webp', lat(2560, 78));
-du('sala-rama.png', 'sala-rama.webp', ['-define', 'webp:alpha-quality=80', ...lat(2560, 78)]); // arcul și coloanele, fără perete
+// Ce umple ecranul are două mărimi: cea obișnuită și cea din mari/, pentru monitoarele de peste 3000 de puncte.
+for (const [d, l, q] of [['', 2560, 78], ['mari/', 5120, 66]]) {
+  for (const n of ['altar-5', 'altar-6', 'altar-7', 'sala']) du(n + '.png', `${d}${n}.webp`, lat(l, q));
+  du('sala-rama.png', d + 'sala-rama.webp', ['-define', 'webp:alpha-quality=80', ...lat(l, q)]); // arcul și coloanele, fără perete
+  // Ce se vede în jurul planșei când monitorul nu e exact 16:9. Spre margini se pierde în umbră, ca ochiul să rămână la joc.
+  const umbra = (la, i, spre, aproape, departe) => ['-resize', `${la}x${i}!`, '-modulate', '100,92', '(', '-size', `${la}x${i}`, '-define', 'gradient:direction=' + spre, `gradient:#150a06${aproape}-#150a06${departe}`, ')', '-compose', 'over', '-composite', ...WEBP(q - 4)];
+  du('imprejur-stanga.png', d + 'imprejur-stanga.webp', umbra(l / 2, l * 0.5625, 'West', '52', 'bd'));
+  du('imprejur-dreapta.png', d + 'imprejur-dreapta.webp', umbra(l / 2, l * 0.5625, 'East', '52', 'bd'));
+  du('imprejur-coama.png', d + 'imprejur-coama.webp', umbra(l, l / 5, 'North', '30', 'ff'));
+  du('imprejur-poala.png', d + 'imprejur-poala.webp', umbra(l, l / 5, 'South', '30', 'ff'));
+}
 for (const c of ['rosu', 'portocaliu', 'galben', 'verde', 'albastru', 'violet', 'alb', 'negru', 'stins']) {
   du(`fereastra-${c}.png`, `ferestre/${c}.webp`, lat(800, 80));
   du(`fereastra-${c}.png`, `ferestre/mici/${c}.webp`, lat(220, 82));
 }
 for (const p of ['sfesnic', 'ceara', 'flacara']) du(p + '.png', p + '.webp', lat(320));
 du('chenar.png', 'chenar.webp', lat(480, 88));
-du('buton.png', 'buton.webp', lat(300, 88));
+for (const n of ['placa-rosu', 'placa-albastru']) du(n + '.png', `butoane/${n}.webp`, lat(1584, 84));
+for (const n of ['dala', 'dala-aleasa', 'camp']) du(n + '.png', `butoane/${n}.webp`, [...(n === 'dala-aleasa' ? ['-modulate', '116,88', '-level', '0%,76%'] : []), ...lat(320, 86)]); // foița de aur, mai luminoasă: pe ea se scrie cu negru
+for (const n of ['sunet', 'fara-sunet', 'ecran', 'ecran-mic', 'pauza', 'reia', 'timp', 'inchide', 'lupa', 'stanga', 'dreapta', 'proba']) du(`nastur-${n}.png`, `butoane/${n}.webp`, lat(312, 84));
+for (const n of ['rosu', 'albastru']) du(`nastur-gol-${n}.png`, `butoane/gol-${n}.webp`, lat(624, 84));
 for (const p of ['sus', 'mijloc', 'jos']) du(`tel-${p}.png`, `tel-${p}.webp`, lat(1170, 80));
 du('rama-mare.png', 'rama.webp', ['-resize', '960x1440!', ...WEBP(84)]);
 du('rama-mare.png', 'rama-mica.webp', ['-resize', '330x495!', ...WEBP(84)]);

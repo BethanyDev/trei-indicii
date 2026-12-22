@@ -1,8 +1,8 @@
 # Atelierul
 
-De aici ies imaginile jocului. Altarul, sala, vitraliile, rama cărților, rama telefonului și scuturile de aur sunt sculptate din cod, în Blender. Cărțile, animalele, semnele și pictura de pe blazoane le desenează un model plătit (GPT Image 2.6, prin fal.ai), după scenele scrise aici.
+De aici ies imaginile și sunetele jocului. Altarul, sala, vitraliile, butoanele, rama cărților, rama telefonului și scuturile de aur sunt sculptate din cod, în Blender. Cărțile, animalele, semnele și pictura de pe blazoane le desenează un model plătit (GPT Image 2.6, prin fal.ai), după scenele scrise aici. Muzica și sunetele le fac modelele ElevenLabs, tot prin fal.ai.
 
-Trebuie Blender 5, ImageMagick 7 și Node.js. Se lucrează în `atelier/lucru/`, care nu intră în GitHub. În joc ajung doar imaginile mici din `public/arta/`.
+Trebuie Blender 5, ImageMagick 7, ffmpeg și Node.js. Se lucrează în `atelier/lucru/`, care nu intră în GitHub. În joc ajung doar imaginile mici din `public/arta/`.
 
 ## Drumul unei cărți
 
@@ -31,7 +31,7 @@ node atelier/repara.js
 node atelier/duce.js
 ```
 
-O carte cu `"afara": true` în `reparatii.json` nu intră în joc cât așteaptă reparația. Acum sunt scrise 436 de idei. În joc sunt 432 de cărți; `lacrimi` și `oglinda` așteaptă reparația, iar `pietrepovesti` și `ostirea` așteaptă desenul.
+O carte cu `"afara": true` în `reparatii.json` nu intră în joc cât așteaptă reparația. Acum sunt scrise 436 de idei și toate sunt în joc.
 
 Ca să nu se repete nicio carte într-un meci de 20 de oameni (5 echipe) trebuie 115 cărți pentru o rundă, 230 pentru două și 345 pentru trei. Cel mai mult cere jocul fără echipe, în 7: 462 pentru două runde.
 
@@ -42,6 +42,14 @@ Ca să nu se repete nicio carte într-un meci de 20 de oameni (5 echipe) trebuie
 ```bash
 zsh atelier/cadre.sh
 ```
+
+## Sunetele
+
+1. **Cererea** se scrie în `sunete.js`, în engleză: ce se aude, câte secunde, câte încercări. Muzica are un plan pe bucăți, cu aceleași instrumente peste tot, ca piesele să țină una de alta.
+2. `node atelier/sunete.js` spune ce lipsește și cât costă. Cu `--da cocos leu` face sunetele numite. Un sunet costă sub un cent, o piesă de două minute cam 1,20 $.
+3. **Se ascultă încercările** din `lucru/sunete/`. `node atelier/asculta.js` le pune pe toate în fața unui model care aude și scrie ce a recunoscut; de ales, alege tot omul.
+4. Ce s-a ales se scrie în `alese.json`, împreună cu locul din care muzica se întoarce la început.
+5. `node atelier/duce-sunete.js` le taie, le aduce la aceeași tărie și le pune în `public/sunete/`.
 
 ## Fișierele
 
@@ -62,11 +70,18 @@ zsh atelier/cadre.sh
 | `surori.js` | caută pentru fiecare carte altele care îi seamănă, bune de pus lângă ea |
 | `cadre.sh` | randează sculpturile |
 | `unelte.py` | materiale, muluri, arce gotice, frunze, lumină, randare |
-| `altar.py`, `sala.py`, `rama.py`, `telefon.py`, `piese.py` | altarul cu 5, 6 sau 7 nișe; sala; rama cărții; rama telefonului; vitraliile, sfeșnicul, chenarul și butonul |
+| `altar.py`, `sala.py`, `rama.py`, `telefon.py` | altarul cu 5, 6 sau 7 nișe; sala; rama cărții; rama telefonului |
+| `imprejur.py` | ce se vede în jurul altarului pe monitoarele late ori înalte: aripile cu vitralii, coama și poala |
+| `butoane.py` | plăcile, dalele și medalioanele pe care se apasă |
+| `piese.py`, `vitraliu.py` | vitraliile, sfeșnicul, lumânarea și chenarul |
+| `sunete.js`, `alese.json` | cererile pentru sunete și muzică (**costă bani**); ce încercare a rămas la fiecare |
+| `asculta.js` | un model care aude spune ce se recunoaște în fiecare încercare (**costă bani**, sub un cent) |
+| `duce-sunete.js` | taie, potrivește și duce în joc sunetele și muzica |
 
 ## Ce rămâne în `lucru/`
 
 - `carti/`, `blazoane/`, `semne/`: desenele așa cum au venit de la fal.ai. Sunt plătite, deci nu se șterg.
+- `sunete/`: toate încercările de sunete și muzică, plătite, și ce a auzit modelul în ele (`asculta.json`).
 - `incercari/`: desene plătite care n-au fost alese și originalele de dinainte de retuș (`-neretusat`) ori de reparație (`-nereparat`, `-raspuns`). Uneltele le citesc; se întreabă înainte să fie șterse.
 - `model/` și `poze/`: decupajele după care se ia stilul și imaginile întregi din care sunt tăiate. Nu sunt ale noastre: nu ajung în GitHub, pe site sau pe vreo pagină.
 - `cheltuieli.csv`: cât s-a cheltuit, desen cu desen.
