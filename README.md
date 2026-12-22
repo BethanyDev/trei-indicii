@@ -62,11 +62,12 @@ npm run retea
 |---|---|
 | `joc.js` | motorul: echipe, roluri, faze, cărți false („momeli” în cod), voturi, puncte |
 | `continut.js` | echipele, animalele, culorile, sunetele, poruncile regelui („toane” în cod) și textele tutorialului |
-| `carti.js` | cele 114 cărți: desenul provizoriu, titlul, povestea și locul din Biblie |
-| `surori.js` | ce cărți seamănă între ele, pentru cărțile false |
+| `carti.js` | cele 432 de cărți: titlul, povestea, locul din Biblie și culorile din desen; scris de `atelier/duce.js` |
+| `surori.js` | ce cărți seamănă între ele, pentru cărțile false; scris tot de `atelier/duce.js` |
 | `istoric.js` | ce cărți au mai fost, ca să nu se repete |
 | `public/ecran.js`, `public/jucator.js` | ecranul mare și telefonul |
-| `public/scena.js` | desenele din jurul cărților: vitraliul, odaia cu omul din fața ecranului și mâna care arată spre el |
+| `public/scena.js` | ce stă în jurul cărților: vitraliul, sala cu omul din fața ecranului și mâna care arată spre el |
+| `public/arta/` | imaginile: cărțile, altarul, ramele, blazoanele, animalele și semnele; făcute de `atelier/duce.js` |
 | `public/legatura-online.js`, `public/legatura-locala.js` | legătura dintre ele, prin internet ori prin Wi-Fi |
 | `public/sunet.js` | muzica și sunetele, făcute pe loc de browser |
 | `server.js` | jocul fără internet |
@@ -75,4 +76,4 @@ npm run retea
 | `unelte/browser.js` | un browser cât îi trebuie legăturii, ca probele să ruleze chiar fișierele site-ului |
 | `test/` | jocuri întregi, simulate; legătura cu servere inventate; legătura prin internet |
 | `simulare.js` | calculele din spatele punctelor |
-| `atelier/` | de unde ies imaginile: altarul, rama telefonului, cărțile și ideile pentru 322 de cărți noi (deocamdată doar mostra) |
+| `atelier/` | de unde ies imaginile: ideile de cărți, desenele, reparațiile și sculpturile din Blender ([cum se lucrează](atelier/README.md)) |

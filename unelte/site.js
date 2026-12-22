@@ -58,5 +58,6 @@ fs.mkdirSync(DEST);
 for (const [nume, text] of Object.entries(fisiere)) fs.writeFileSync(path.join(DEST, nume), text);
 fs.writeFileSync(path.join(DEST, 'index.html'), pagina);
 fs.writeFileSync(path.join(DEST, '.nojekyll'), '');
+fs.cpSync(path.join(RAD, 'public', 'arta'), path.join(DEST, 'arta'), { recursive: true });
 const kb = Object.values(fisiere).reduce((s, t) => s + Buffer.byteLength(t), 0) / 1024;
 console.log(`Site-ul e gata în _site/ (versiunea ${versiune}, ${Object.keys(fisiere).length + 1} fișiere, ${Math.round(kb)} KB).`);

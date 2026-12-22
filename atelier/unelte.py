@@ -76,7 +76,7 @@ def umbrire(nt, dist, samples=8):
     a = nod(nt, 'ShaderNodeAmbientOcclusion', samples=samples); a.inputs['Distance'].default_value = dist
     return a.outputs['AO']
 
-def fa_aur(nume, culoare=(0.86, 0.56, 0.20), bol=(0.20, 0.035, 0.015), patina=(0.05, 0.024, 0.010), uzura=0.5):
+def fa_aur(nume, culoare=(0.86, 0.56, 0.20), bol=(0.20, 0.035, 0.015), patina=(0.05, 0.024, 0.010), uzura=0.5, asprime=(0.24, 0.50)):
     m, nt, b = material(nume); L = nt.links
     poz, _ = baza(nt)
     n1, n2, n3 = zgomot(nt, poz, 0.9, 5), zgomot(nt, poz, 5.5, 8, 0.7), zgomot(nt, poz, 28, 4, 0.6)
@@ -90,7 +90,7 @@ def fa_aur(nume, culoare=(0.86, 0.56, 0.20), bol=(0.20, 0.035, 0.015), patina=(0
     met = mat_calc(nt, 'MULTIPLY', adanc.outputs[0], mat_calc(nt, 'SUBTRACT', 1.0, mat_calc(nt, 'MULTIPLY', rosu.outputs[0], 0.8)))
     L.new(met, b.inputs['Metallic'])
     asp = nod(nt, 'ShaderNodeMapRange'); L.new(n2, asp.inputs[0])
-    asp.inputs[1].default_value, asp.inputs[2].default_value, asp.inputs[3].default_value, asp.inputs[4].default_value = 0.3, 0.75, 0.24, 0.50
+    asp.inputs[1].default_value, asp.inputs[2].default_value, asp.inputs[3].default_value, asp.inputs[4].default_value = 0.3, 0.75, *asprime
     L.new(asp.outputs[0], b.inputs['Roughness'])
     bp = nod(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.22; bp.inputs['Distance'].default_value = 0.05
     L.new(mat_calc(nt, 'ADD', n2, mat_calc(nt, 'MULTIPLY', n3, 0.4)), bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
@@ -359,9 +359,16 @@ def lumina(tip, loc, tinta, putere, cul, marime=8, con=1.0):
     o.rotation_euler = (Vector(V(*tinta)) - Vector(V(*loc))).to_track_quat('-Z', 'Y').to_euler()
     return o
 
-def randeaza(iesire, lat, inalt, esant, latime_scena, ambient=0.14, transparent=False):
+def cer(nt, fu, puncte):
+    # ce se oglindește în aur: o lumină care scade de sus în jos (puncte: înălțimea de la -1 la 1, culoarea)
+    co = nod(nt, 'ShaderNodeTexCoord'); se = nod(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(co.outputs['Generated'], se.inputs[0])
+    r = rampa(nt, [((h + 1) / 2, c) for h, c in puncte]); nt.links.new(mat_calc(nt, 'MULTIPLY_ADD', se.outputs[2], 0.5, 0.5), r.inputs[0])
+    nt.links.new(r.outputs[0], fu.inputs[0])
+
+def randeaza(iesire, lat, inalt, esant, latime_scena, ambient=0.14, transparent=False, oglinda=None):
     w = bpy.data.worlds.new('w'); SC.world = w; w.use_nodes = True
     fu = w.node_tree.nodes['Background']; fu.inputs[0].default_value = (0.55, 0.40, 0.28, 1); fu.inputs[1].default_value = ambient
+    if oglinda: cer(w.node_tree, fu, oglinda)
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); COL.objects.link(co); SC.camera = co
     D = 230; co.location = V(0, 0, D); co.rotation_euler = (math.pi / 2, 0, 0)
     cam.sensor_fit = 'HORIZONTAL'; cam.sensor_width = 36; cam.lens = 36 * D / latime_scena; cam.clip_end = 1000

@@ -6,35 +6,36 @@ const NODE = typeof module === 'object' && !!module.exports;
 
 // Fiecare jucător își alege un animal. Toate au o poveste în Biblie.
 const ANIMALE = [
-  { id: 'magarita', e: '🫏', alt: '🐴', nume: 'Măgărița lui Balaam', poveste: 'A văzut îngerul înaintea stăpânului ei și a vorbit cu glas omenesc.', ref: 'Numeri 22' },
-  { id: 'corb', e: '🐦', nume: 'Corbul lui Ilie', poveste: 'Îi aducea profetului pâine și carne, dimineața și seara.', ref: '1 Împărați 17' },
-  { id: 'cocos', e: '🐓', nume: 'Cocoșul lui Petru', poveste: 'A cântat exact atunci când spusese Isus.', ref: 'Luca 22' },
-  { id: 'porumbel', e: '🕊️', nume: 'Porumbelul lui Noe', poveste: 'S-a întors la corabie cu o frunză de măslin în cioc.', ref: 'Geneza 8' },
-  { id: 'leu', e: '🦁', nume: 'Leul lui Daniel', poveste: 'Dumnezeu i-a închis gura, iar Daniel a ieșit din groapă fără nicio rană.', ref: 'Daniel 6' },
-  { id: 'furnica', e: '🐜', nume: 'Furnica din Proverbe', poveste: 'Fără să aibă căpetenie, își strânge vara hrana pentru iarnă.', ref: 'Proverbe 6' },
-  { id: 'camila', e: '🐪', nume: 'Cămila din urechea acului', poveste: 'Isus a spus că ea trece mai ușor prin urechea acului decât intră un bogat în Împărăția lui Dumnezeu.', ref: 'Matei 19' },
-  { id: 'vultur', e: '🦅', nume: 'Vulturul din Isaia', poveste: 'Cei ce se încred în Domnul zboară ca vulturii.', ref: 'Isaia 40' },
-  { id: 'oaie', e: '🐑', nume: 'Oaia pierdută', poveste: 'Păstorul a lăsat nouăzeci și nouă de oi ca s-o caute numai pe ea.', ref: 'Luca 15' },
-  { id: 'berbec', e: '🐏', nume: 'Berbecul lui Avraam', poveste: 'Era prins cu coarnele într-un tufiș, exact când trebuia.', ref: 'Geneza 22' },
-  { id: 'peste', e: '🐟', nume: 'Peștele lui Iona', poveste: 'L-a găzduit pe Iona trei zile și trei nopți, apoi l-a lăsat pe uscat.', ref: 'Iona 1–2' },
-  { id: 'cal', e: '🐎', nume: 'Calul de foc', poveste: 'Un car de foc și cai de foc l-au despărțit pe Ilie de Elisei.', ref: '2 Împărați 2' },
-  { id: 'cerb', e: '🦌', nume: 'Cerbul din Psalmi', poveste: 'Cum dorește el izvoarele de apă, așa Îl dorește sufletul pe Dumnezeu.', ref: 'Psalmul 42' },
-  { id: 'albina', e: '🐝', nume: 'Albinele lui Samson', poveste: 'Samson a găsit la ele miere și a făcut din asta o ghicitoare.', ref: 'Judecători 14' },
-  { id: 'ied', e: '🐐', nume: 'Iedul din Isaia', poveste: 'În împărăția păcii, pardosul se va culca lângă el.', ref: 'Isaia 11' },
-  { id: 'behemot', e: '🦛', nume: 'Behemotul din Iov', poveste: 'Dumnezeu i-a arătat lui Iov cât de puternică e făptura aceasta.', ref: 'Iov 40' },
+  { id: 'magarita', nume: 'Măgărița lui Balaam', poveste: 'A văzut îngerul înaintea stăpânului ei și a vorbit cu glas omenesc.', ref: 'Numeri 22' },
+  { id: 'corb', nume: 'Corbul lui Ilie', poveste: 'Îi aducea profetului pâine și carne, dimineața și seara.', ref: '1 Împărați 17' },
+  { id: 'cocos', nume: 'Cocoșul lui Petru', poveste: 'A cântat exact atunci când spusese Isus.', ref: 'Luca 22' },
+  { id: 'porumbel', nume: 'Porumbelul lui Noe', poveste: 'S-a întors la corabie cu o frunză de măslin în cioc.', ref: 'Geneza 8' },
+  { id: 'leu', nume: 'Leul lui Daniel', poveste: 'Dumnezeu i-a închis gura, iar Daniel a ieșit din groapă fără nicio rană.', ref: 'Daniel 6' },
+  { id: 'furnica', nume: 'Furnica din Proverbe', poveste: 'Fără să aibă căpetenie, își strânge vara hrana pentru iarnă.', ref: 'Proverbe 6' },
+  { id: 'camila', nume: 'Cămila din urechea acului', poveste: 'Isus a spus că ea trece mai ușor prin urechea acului decât intră un bogat în Împărăția lui Dumnezeu.', ref: 'Matei 19' },
+  { id: 'vultur', nume: 'Vulturul din Isaia', poveste: 'Cei ce se încred în Domnul zboară ca vulturii.', ref: 'Isaia 40' },
+  { id: 'oaie', nume: 'Oaia pierdută', poveste: 'Păstorul a lăsat nouăzeci și nouă de oi ca s-o caute numai pe ea.', ref: 'Luca 15' },
+  { id: 'berbec', nume: 'Berbecul lui Avraam', poveste: 'Era prins cu coarnele într-un tufiș, exact când trebuia.', ref: 'Geneza 22' },
+  { id: 'peste', nume: 'Peștele lui Iona', poveste: 'L-a găzduit pe Iona trei zile și trei nopți, apoi l-a lăsat pe uscat.', ref: 'Iona 1–2' },
+  { id: 'cal', nume: 'Calul de foc', poveste: 'Un car de foc și cai de foc l-au despărțit pe Ilie de Elisei.', ref: '2 Împărați 2' },
+  { id: 'cerb', nume: 'Cerbul din Psalmi', poveste: 'Cum dorește el izvoarele de apă, așa Îl dorește sufletul pe Dumnezeu.', ref: 'Psalmul 42' },
+  { id: 'albina', nume: 'Albinele lui Samson', poveste: 'Samson a găsit la ele miere și a făcut din asta o ghicitoare.', ref: 'Judecători 14' },
+  { id: 'ied', nume: 'Iedul din Isaia', poveste: 'În împărăția păcii, pardosul se va culca lângă el.', ref: 'Isaia 11' },
+  { id: 'behemot', nume: 'Behemotul din Iov', poveste: 'Dumnezeu i-a arătat lui Iov cât de puternică e făptura aceasta.', ref: 'Iov 40' },
 ];
 
-// Breslele: numele, culoarea și stema (desenată în 24×24, cu alb).
+// Breslele: numele și culoarea. Blazoanele sunt desenate (public/arta/blazoane/<numărul>.webp), pe câmpuri mai închise;
+// aici culorile sunt mai deschise, ca să se vadă și pe peretele albastru al sălii.
 const BRESLE = [
-  { nume: 'Pescarii', culoare: '#2f78b5', stema: '<path d="M2 12q7-8 14 0l6-5v10l-6-5q-7 8-14 0Z"/>' },
-  { nume: 'Păstorii', culoare: '#4f8a45', stema: '<path d="M10 22V9a4 4 0 1 1 8 0v2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' },
-  { nume: 'Zidarii', culoare: '#b4532f', stema: '<path d="M2 5h9v6H2zM13 5h9v6h-9zM7 13h10v6H7zM2 13h3v6H2zM19 13h3v6h-3z"/>' },
-  { nume: 'Corăbierii', culoare: '#7a55ad', stema: '<path d="M2 16h20l-3 5H5zM11 2h2v13h-2zM14 4q7 4 7 10h-7zM10 6q-5 3-6 8h6z"/>' },
-  { nume: 'Semănătorii', culoare: '#a97a10', stema: '<path d="M11 22V8h2v14zM12 1q4 3 0 8-4-5 0-8ZM5 6q6 0 6 6-6 0-6-6ZM19 6q-6 0-6 6 6 0 6-6ZM5 13q6 0 6 6-6 0-6-6ZM19 13q-6 0-6 6 6 0 6-6Z"/>' },
-  { nume: 'Olarii', culoare: '#1d8379', stema: '<path d="M8 2h8v2.500q-1.500 1-1.500 3 5.500 2 5.500 7.500 0 4.500-4 7H8q-4-2.500-4-7 0-5.500 5.500-7.500 0-2-1.500-3Z"/>' },
+  { nume: 'Pescarii', culoare: '#3a72d8' },
+  { nume: 'Păstorii', culoare: '#5a9a34' },
+  { nume: 'Zidarii', culoare: '#cc3f2a' },
+  { nume: 'Corăbierii', culoare: '#8b49b8' },
+  { nume: 'Semănătorii', culoare: '#e2a423' },
+  { nume: 'Olarii', culoare: '#1c9488' },
 ];
-// Când fiecare joacă singur, are culoarea lui (cel mult șapte jucători).
-const CULORI_SINGUR = ['#2f78b5', '#4f8a45', '#b4532f', '#7a55ad', '#a97a10', '#1d8379', '#b03a6a'];
+// Când fiecare joacă singur, are culoarea lui (cel mult șapte jucători) și animalul lui pe scut.
+const CULORI_SINGUR = ['#3a72d8', '#5a9a34', '#cc3f2a', '#8b49b8', '#e2a423', '#1c9488', '#c64a80'];
 
 // Culorile vitraliului: echipa de pe scenă alege una, care se potrivește cu cartea ei.
 const CULORI = { 'roșu': '#d93a34', portocaliu: '#f0842c', galben: '#f5c842', verde: '#43a35f', albastru: '#3f86dc', violet: '#9159d0', alb: '#f3ecdc', negru: '#3a3247' };
@@ -54,11 +55,11 @@ const CUVINTE = {
 
 // Sunetele dintre care alege al patrulea om din echipă. Se aud în boxele ecranului mare (vezi public/sunet.js).
 const SUNETE = [
-  { id: 'apa', e: '🌊', nume: 'Valuri' }, { id: 'vant', e: '💨', nume: 'Vânt' }, { id: 'tunet', e: '⚡', nume: 'Tunet' },
-  { id: 'foc', e: '🔥', nume: 'Foc' }, { id: 'pasari', e: '🐦', nume: 'Păsări' }, { id: 'raget', e: '🦁', nume: 'Răget' },
-  { id: 'pasi', e: '👣', nume: 'Pași' }, { id: 'galop', e: '🐎', nume: 'Galop' }, { id: 'ciocan', e: '🔨', nume: 'Ciocan' },
-  { id: 'toba', e: '🥁', nume: 'Tobă' }, { id: 'trambita', e: '🎺', nume: 'Trâmbiță' }, { id: 'clopot', e: '🔔', nume: 'Clopot' },
-  { id: 'minune', e: '✨', nume: 'Minune' }, { id: 'bani', e: '💰', nume: 'Monede' }, { id: 'sforait', e: '😴', nume: 'Sforăit' },
+  { id: 'apa', nume: 'Valuri' }, { id: 'vant', nume: 'Vânt' }, { id: 'tunet', nume: 'Tunet' },
+  { id: 'foc', nume: 'Foc' }, { id: 'pasari', nume: 'Păsări' }, { id: 'raget', nume: 'Răget' },
+  { id: 'pasi', nume: 'Pași' }, { id: 'galop', nume: 'Galop' }, { id: 'ciocan', nume: 'Ciocan' },
+  { id: 'toba', nume: 'Tobă' }, { id: 'trambita', nume: 'Trâmbiță' }, { id: 'clopot', nume: 'Clopot' },
+  { id: 'minune', nume: 'Minune' }, { id: 'bani', nume: 'Monede' }, { id: 'sforait', nume: 'Sforăit' },
 ];
 // La ce sunete se gândesc jucătorii de probă, după motivele cărții.
 const MOTIV_SUNET = {
@@ -74,6 +75,18 @@ const MIME = {
   toarna: 'toarnă dintr-un ulcior', asculta: 'ascultă, cu mâna la ureche', scrie: 'scrie în aer', danseaza: 'dansează', inoata: 'înoată', imbratiseaza: 'îmbrățișează pe cineva', pescuieste: 'pescuiește', impinge: 'împinge ceva greu',
   incoroneaza: 'își pune o coroană', seinchina: 'se înclină adânc', stoarce: 'stoarce ceva ud', canta: 'cântă la harpă', framanta: 'frământă lut', ofera: 'întinde un dar', imparte: 'împarte tuturor', seamana: 'aruncă semințe',
   rupe: 'rupe niște lanțuri', numara: 'numără ceva de pe cer', rade: 'râde', inapoi: 'se dă înapoi, speriat', leagana: 'leagănă un copil', sare: 'sare ca o broască', cade: 'se împiedică și cade',
+  ascunde: 'se ascunde, cu ochii mari', liniste: 'ține degetul la buze', stramba: 'face o strâmbătură acră',
+  dirijeaza: 'dirijează un cor', loveste: 'lovește cu ciocanul', casca: 'cască de somn', sus: 'se uită în sus, cu gura căscată',
+  spala: 'freacă ceva cu peria', scufunda: 'se scufundă, ținându-se de nas', miroase: 'miroase ceva', bea: 'bea din palmă',
+  tese: 'țese la război', taie: 'taie cu foarfeca', stranuta: 'strănută', schiop: 'sare într-un picior', palme: 'bate din palme',
+  mangaie: 'mângâie o blană', falca: 'se ține de falcă', cap: 'cară ceva pe cap', cantareste: 'cântărește ceva în mâini',
+  calareste: 'călărește', brate: 'ține brațele sus, obosit', aluneca: 'se dă pe derdeluș', nemiscat: 'stă nemișcat ca o statuie',
+  bosumflat: 'stă bosumflat, cu brațele încrucișate', bandajeaza: 'bandajează o rană', intoarce: 'întoarce o clătită în tigaie',
+  apleaca: 'se apleacă într-o parte, ca un turn strâmb', incalzeste: 'își încălzește mâinile la foc', presara: 'presară un praf de sare',
+  coase: 'coase cu acul', umfla: 'se umflă, gata să plesnească', secera: 'seceră grâul', piaptana: 'își piaptănă părul',
+  scutura: 'scutură ceva de pe mână', atinge: 'atinge ceva cu vârful degetului', freaca: 'se freacă la ochi',
+  umar: 'merge înainte, dar se uită peste umăr', tava: 'duce o tavă plină', tremura: 'tremură de frig', citeste: 'citește dintr-o carte',
+  asteapta: 'așteaptă și tot așteaptă',
 };
 const MOTIV_MIMA = {
   apa: 'vasleste', asteptare: 'asculta', casa: 'cutie', drum: 'paseste', cer: 'numara', impreuna: 'imbratiseaza', greu: 'impinge', ciudat: 'danseaza', caldura: 'sufla', noapte: 'orbit', odihna: 'doarme', lumina: 'lumina',

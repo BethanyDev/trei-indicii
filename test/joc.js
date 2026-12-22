@@ -122,7 +122,12 @@ function verificaSecretele(joc) {
   }
   const v = joc.vedereEcran(), e = curat(v);
   verifica(e.length < 24000, `starea ecranului are ${e.length} de litere`);
-  if (pana && sc.carte) verifica(!are(e, sc.carte), `ecranul primește cartea adevărată înainte de vreme (${s.faza})`);
+  if (v.momeala) { // desenele de adus dinainte: cartea adevărată e printre ele, dar nimic nu o arată
+    const l = v.momeala.deAdus;
+    verifica(l.length >= 11 && l.includes(sc.carte) && l.join() === l.slice().sort().join() && new Set(l).size === l.length, `cărțile de adus dinainte: ${l.length}`);
+    delete v.momeala.deAdus;
+  }
+  if (pana && sc.carte) verifica(!are(curat(v), sc.carte), `ecranul primește cartea adevărată înainte de vreme (${s.faza})`);
   if (s.faza === 'culise') verifica(v.scena.dat === undefined, 'ecranul arată indiciile înainte de vreme');
   if (s.faza === 'vot') verifica(!e.includes('"real"') && !e.includes('"ale"') && !e.includes('"voturi"'), 'ecranul știe răspunsul înainte de vreme');
   verifica(!e.includes('"token"') && !e.includes('"limpede"'), 'ecranul primește ce nu-i trebuie');

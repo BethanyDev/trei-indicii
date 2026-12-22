@@ -1,64 +1,74 @@
 # Atelierul
 
-De aici ies imaginile jocului. Altarul și rama telefonului sunt sculptate din cod, în Blender. Cărțile le desenează un model plătit (GPT Image 2.6, prin fal.ai), după scenele scrise în `carti/`. Deocamdată e doar **mostra** stilului: în joc nu intră nimic de aici până nu e aprobat.
+De aici ies imaginile jocului. Altarul, sala, vitraliile, rama cărților, rama telefonului și scuturile de aur sunt sculptate din cod, în Blender. Cărțile, animalele, semnele și pictura de pe blazoane le desenează un model plătit (GPT Image 2.6, prin fal.ai), după scenele scrise aici.
 
-Trebuie Blender 5 și Google Chrome. Se lucrează în `atelier/lucru/`, care nu intră în GitHub.
+Trebuie Blender 5, ImageMagick 7 și Node.js. Se lucrează în `atelier/lucru/`, care nu intră în GitHub. În joc ajung doar imaginile mici din `public/arta/`.
 
-| Fișier | Ce face |
-|---|---|
-| `carti/*.txt` | ideile: scenele celor 114 cărți din joc (`0-…`) și 322 de cărți noi, cu titlu, loc, culori, mimă, motive și poveste |
-| `carti.js` | citește ideile |
-| `mime-noi.js` | ce e de mimat la cărțile noi și nu există încă în joc |
-| `verifica.js` | caută greșeli în idei: titluri folosite de două ori, culori care nu sunt în scenă, texte prea lungi |
-| `stil.js` | rețeta de desen: stilul și compoziția, aceleași pentru toate cărțile |
-| `deseneaza.js` | desenează cărțile; **fiecare desen costă bani** |
-| `neted.py` | ultimul pas al unei cărți: scoate boabele și petele, păstrează tușul; îl pornește `deseneaza.js` |
-| `unelte.py` | materiale, muluri, arce gotice, frunze, lumină, randare |
-| `altar.py` | altarul aurit de pe ecranul mare; numărul de nișe se alege |
-| `telefon.py` | rama aurită a telefonului |
-| `mostra.js` | pune cărțile și textele peste cadre, ca să se vadă un ecran întreg |
-| `mostra-ecran.webp`, `mostra-telefon.webp` | cum arată mostra acum; după ele se potrivește tot ce urmează |
+## Drumul unei cărți
 
-## Cărțile
+1. **Ideea** se scrie în `carti/*.txt`: titlul, locul, culorile, mima, motivele, povestea, ce se vede și scena, în engleză.
+2. `node atelier/verifica.js` caută greșeli: titluri folosite de două ori, culori care nu sunt în scenă, texte prea lungi.
+3. `node atelier/deseneaza.js` spune ce mai e de desenat și cam cât costă. Cu `--da leu gaina` desenează cărțile numite.
+4. **Te uiți la desen, mare.** Modelul greșește cam la o carte din cincisprezece: o mână în plus, un om fără picioare, un loc care nu se potrivește cu povestea.
+5. Ce se poate scoate, se scoate gratuit cu `retus.py`. Ce trebuie desenat din nou, doar în locul acela, se cere cu `repara.js`.
+6. `node atelier/duce.js` duce totul în joc, apoi `npm test`.
 
-Ce mai e de desenat și cam cât costă. Nu cheltuie nimic:
+Cheia fal.ai se ia din `FAL_KEY` ori din fișierul numit în `CHEIE_FAL`; nu se scrie nicăieri în proiect. Un desen costă cam 0,105 $ și ține cam un minut. `--plafon 50` spune la câți dolari, adunați de la început, se oprește. Pornit din nou, reia de unde a rămas. Ca să refaci o carte de la zero, mută-i desenul din `lucru/carti/`.
 
 ```bash
 node atelier/deseneaza.js
 ```
 
-Desenează două cărți anume. Cheia fal.ai se ia din `FAL_KEY` ori din fișierul numit în `CHEIE_FAL`; nu se scrie nicăieri în proiect:
-
 ```bash
-node atelier/deseneaza.js --da leu gaina
+blender -b --factory-startup -P atelier/retus.py -- soareapune
 ```
 
-`--da --toate` desenează tot ce lipsește, `--plafon 50` spune la câți dolari se oprește, iar `--odata 6` câte desenează deodată. Un desen costă cam 0,105 $ și ține cam un minut. Dacă se oprește, pornit din nou reia de unde a rămas. Ca să refaci o carte, șterge-i desenul din `lucru/carti/`.
+```bash
+node atelier/repara.js
+```
+
+```bash
+node atelier/duce.js
+```
+
+O carte cu `"afara": true` în `reparatii.json` nu intră în joc cât așteaptă reparația. Acum sunt scrise 436 de idei. În joc sunt 432 de cărți; `lacrimi` și `oglinda` așteaptă reparația, iar `pietrepovesti` și `ostirea` așteaptă desenul.
 
 Ca să nu se repete nicio carte într-un meci de 20 de oameni (5 echipe) trebuie 115 cărți pentru o rundă, 230 pentru două și 345 pentru trei. Cel mai mult cere jocul fără echipe, în 7: 462 pentru două runde.
 
-Când o carte are desen și intră în joc, îi trebuie: imaginea (webp, cam 720×1080, plus una mică pentru telefon), locul ei în `carti.js`, cărțile care îi seamănă în `surori.js` și, dacă e nou, felul de mimat în `MIME` din `continut.js`.
+## Sculpturile
 
-## Cadrele
-
-```bash
-blender -b --factory-startup -P atelier/altar.py -- atelier/lucru/altar.png 1920 96 5
-```
+`cadre.sh` randează tot ce lipsește, în mărimea finală. Ca să refaci una, șterge-i PNG-ul din `lucru/` și pornește-l din nou.
 
 ```bash
-blender -b --factory-startup -P atelier/telefon.py -- atelier/lucru/telefon.png 780 96
+zsh atelier/cadre.sh
 ```
 
-```bash
-node atelier/mostra.js
-```
+## Fișierele
 
-De potrivit când intră în joc: la 4 cărți, cartea acoperă traforul; la 6 și 7, rămâne loc gol deasupra cărților.
+| Fișier | Ce face |
+|---|---|
+| `carti/*.txt`, `carti.js` | ideile și cititorul lor |
+| `verifica.js` | caută greșeli în idei |
+| `stil.js` | rețeta de desen: stilul și compoziția, aceleași pentru toate cărțile |
+| `deseneaza.js` | desenează cărțile; **costă bani** |
+| `retus.py`, `retusuri.json` | scoate un detaliu greșit: umple locul cu restul aceleiași cărți; gratuit |
+| `repara.js`, `reparatii.json` | cere modelului să schimbe doar locul arătat; **costă bani** |
+| `blazoane.js`, `blazon.py`, `blazon.sh` | semnul fiecărei echipe (**costă bani**), scutul de aur și cele două puse împreună |
+| `semne.js`, `semne.py` | animalele, sunetele, semnele mici, sala din culise și dosul cărților (**costă bani**); planșele se taie apoi în bucăți |
+| `fal.js` | un desen prin fal.ai, cu socoteala banilor; îl folosesc celelalte |
+| `neted.py`, `neted.js` | scot boabele și petele, păstrează tușul; le pornește `duce.js` |
+| `duce.js` | face imaginile mici din `public/arta/` și scrie `carti.js` și `surori.js` din joc |
+| `culori.js` | măsoară ce culori se văd cu adevărat în desen; după ele se dă indiciul de culoare |
+| `surori.js` | caută pentru fiecare carte altele care îi seamănă, bune de pus lângă ea |
+| `cadre.sh` | randează sculpturile |
+| `unelte.py` | materiale, muluri, arce gotice, frunze, lumină, randare |
+| `altar.py`, `sala.py`, `rama.py`, `telefon.py`, `piese.py` | altarul cu 5, 6 sau 7 nișe; sala; rama cărții; rama telefonului; vitraliile, sfeșnicul, chenarul și butonul |
 
 ## Ce rămâne în `lucru/`
 
-- `carti/`: desenele așa cum au venit de la fal.ai. Sunt plătite, deci nu se șterg.
-- `gata/`: aceleași desene, netezite. Se refac din `carti/` cu `neted.py`.
-- `incercari/`: aceleași scene desenate cu alte modele, ca să alegem rețeta. Nu le citește nimic, dar sunt plătite, deci se întreabă înainte să fie șterse.
+- `carti/`, `blazoane/`, `semne/`: desenele așa cum au venit de la fal.ai. Sunt plătite, deci nu se șterg.
+- `incercari/`: desene plătite care n-au fost alese și originalele de dinainte de retuș (`-neretusat`) ori de reparație (`-nereparat`, `-raspuns`). Uneltele le citesc; se întreabă înainte să fie șterse.
 - `model/` și `poze/`: decupajele după care se ia stilul și imaginile întregi din care sunt tăiate. Nu sunt ale noastre: nu ajung în GitHub, pe site sau pe vreo pagină.
-- restul (`altar.png`, `telefon.png`, `ecran.html`, `telefon.html`) se reface cu comenzile de mai sus.
+- `cheltuieli.csv`: cât s-a cheltuit, desen cu desen.
+- sculpturile (`altar-5.png`, `sala.png` …): se refac cu `cadre.sh`.
+- `gata/` și `semne/gata/`: copiile netezite. `duce.js` le face singur când are nevoie, deci se pot șterge oricând.

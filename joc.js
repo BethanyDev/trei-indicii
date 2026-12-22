@@ -53,8 +53,8 @@ const ROLURI = {
 };
 const roluriPentru = n => ROLURI[Math.min(4, n)].concat(Array.from({ length: Math.max(0, n - 4) }, () => ['mima']));
 
-// Desene fără oameni, animale ori mișcare: cel mult una din cele trei cărți oferite celui care mimează.
-const GRELE = new Set('lampa toiag lana ulcioare topor norul roti prag mere lacrimi stalp steaua usa nunta abur cetatea curcubeu funia zapada paineape treifire inima cetatemunte poarta tunica candele scanteia ancora trepte snopi'.split(' '));
+// Desene la care e greu de găsit ce să mimezi: cel mult unul din cele trei cărți oferite celui care mimează.
+const GRELE = new Set('roti cetatemunte straja randunica picaturagaleata harpesalcii curcubeu norul steaua zeunecunoscut'.split(' '));
 
 class EroareJoc extends Error {}
 
@@ -851,7 +851,9 @@ class Joc extends Emitator {
     };
     if (s.faza === 'tutorial') v.tutorial = { ...this.tutorialPublic(), voturi: s.tutorial.voturi };
     if (sc) v.scena = { ...this.scenaPublica(), strigare: sc.strigare };
-    if (s.faza === 'momeala') v.momeala = { cate: s.momeli.cate, echipe: Object.keys(s.momeli.echipe).map(nr => ({ nr: Number(nr), ...this.auAles(nr) })) };
+    if (s.faza === 'momeala') v.momeala = { cate: s.momeli.cate, echipe: Object.keys(s.momeli.echipe).map(nr => ({ nr: Number(nr), ...this.auAles(nr) })),
+      // toate cărțile dintre care vor ieși cele de la vot, în ordine alfabetică: ecranul aduce desenele dinainte, fără să știe care e cea adevărată
+      deAdus: [sc.carte, ...s.momeli.casa, ...[].concat(...Object.values(s.momeli.echipe).map(m => m.carti))].sort() };
     if (m) {
       v.masa = { carti: m.carti.map(x => x.carte) };
       if (s.faza === 'vot') v.masa.echipe = this.celelalte().map(e => ({ nr: e.nr, ...this.auVotat(e.nr) }));

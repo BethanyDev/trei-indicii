@@ -41,6 +41,8 @@ const FISIERE = {
   '/continut.js': ['continut.js', JS],
   '/carti.js': ['carti.js', JS],
 };
+// Imaginile: doar fișierele .webp din public/arta, cu nume simple (litere, cifre, liniuțe), și semnul din browser.
+const ARTA = /^\/arta\/(?:(?:[a-z0-9-]+\/){0,2}[a-z0-9-]+\.webp|icoana\.png)$/;
 
 const eLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 const cheieBuna = c => typeof c === 'string' && c.length === CHEIE_GAZDA.length &&
@@ -129,6 +131,13 @@ async function trateaza(req, res) {
     const [fisier, tip] = FISIERE[cale];
     res.writeHead(200, { 'Content-Type': tip, 'Cache-Control': 'no-cache' });
     return fs.createReadStream(path.join(__dirname, fisier)).pipe(res);
+  }
+  if (req.method === 'GET' && ARTA.test(cale)) {
+    return fs.readFile(path.join(__dirname, 'public', cale), (e, date) => {
+      if (e) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'image/' + path.extname(cale).slice(1), 'Cache-Control': 'max-age=600' }); // ca pe site; altfel telefoanele le-ar cere la fiecare fază
+      res.end(date);
+    });
   }
   if (req.method === 'GET' && cale === '/qr.svg') {
     res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-cache' });

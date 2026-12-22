@@ -6,6 +6,8 @@
 if (LEGATURA.rol() !== 'telefon') return;
 const app = document.getElementById('aplicatie');
 document.body.className = 'telefon';
+document.body.appendChild(h('div', { class: 'umbra' }));
+document.body.appendChild(h('div', { class: 'rama-tel' })); // rama sculptată stă pe loc, iar pagina curge pe sub ea
 const HEXURI = SCENA.HEXURI, NUME_CULORI = Object.keys(CULORI);
 const { PILDE, INCALZIRI, PAS, PUNCTE_LA } = TREI.continut;
 
@@ -26,6 +28,7 @@ async function porneste() {
   if (info.faraCod) { formularCod(); return; }
   if (ses && (ses.camera || null) !== (LEGATURA.camera || null)) ses = null; // sesiune din alt joc
   if (ses) conecteaza(); else formular();
+  setTimeout(() => adu(['ferestre/mici/stins', 'rama-mica'].concat(SCENA.FERESTRE.map(c => 'ferestre/mici/' + c))), 3000);
   requestAnimationFrame(function bucla(t) {
     if (cap) cap.cadru();
     if (f && f.cadru) f.cadru(t);
@@ -52,12 +55,12 @@ function formular(mesaj) {
   f = null;
   cap = null;
   cheia = '';
-  document.body.classList.remove('in-joc', 'privesc', 'lampa');
-  document.body.style.backgroundColor = '';
+  document.body.classList.remove('in-joc', 'privesc', 'cu-timp');
+  lampa(null);
   let animal = null;
   const nume = h('input', { type: 'text', maxlength: '16', placeholder: 'Numele tău', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done' });
   const detalii = h('p', { class: 'detalii' }, 'Fiecare animal are o poveste.');
-  const grila = h('div', { class: 'animale' }, ANIMALE.map(a => h('button', { type: 'button', class: 'animal', 'data-id': a.id, onclick: () => alege(a.id) }, h('span', { class: 'emo' }, desenAnimal(a.id)), h('span', {}, a.nume.split(' ')[0]))));
+  const grila = h('div', { class: 'animale' }, ANIMALE.map(a => h('button', { type: 'button', class: 'animal', 'data-id': a.id, onclick: () => alege(a.id) }, desenAnimal(a.id), h('span', {}, a.nume.split(' ')[0]))));
   const alege = id => {
     const a = ANIMAL[id];
     if (!a) return;
@@ -133,7 +136,7 @@ function laStare(nou) {
   stinge();
 }
 // Telefonul se face în culoarea scenei (ori la loc, cu null).
-function lampa(c) { document.body.classList.toggle('lampa', c !== null); document.body.style.backgroundColor = c === null ? '' : HEXURI[c]; }
+function lampa(c) { document.body.classList.toggle('lampa', c !== null); document.body.style.setProperty('--in', c === null ? '' : HEXURI[c]); }
 // Telefonul se stinge când povestea e pe ecranul mare.
 function stinge() { document.body.classList.toggle('privesc', v.faza !== 'tabara' && !f.treaba); }
 // Browserul nu lasă telefonul să vibreze până nu l-a atins cineva.
@@ -169,15 +172,17 @@ function bloc(construieste) {
   return { el, arata(cheie, ...a) { if (cheie === k) return; k = cheie; pune(el, construieste(...a)); } };
 }
 
-// ——— sus: echipa, numele, punctele și lumânarea ———
+// ——— sus, în arc: scutul echipei, numele și punctele; jos, cât timp mai e ———
 function antet() {
   const e = v.echipa, b = v.eu.breasla;
-  const secunde = h('b', { class: 'secunde' }), dunga = h('i'), puncte = h('span', { class: 'puncte' });
+  const secunde = h('b'), dunga = h('i'), puncte = h('span');
   const cuTimp = ['momeala', 'vot', 'chemare'].includes(v.faza) || (!!v.peScena && ['culise', 'mima'].includes(v.faza));
-  const el = h('header', { class: 'antet', style: '--b:' + culoareaMea() },
-    e ? pavaza({ ...e, animal: v.eu.animal }) : b !== null ? pavaza({ breasla: b, culoare: BRESLE[b].culoare }) : om(v.eu, culoareaMea()),
-    h('div', {}, h('b', {}, v.eu.nume), h('span', {}, e && e.breasla !== null ? e.nume : !e && b !== null ? BRESLE[b].nume : 'joci pentru tine')),
-    e ? puncte : null, secunde, cuTimp ? h('div', { class: 'timp' }, dunga) : null);
+  document.body.classList.toggle('cu-timp', cuTimp);
+  const echipaMea = e && e.breasla !== null ? e.nume : !e && b !== null ? BRESLE[b].nume : null, punct = () => h('i', {}, '·');
+  const el = h('header', { class: 'antet' },
+    h('div', { class: 'scutul' }, e ? pavaza({ ...e, animal: v.eu.animal }) : b !== null ? pavaza({ breasla: b }) : om(v.eu, culoareaMea())),
+    h('p', { class: 'cine-sunt' }, h('b', {}, v.eu.nume), echipaMea ? [punct(), h('span', {}, echipaMea)] : null, e ? [punct(), puncte] : null),
+    cuTimp ? h('div', { class: 'timp' }, h('div', {}, dunga), secunde) : null);
   let scris = null;
   return {
     el,
@@ -210,7 +215,9 @@ function mareste(ids, i, buton, litera) {
   const loc = h('div', { class: 'carte-foaie' }), jos = h('div', { class: 'jos' });
   const arata = k => {
     i = (k + ids.length) % ids.length;
-    pune(loc, carte(ids[i], litera ? litera(i) : null));
+    const c = carte(ids[i], litera ? litera(i) : null, 'mari', true);
+    c.firstChild.style.background = `url(${ARTA}carti/mici/${ids[i]}.webp) 0 0/100% 100%`; // până vine desenul mare
+    pune(loc, c);
     const b = buton ? buton(ids[i], i) : null;
     pune(jos, b ? h('button', { type: 'button', class: 'mare', disabled: b.oprit, onclick: async e => { if (await b.f(e.currentTarget)) inchideFoaia(); } }, b.text) : null);
   };
@@ -253,8 +260,8 @@ const multi = () => v.scena.mima.length > 1;
 const am = t => !!v.rol && v.rol.includes(t);
 const toanaMimei = () => (v.scena.toana && v.scena.toana.la === 'mima' ? v.scena.toana : null);
 // Indiciile echipei de pe scenă, pe scurt: vitraliul în culoarea aleasă, cuvântul și, dacă e, sunetul.
-const sunetul = k => [h('i', { class: 'emo' }, SUNETE[k].e), ' ', SUNETE[k].nume.toLowerCase()];
-const amintire = (d, mima) => h('div', { class: 'amintire' }, SCENA.vitraliu(d.culoare.v), h('div', {}, h('b', {}, '„' + d.cuvant.v + '”'), h('span', {}, NUME_CULORI[d.culoare.v], d.sunet ? [' · ', sunetul(d.sunet.v)] : null, mima ? ' · ' + mima : null)));
+const sunetul = k => [desenSunet(k), ' ', SUNETE[k].nume.toLowerCase()];
+const amintire = (d, mima) => h('div', { class: 'amintire' }, SCENA.vitraliu(d.culoare.v, '', true), h('div', {}, h('b', {}, '„' + d.cuvant.v + '”'), h('span', {}, NUME_CULORI[d.culoare.v], d.sunet ? [' · ', sunetul(d.sunet.v)] : null, mima ? ' · ' + mima : null)));
 
 // apasă pe loc, la atingere; tastatura merge și ea
 function clapa(o, f1, ...copii) {
@@ -265,13 +272,13 @@ function clapa(o, f1, ...copii) {
 // ——— uneltele de pe scenă: culoarea, cuvântul și sunetul. Fiecare se poate schimba cât mai e timp ———
 const UNELTE = {
   culoare() {
-    const l = NUME_CULORI.map((c, i) => h('button', { type: 'button', style: '--c:' + HEXURI[i], onclick: () => alege(i) }, h('span', {}, c)));
+    const l = NUME_CULORI.map((c, i) => h('button', { type: 'button', onclick: () => alege(i) }, SCENA.vitraliu(i, '', true), h('span', {}, c)));
     const arata = k => l.forEach((b, i) => b.classList.toggle('ales', i === k));
     const alege = async i => { arata(i); vibreaza(12); if (!await fa('culoare', { c: i })) arata(v.dat && v.dat.culoare ? v.dat.culoare.v : null); };
     return { el: h('div', { class: 'culori' }, l), arata: x => arata(x ? x.v : null) };
   },
   sunet() {
-    const l = SUNETE.map((s, k) => h('button', { type: 'button', onclick: () => alege(k) }, h('i', { class: 'emo' }, s.e), h('span', {}, s.nume)));
+    const l = SUNETE.map((s, k) => h('button', { type: 'button', onclick: () => alege(k) }, desenSunet(k), h('span', {}, s.nume)));
     const arata = k => l.forEach((b, i) => b.classList.toggle('ales', i === k));
     const alege = async k => { arata(k); vibreaza(12); if (!await fa('sunet', { k })) arata(v.dat && v.dat.sunet ? v.dat.sunet.v : null); };
     return { el: h('div', { class: 'sunete' }, l), arata: x => arata(x ? x.v : null) };
@@ -297,7 +304,7 @@ const FAZE = {
   tabara() {
     const unde = bloc(() => [h('h2', {}, v.bresle ? ['Ești la ', BRESLE[v.eu.breasla].nume.slice(0, -1)] : 'Ești în tabără'),
       h('p', {}, v.bresle ? (v.colegi.length ? ['În echipă cu ', lista(v.colegi.map(p => p.nume)), '.'] : 'Deocamdată ai echipa doar pentru tine.') : v.total < 3 ? 'Jocul merge de la trei oameni în sus. Mai cheamă pe cineva!' : `Sunteți ${v.total}, așa că fiecare joacă pentru sine. De la opt oameni în sus se fac echipe.`),
-      v.bresle ? h('div', { class: 'schimb-breasla' }, h('p', { class: 'eticheta' }, 'Vrei în altă echipă?'), h('div', {}, v.marimi.map((n, b) => h('button', { type: 'button', class: b === v.eu.breasla ? 'ales' : '', style: '--b:' + BRESLE[b].culoare, onclick: e => fa('muta', { breasla: b }, e.currentTarget) }, stema(b), h('span', {}, BRESLE[b].nume), h('b', {}, n))))) : null,
+      v.bresle ? h('div', { class: 'schimb-breasla' }, h('p', { class: 'eticheta' }, 'Vrei în altă echipă?'), h('div', {}, v.marimi.map((n, b) => h('button', { type: 'button', class: b === v.eu.breasla ? 'ales' : '', onclick: e => fa('muta', { breasla: b }, e.currentTarget) }, stema(b), h('span', {}, BRESLE[b].nume), h('b', {}, cuDe(n, 'om', 'oameni')))))) : null,
       v.total < 3 ? null : h('p', { class: 'nota' }, 'Jocul îl pornește gazda, de la calculator.')]);
     const reguli = bloc(REGULI);
     let sarit = 0;
@@ -309,7 +316,7 @@ const FAZE = {
       b.classList.add('sare');
       vibreaza(20);
       iute('salut', {});
-    }, h('span', { class: 'emo' }, desenAnimal(v.eu.animal)), h('b', {}, 'Salută sala!'), h('span', {}, 'Apasă, iar animalul tău sare pe ecranul mare.'));
+    }, desenAnimal(v.eu.animal), h('b', {}, 'Salută sala!'), h('span', {}, 'Apasă, iar animalul tău sare pe ecranul mare.'));
     return {
       el: h('section', { class: 'faza' }, unde.el, animal, reguli.el),
       schimba() {
@@ -415,15 +422,15 @@ const FAZE = {
   indicii() {
     if (!v.peScena) return salaAprinsa();
     if (!am('mima')) return { el: priviti('Indiciile voastre', h('p', {}, 'Apar pe ecranul mare, unul câte unul.')) };
-    return { treaba: true, el: h('section', { class: 'faza sus mimez' }, h('h2', {}, multi() ? 'Veniți în față!' : 'Vino în față!'), h('p', {}, multi() ? 'Întâi apar indiciile, apoi mimați.' : 'Întâi apar indiciile, apoi mimezi.'), panglica(toanaMimei()), h('div', { class: 'carte-mijloc' }, carte(v.carte)), h('p', { class: 'ce-arat' }, CARTE[v.carte].alt)) };
+    return { treaba: true, el: h('section', { class: 'faza sus mimez' }, h('h2', {}, multi() ? 'Veniți în față!' : 'Vino în față!'), h('p', {}, multi() ? 'Întâi apar indiciile, apoi mimați.' : 'Întâi apar indiciile, apoi mimezi.'), panglica(toanaMimei()), h('div', { class: 'carte-mijloc' }, carte(v.carte, null, 'mari', true)), h('p', { class: 'ce-arat' }, CARTE[v.carte].alt)) };
   },
   mima() {
     if (!v.peScena) return salaAprinsa();
-    if (am('mima')) return { treaba: true, el: h('section', { class: 'faza sus mimez' }, h('h2', {}, multi() ? 'Mimați!' : 'Mimează!'), h('p', {}, multi() ? 'Lăsați telefoanele jos: aveți nevoie de mâini.' : 'Lasă telefonul jos: ai nevoie de mâini.'), panglica(toanaMimei()), h('div', { class: 'carte-mijloc' }, carte(v.carte)), h('p', { class: 'ce-arat' }, CARTE[v.carte].alt)) };
+    if (am('mima')) return { treaba: true, el: h('section', { class: 'faza sus mimez' }, h('h2', {}, multi() ? 'Mimați!' : 'Mimează!'), h('p', {}, multi() ? 'Lăsați telefoanele jos: aveți nevoie de mâini.' : 'Lasă telefonul jos: ai nevoie de mâini.'), panglica(toanaMimei()), h('div', { class: 'carte-mijloc' }, carte(v.carte, null, 'mari', true)), h('p', { class: 'ce-arat' }, CARTE[v.carte].alt)) };
     const x = v.scena.dat.sunet;
     if (!x || !am('sunet')) return { el: priviti(`Mimează ${mimii()}`, h('p', {}, v.scena.mima.every(id => dinScena(id).lipsa) ? 'A plecat? Atunci mimează unul dintre voi: știți cartea!' : 'Voi știți cartea. Niciun cuvânt, niciun semn!')) };
     let apasat = 0; // ecranul mare repetă sunetul cel mult de trei ori pe secundă
-    const b = clapa({ class: 'suna' }, () => { if (Date.now() - apasat < 360) return; apasat = Date.now(); b.classList.remove('bate'); void b.offsetWidth; b.classList.add('bate'); vibreaza(18); iute('suna', {}); }, h('i', { class: 'emo' }, SUNETE[x.v].e), h('b', {}, SUNETE[x.v].nume));
+    const b = clapa({ class: 'suna' }, () => { if (Date.now() - apasat < 360) return; apasat = Date.now(); b.classList.remove('bate'); void b.offsetWidth; b.classList.add('bate'); vibreaza(18); iute('suna', {}); }, desenSunet(x.v), h('b', {}, SUNETE[x.v].nume));
     return { treaba: true, el: h('section', { class: 'faza sus' }, h('h2', {}, 'Sunetul e la tine'), h('p', {}, `Apasă și se aude iar în sală, cât mimează ${mimii()}.`), b), cadru() { b.disabled = ora() < v.la + v.scena.start; } };
   },
 
@@ -451,9 +458,9 @@ const FAZE = {
   vot() {
     const m = v.masa;
     if (v.direct) { // echipa de pe scenă vede voturile pe măsură ce vin
-      const randuri = m.carti.map((id, k) => h('li', { class: k === v.real ? 'noi' : '' }, h('span', { class: 'lit' }, LITERE[k]), carte(id), h('div', {}, h('i'), k === v.real ? h('span', {}, 'cartea adevărată') : null), h('b')));
+      const randuri = m.carti.map((id, k) => h('li', { class: k === v.real ? 'noi' : '' }, h('b', { class: 'lit' }, LITERE[k]), carte(id), h('div', {}, h('i'), k === v.real ? h('span', {}, 'cartea adevărată') : null), h('b')));
       return { el: h('section', { class: 'faza' }, h('h2', {}, zi('Nu te trăda!', 'Nu vă trădați!')), h('p', {}, zi('Doar tu vezi voturile. Cel mai bine e să ghicească unii, nu toți.', 'Doar voi vedeți voturile. Cel mai bine e să ghicească unele echipe, nu toate.')), h('ul', { class: 'direct' }, randuri)),
-        schimba() { const tot = Math.max(4, v.direct.reduce((a, b) => a + b, 0)); randuri.forEach((r, k) => { r.querySelector('i').style.width = v.direct[k] / tot * 100 + '%'; r.querySelector('b').textContent = v.direct[k]; }); } };
+        schimba() { const tot = Math.max(4, v.direct.reduce((a, b) => a + b, 0)); randuri.forEach((r, k) => { r.children[2].firstChild.style.width = v.direct[k] / tot * 100 + '%'; r.lastChild.textContent = v.direct[k]; }); } };
     }
     const spune = h('p');
     const locuri = m.carti.map((id, k) => {
@@ -482,7 +489,7 @@ const FAZE = {
       palme.classList.add('bate');
       scrie();
       if (!timer) timer = setTimeout(() => { const n = deTrimis; deTrimis = 0; timer = null; fa('aplauze', { n }); }, 320);
-    } }, h('i', {}, '👏'), h('b', {}, 'Aplauze pentru mimă!'), cat);
+    } }, imagine('semne/palme'), h('b', {}, 'Aplauze pentru mimă!'), cat);
     const scrie = () => { pune(cat, batai >= 10 ? 'Ajunge, s-a auzit!' : batai ? `${batai} din 10` : 'Apasă! Mima cea mai aplaudată ia un titlu la sfârșit.'); };
     scrie();
     const el = priviti('Priviți ecranul mare', h('p', {}, 'Întâi ies la iveală cărțile false, apoi cea adevărată.'));
@@ -511,7 +518,7 @@ const FAZE = {
 
   clasament() {
     const l = inOrdine(v.echipe), eu1 = l.find(e => e.nr === v.echipa.nr), loc = 1 + l.findIndex(e => laEgal(e, eu1));
-    return { el: priviti(`Locul ${loc} din ${l.length}`, h('ul', { class: 'socoteala clas' }, l.map(e => h('li', { class: e.nr === v.echipa.nr ? 'noi' : '', style: '--b:' + e.culoare }, h('span', {}, e.nume), h('b', {}, e.puncte)))), v.tura === 1 && v.ture > 1 ? h('p', {}, 'În tura următoare, fiecare scenă primește o poruncă ciudată de la rege.') : null) };
+    return { el: priviti(`Locul ${loc} din ${l.length}`, h('ul', { class: 'socoteala clas' }, l.map(e => h('li', { class: e.nr === v.echipa.nr ? 'noi' : '' }, pavaza(e), h('span', {}, e.nume), h('b', {}, e.puncte)))), v.tura === 1 && v.ture > 1 ? h('p', {}, 'În tura următoare, fiecare scenă primește o poruncă ciudată de la rege.') : null) };
   },
 
   chemare() {

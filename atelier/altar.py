@@ -1,5 +1,6 @@
-# Altarul de vot: cadrul sculptat și aurit în care stau cărțile pe ecranul mare.
-# blender -b --factory-startup -P atelier/altar.py -- atelier/lucru/altar.png <latime> <esantioane> [nise] [carte1.png,carte2.png…]
+# Altarul de vot: cadrul sculptat și aurit în care stau cărțile pe ecranul mare. Are atâtea nișe câte cărți sunt pe masă.
+# Cărțile, fereastra și lumânarea nu sunt aici: le pune jocul peste el.
+# blender -b --factory-startup -P atelier/altar.py -- atelier/lucru/altar-5.png <latime> <esantioane> <nișe: 5, 6 sau 7>
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from unelte import *
@@ -8,18 +9,17 @@ IESIRE = os.path.abspath(arg[0] if len(arg) > 0 else 'altar.png')
 LAT = int(arg[1]) if len(arg) > 1 else 960
 ESANT = int(arg[2]) if len(arg) > 2 else 48
 NISE = int(arg[3]) if len(arg) > 3 else 5
-CARTI = [os.path.abspath(c) for c in arg[4].split(',')] if len(arg) > 4 and arg[4] else []
 
-# ——— împărțirea ecranului ———
-MARG = 3.4
+# ——— împărțirea ecranului: cartea, cu rama ei cu tot, umple deschiderea nișei ———
+MARG, STALP, KC = {5: (2.6, 1.62, 1.0), 6: (2.0, 1.44, 0.90), 7: (1.7, 1.28, 0.80)}[NISE]   # marginea, jumătatea stâlpului, grosimea coloanei
 PAS = (100 - 2 * MARG) / NISE
 CX = [-50 + MARG + PAS * (i + 0.5) for i in range(NISE)]
-W = PAS / 2 - 1.62                        # jumătate din deschiderea nișei
-CARTE_W = 2 * W - 0.9; CARTE_H = CARTE_W * 1.5
-Y_NAST = sus(13.6)                        # nașterea arcelor
+W = PAS / 2 - STALP                       # jumătate din deschiderea nișei
+CARTE_W = 2 * W - 0.24; CARTE_H = CARTE_W * 1.5
 Y_JOS = sus(37.2)                         # pragul pe care stau cărțile
-Y_CARTE = Y_JOS + 0.55 + CARTE_H / 2
-INALT = 9.0
+Y_CARTE = Y_JOS + 0.25 + CARTE_H / 2
+Y_NAST = Y_CARTE + CARTE_H / 2 + 1.42     # nașterea arcelor: chiar deasupra cărților
+INALT = {5: 8.4, 6: 9.6, 7: 10.4}[NISE]
 
 # fundalul: panoul din spate, cu stele de aur
 cutie(-52, 52, Y_JOS - 2, sus(-2), -4.2, -3.8, ALBASTRU, 0)
@@ -32,9 +32,10 @@ def stea(x, y, r, d):
     return pts + [c], [(k, (k + 1) % 12, 12) for k in range(12)]
 st = []
 for cx in CX:
-    for r in range(7):
+    for r in range(-13, 7):              # și în spatele cărților: se văd cât nișa e goală
         for c in range(-4, 5):
             x = cx + (c + (0.5 if r % 2 else 0)) * 2.05; y = Y_NAST - 1.0 + r * 1.75
+            if abs(x - cx) > PAS / 2 or y < Y_JOS: continue
             st.append(stea(x, y, 0.40 if (r + c) % 3 else 0.52, -3.76))
 aduna(st, STELE, 'stele', 5)
 
@@ -101,11 +102,11 @@ for i, cx in enumerate(CX):
 # coloanele răsucite, cu capiteluri, socluri și pinacluri
 XC = [-50 + MARG + PAS * i for i in range(NISE + 1)]
 for i, x in enumerate(XC):
-    cutie(x - 1.05, x + 1.05, Y_JOS, sus(-2), -3.8, -0.55, LEMN, 0.12, 'stâlp')
-    coloana(x, Y_JOS + 1.9, Y_NAST - 2.1, 0.45, 0.74, 3.1, 3, 1 if i % 2 else -1)
-    capitel(x, Y_NAST - 2.15, 0.45, 0.84, 1.75)
-    soclu(x, Y_JOS, 0.45, 0.84)
-    pinaclu(x, Y_NAST + 0.05, 0.45, 12.4, 0.72)
+    cutie(x - 1.05 * KC, x + 1.05 * KC, Y_JOS, sus(-2), -3.8, -0.55, LEMN, 0.12, 'stâlp')
+    coloana(x, Y_JOS + 1.9, Y_NAST - 2.1, 0.45, 0.74 * KC, 3.1 * KC, 3, 1 if i % 2 else -1)
+    capitel(x, Y_NAST - 2.15, 0.45, 0.84 * KC, 1.75)
+    soclu(x, Y_JOS, 0.45, 0.84 * KC)
+    pinaclu(x, Y_NAST + 0.05, 0.45, min(12.4, 28.4 - Y_NAST), 0.72 * KC)
 
 # dantela sculptată de sus: arcade mici care atârnă
 for i in range(NISE):
@@ -129,7 +130,7 @@ for i in range(NISE):
 
 # marginile: fâșii roșii cu flori de aur
 for s in (-1, 1):
-    x = s * (50 - MARG / 2 + 0.95)
+    x = s * (50 - MARG / 2 + 0.75)
     cutie(x - 1.9, x + 1.9, sus(60), sus(-2), -2.4, -0.9, ROSU, 0.05, 'fâșie')
     for k in range(9):
         y = sus(4 + k * 4.2); f = frunza(0.62, 0.26, 0.9, 8, 5, 1.2, 0.4)
@@ -166,65 +167,6 @@ for sx in (-1, 1):
         p.append(bila(0.1, 0.1, 0.1, 0.24, 7))
         vs = [([(sx * 47.0 - sx * a, b, y + sy * c) for a, b, c in v], q) for v, q in p]
         o = aduna(vs, AUR, 'colț', 60, 0.05); o.location = V(0, 0, 0.55)
-
-# fereastra cu lumina care e indiciu: ramă de aur și sticlă aprinsă
-XV, YV, WV, HV = -40.6, YP0 + 1.45, 3.0, 9.4
-STICLA, nt, b = material('sticlă'); L = nt.links; poz, _ = baza(nt)
-mp = nod(nt, 'ShaderNodeMapping'); L.new(poz, mp.inputs[0]); mp.inputs['Rotation'].default_value = (0, math.pi / 4, 0); mp.inputs['Scale'].default_value = (0.62, 0, 0.62)
-vo = nod(nt, 'ShaderNodeTexVoronoi', feature='F1', distance='CHEBYCHEV'); L.new(mp.outputs[0], vo.inputs['Vector']); vo.inputs['Randomness'].default_value = 0.0; vo.inputs['Scale'].default_value = 1.0
-ve = nod(nt, 'ShaderNodeTexVoronoi', feature='F1', distance='CHEBYCHEV'); L.new(mp.outputs[0], ve.inputs['Vector']); ve.inputs['Randomness'].default_value = 0.0; ve.inputs['Scale'].default_value = 1.0
-sc = nod(nt, 'ShaderNodeSeparateColor'); L.new(vo.outputs['Color'], sc.inputs[0])
-gl = rampa(nt, [(0.0, (0.006, 0.035, 0.34)), (0.5, (0.012, 0.085, 0.66)), (1.0, (0.050, 0.220, 1.0))]); L.new(sc.outputs[0], gl.inputs[0])
-nz = zgomot(nt, poz, 2.2, 5, 0.6); gz = rampa(nt, [(0.3, (0.55, 0.55, 0.55)), (0.75, (1.25, 1.25, 1.25))]); L.new(nz, gz.inputs[0])
-c1 = amestec(nt, 1.0, gl.outputs[0], gz.outputs[0], 'MULTIPLY')
-pl = rampa(nt, [(0.445, (1, 1, 1)), (0.462, (0, 0, 0))]); L.new(ve.outputs['Distance'], pl.inputs[0])
-c2 = amestec(nt, 1.0, c1, pl.outputs[0], 'MULTIPLY')
-b.inputs['Base Color'].default_value = (0.005, 0.008, 0.02, 1); L.new(c2, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2.1; b.inputs['Roughness'].default_value = 0.2
-placa([ogiva(XV, YV + HV - 4.1, WV, 4.1, 20, YV)], STICLA, 0.10, 0.0, 0.62, 'sticla')
-matura(ogiva(XV, YV + HV - 4.1, WV + 0.16, 4.3, 24, YV), [(a, b2 + 1.10) for a, b2 in profil_mare(0.42, 0.40)], AUR, nume='rama ferestrei')
-matura([(XV - WV - 0.7, YV - 0.05), (XV + WV + 0.7, YV - 0.05)], [(a, b2 + 1.25) for a, b2 in profil_mic(0.30, 0.7)], AUR, nume='pervaz')
-matura([(XV, YV), (XV, YV + HV - 4.1 + 0.4)], [(a, b2 + 0.85) for a, b2 in profil_mic(0.13, 0.25)], AUR, nume='menou')
-for sg in (-1, 1): matura(ogiva(XV + sg * WV / 2, YV + HV - 4.1 - 0.5, WV / 2 - 0.02, 1.9, 14, YV), [(a, b2 + 0.85) for a, b2 in profil_mic(0.12, 0.25)], AUR, nume='arc de fereastră')
-matura(cerc(XV, YV + HV - 1.75, 0.95, 36), [(a, b2 + 0.85) for a, b2 in profil_mic(0.12, 0.25)], AUR, True, 'ochi de fereastră')
-
-# lumânarea: arde cât e timpul de vot
-XL, YL = 0.0, YP0 + 0.62
-strung([(1.75, 0), (1.80, 0.18), (1.55, 0.34), (0.55, 0.62), (0.42, 1.0), (0.62, 1.2), (0.42, 1.4), (0.42, 1.7), (1.25, 2.05), (1.36, 2.25), (1.20, 2.36), (0.0, 2.36)], AUR, 40, XL, YL, 2.6, 'sfeșnic')
-CEARA, nt, b = material('ceară'); b.inputs['Base Color'].default_value = (0.80, 0.60, 0.32, 1); b.inputs['Roughness'].default_value = 0.42
-b.inputs['Subsurface Weight'].default_value = 0.55; b.inputs['Subsurface Radius'].default_value = (1.2, 0.5, 0.2); b.inputs['Subsurface Scale'].default_value = 0.6
-b.inputs['Emission Color'].default_value = (1.0, 0.50, 0.16, 1); b.inputs['Emission Strength'].default_value = 0.05
-hl = 6.1; vs, fs, na, nh = [], [], 40, 40
-for i in range(nh + 1):
-    for j in range(na):
-        a = math.tau * j / na; cur = max(0, math.sin(a * 3 + 1) * math.sin(a * 5)) ** 2
-        r = 0.80 + 0.10 * cur * (1 if i / nh > 0.35 + 0.4 * abs(math.sin(a * 2)) else 0.2); h = hl * i / nh + (0.10 * math.sin(a * 2 + 0.6) + 0.05 * math.sin(a * 5) if i == nh else 0)
-        vs.append(V(XL + r * math.sin(a), YL + 2.3 + h, 2.6 + r * math.cos(a)))
-for i in range(nh):
-    for j in range(na): fs.append((i * na + j, i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j))
-vs.append(V(XL, YL + 2.3 + hl - 0.22, 2.6)); fs += [(nh * na + j, nh * na + (j + 1) % na, len(vs) - 1) for j in range(na)]
-pune('lumânare', vs, fs, CEARA, 60)
-FITIL = fa_vopsea('fitil', (0.01, 0.006, 0.004), (0.02, 0.012, 0.008)); strung([(0.07, 0), (0.06, 0.55), (0.0, 0.58)], FITIL, 8, XL, YL + 2.3 + hl - 0.2, 2.6, 'fitil')
-FLA, nt, b = material('flacără'); b.inputs['Base Color'].default_value = (0, 0, 0, 1); g = nod(nt, 'ShaderNodeNewGeometry'); se = nod(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'], se.inputs[0])
-yf = YL + 2.3 + hl + 0.12; mr = nod(nt, 'ShaderNodeMapRange'); nt.links.new(se.outputs[2], mr.inputs[0]); mr.inputs[1].default_value = yf; mr.inputs[2].default_value = yf + 2.3
-rf = rampa(nt, [(0.0, (0.10, 0.16, 0.9)), (0.14, (1.0, 0.36, 0.06)), (0.42, (1.0, 0.70, 0.28)), (0.75, (1.0, 0.52, 0.12)), (1.0, (0.9, 0.22, 0.03))]); nt.links.new(mr.outputs[0], rf.inputs[0])
-nt.links.new(rf.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 9.0
-fl = strung([(0.0, 0)] + [(0.46 * math.sin(math.pi * u ** 0.62) ** 0.9 * (1 - 0.25 * u), 2.3 * u) for u in [k / 18 for k in range(1, 18)]] + [(0.0, 2.3)], FLA, 24, XL, yf, 2.6, 'flacără')
-fl.visible_shadow = False
-lf = bpy.data.lights.new('lf', 'POINT'); lf.energy = 900; lf.color = (1.0, 0.56, 0.22); lf.shadow_soft_size = 0.5; ol = bpy.data.objects.new('lf', lf); COL.objects.link(ol); ol.location = V(XL, yf + 1.0, 4.2)
-
-# cărțile
-for i, cx in enumerate(CX):
-    if i < len(CARTI):
-        im = bpy.data.images.load(CARTI[i]); m, nt, b = material(f'carte {i}')
-        t = nod(nt, 'ShaderNodeTexImage', image=im); nt.links.new(t.outputs[0], b.inputs['Base Color'])
-        b.inputs['Roughness'].default_value = 0.7
-        nt.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.30
-    else:
-        m = fa_vopsea(f'pergament {i}', (0.44, 0.34, 0.20), (0.66, 0.54, 0.36), 0.75, 0.5)
-    o = pune('carte', [V(cx - CARTE_W / 2, Y_CARTE - CARTE_H / 2, -1.2), V(cx + CARTE_W / 2, Y_CARTE - CARTE_H / 2, -1.2), V(cx + CARTE_W / 2, Y_CARTE + CARTE_H / 2, -1.35), V(cx - CARTE_W / 2, Y_CARTE + CARTE_H / 2, -1.35)], [(0, 1, 2, 3)], m, 0)
-    u = o.data.uv_layers.new(name='uv')
-    for k, c in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]): u.data[k].uv = c
-    o.modifiers.new('g', 'SOLIDIFY').thickness = 0.12
 
 print('IMPARTIRE', dict(cx=[round(50 + c, 2) for c in CX], w=round(CARTE_W, 2), h=round(CARTE_H, 2), sus=round(28.125 - (Y_CARTE + CARTE_H / 2), 2), litera=round(28.125 - (Y_JOS - 1.85), 2), panou=[round(28.125 - (YP1 - 0.5), 2), round(28.125 - (YP0 + 0.6), 2)]))
 
