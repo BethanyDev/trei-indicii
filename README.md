@@ -20,7 +20,7 @@ Deschide linkul pe calculator și apasă **Probă rapidă**. În dreapta ecranul
 
 ## Cum funcționează
 
-Nu există un server al jocului. Ecranul mare ține jocul în browserul lui, iar telefoanele vorbesc cu el prin servere publice de mesaje (MQTT: HiveMQ, EMQX, Mosquitto). Mesajele sunt criptate cu o cheie făcută din codul camerei, iar codul stă doar în codul QR.
+Nu există un server al jocului. Ecranul mare ține jocul în browserul lui, iar telefoanele vorbesc cu el prin servere publice de mesaje (MQTT: HiveMQ, EMQX, Mosquitto). Mesajele sunt criptate cu o cheie făcută din codul camerei, care se vede doar pe ecranul mare.
 
 - Trebuie internet pe calculator și pe telefoane. Nu trebuie să fie pe același Wi-Fi.
 - Jocul se salvează în browserul ecranului mare: dacă pagina se reîncarcă, continuă de unde era, iar telefoanele se leagă singure. După 12 ore se face o cameră nouă.
@@ -42,10 +42,16 @@ Ecranul mare e la http://localhost:3000/ecran, iar codul QR de pe el duce telefo
 
 ## Cum se schimbă ceva
 
-Orice schimbare urcată pe ramura `main` se publică singură, dacă trec testele (`.github/workflows/site.yml`). Testele se pornesc cu:
+Orice schimbare urcată pe ramura `main` se publică singură, dacă trec testele (`.github/workflows/site.yml`). O pagină deschisă de curând poate rămâne la versiunea veche cel mult zece minute. Testele se pornesc cu:
 
 ```bash
 npm test
+```
+
+Legătura prin internet se probează separat, cu 20 de telefoane simulate și serverele adevărate. Pe parcurs, unele telefoane rămân fără legătură, iar ecranul mare se reîncarcă. Ține cam un minut:
+
+```bash
+npm run retea
 ```
 
 | Fișier | Ce e |
@@ -61,5 +67,5 @@ npm test
 | `public/sunet.js` | muzica și sunetele, făcute pe loc de browser |
 | `server.js` | jocul fără internet |
 | `unelte/site.js` | face site-ul în `_site/` |
-| `test/` | jocuri întregi, simulate, și marioneta trasă la întâmplare |
+| `test/` | jocuri întregi, simulate; marioneta trasă la întâmplare; legătura prin internet |
 | `simulare.js` | calculele din spatele regulilor |
