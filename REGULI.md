@@ -107,7 +107,9 @@ Am schițat șapte feluri de a juca și am probat fiecare fel de trei ori, câte
 
 C, F și G au ieșit aproape la fel. Am ales G fiindcă toată echipa are ceva de făcut în aceeași clipă, regula încape într-o frază și nu cere spațiu ori pregătire. Ce era bun la celelalte a rămas ca toane: statuia, trei statui, colegul din spate.
 
-A arătat ceva limpede: când toată echipa știe cartea, găsesc toți răspunsul și nu mai e niciun suspans.
+Probele au arătat ceva limpede: când toată echipa știe cartea, răspunsul îl găsesc aproape mereu toți și nu mai e suspans.
+
+Mimele, indiciile și voturile sunt păstrate în `unelte/sapte-feluri.json`. Le numără din nou `node simulare.js feluri`.
 
 ## Calculele
 

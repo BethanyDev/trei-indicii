@@ -2,7 +2,7 @@
 // Calculele din spatele punctelor („Trei indicii”, titlu de lucru).
 //
 //   node simulare.js            toate calculele (sub un minut)
-//   node simulare.js puncte     doar unul: puncte, intoarcere, iscusinta, marimi, momeli
+//   node simulare.js puncte     doar unul: puncte, intoarcere, iscusinta, marimi, momeli, feluri
 //
 // Joacă jocuri întregi cu motorul adevărat și cu oameni inventați: fiecare vede cât se potrivește o carte cu ce
 // s-a mimat, dar cu o greșeală de-a lui. Numerele spun cum se poartă regulile, nu cât de bine se distrează lumea.
@@ -84,6 +84,13 @@ const CALCULE = {
     console.log('\nCât contează să alegi bine momeala? (o echipă pune momeli la noroc, celelalte se gândesc)');
     const l = serie(400, { laNoroc: e => e === 0 }), a = media(l.map(x => x.pe[0][2])), b = media(l.map(x => media(x.pe.slice(1).map(y => y[2]))));
     console.table([{ 'momelile': 'puse la noroc', 'oameni păcăliți pe joc': a.toFixed(1), 'câștigă': la(media(l.map(x => castiga(x.dublu, 0)))) }, { 'momelile': 'alese cu grijă', 'oameni păcăliți pe joc': b.toFixed(1), 'câștigă': la(media(l.map(x => media([1, 2, 3, 4].map(i => castiga(x.dublu, i)))))) }]);
+  },
+  // Nu joacă nimic: numără din nou voturile celor trei probe (unelte/sapte-feluri.json). Au votat modele de calculator.
+  feluri() {
+    console.log('\nCele șapte feluri de joc: în câte runde s-a împărțit sala (câte opt în fiecare probă)');
+    const NUME = { A: 'toată echipa știe cartea', B: 'cuvântul pe ghicite', C: 'telefonul fără fir', D: 'teatru cu lumini și sunete', E: 'mimează doi, unul minte', F: 'statuie vie', G: 'doar cine mimează știe' }, f = {};
+    for (const x of require('./unelte/sapte-feluri.json')) x.probe.forEach((p, i) => { const e = f[x.fel] = f[x.fel] || { imp: [0, 0, 0], g: [0, 0, 0], t: [0, 0, 0] }, g = p.voturi.split(p.real).length - 1, n = p.voturi.length; e.g[i] += g; e.t[i] += n; if (g && g < n) e.imp[i]++; });
+    console.table(Object.keys(f).sort().map(k => ({ felul: k + '. ' + NUME[k], 'împărțite': f[k].imp.join(' + ') + ' = ' + f[k].imp.reduce((a, b) => a + b), 'găsesc cartea': f[k].g.map((g, i) => la(g / f[k].t[i])).join(', ') })));
   },
 };
 const cerut = process.argv[2];

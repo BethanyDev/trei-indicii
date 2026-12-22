@@ -70,5 +70,6 @@ npm run retea
 | `server.js` | jocul fără internet |
 | `unelte/site.js` | face site-ul în `_site/` |
 | `unelte/ceas.js` | ceasul inventat cu care se joacă un joc întreg într-o clipă, la probe |
+| `unelte/sapte-feluri.json` | voturile din proba celor șapte feluri de joc, ca să se poată verifica tabelul din reguli |
 | `test/` | jocuri întregi, simulate, și legătura prin internet |
 | `simulare.js` | calculele din spatele punctelor |
