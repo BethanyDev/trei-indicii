@@ -26,6 +26,7 @@ Nu există un server al jocului. Ecranul mare ține jocul în browserul lui, iar
 - Trebuie internet pe calculator și pe telefoane. Nu trebuie să fie pe același Wi-Fi.
 - Jocul se salvează în browserul ecranului mare: dacă pagina se reîncarcă, continuă de unde era, iar telefoanele se leagă singure. După 12 ore se face o cameră nouă.
 - Ce ține minte browserul are limită: ultimul joc și ce cărți s-au folosit de curând, ca să nu se repete.
+- Într-un meci, o carte văzută nu se mai întoarce: nici pe ecranul mare, nici în mâna unei echipe. Dacă pachetul e prea mic pentru câți joacă, se întorc întâi cele care n-au ajuns pe ecran, la echipe care nu le-au văzut.
 
 ## Fără internet
 

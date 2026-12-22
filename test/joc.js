@@ -66,7 +66,12 @@ function verificaStarea(joc) {
   const membri = s.echipe.flatMap(e => e.membri);
   verifica(new Set(membri).size === membri.length, 'un om în două echipe');
   for (const e of s.echipe) for (const id of e.membri) verifica(joc.jucator(id).echipa === e.nr, 'echipa omului nu e cea din listă');
-  verifica(new Set([...s.pachet, ...s.arse]).size === s.pachet.length + s.arse.length, `o carte de două ori în pachet (${s.faza}, tura ${s.tura})`);
+  // fiecare carte e într-un singur loc: nevăzută, văzută într-o mână, arsă ori în jocul rundei
+  const inRunda = ['culise', 'indicii', 'mima', 'momeala', 'vot', 'dezvaluire'].includes(s.faza);
+  const maini = inRunda && s.momeli ? [...s.momeli.casa, ...Object.values(s.momeli.echipe).flatMap(m => m.carti)] : [];
+  verifica(new Set(maini).size === maini.length, 'aceeași carte în două mâini');
+  const unde = [...s.pachet, ...s.vazute, ...s.arse, ...(inRunda ? new Set([...sc.oferta, ...maini, ...(s.masa ? s.masa.carti.map(x => x.carte) : [])]) : [])];
+  verifica(unde.length === CARTI.length && new Set(unde).size === CARTI.length, `o carte pierdută ori de două ori în pachet (${s.faza}, tura ${s.tura})`);
   if (sc) {
     const echipa = s.echipe[sc.echipa].membri, cuRol = TREBURI.flatMap(t => sc[t]);
     verifica(sc.mima.length >= 1 && sc.culoare.length === 1 && sc.cuvant.length === 1 && sc.sunet.length <= 1, 'fiecare indiciu îl dă un singur om');
@@ -153,7 +158,14 @@ function joaca({ samanta, boti = 0, oameni = 0, cate = 0, ture = 2, pleaca = 0, 
   joc.comanda('ture', { n: ture });
   const start = ceas.acum();
   joc.comanda('porneste');
-  const st = { bune: 0, voturi: 0, runde: 0, unele: 0, toate: 0, niciuna: 0, gol: 0, scena: 0, carti: new Set(), repetate: 0, chemari: 0, schimburi: 0, toane: 0 };
+  const st = { bune: 0, voturi: 0, runde: 0, unele: 0, toate: 0, niciuna: 0, gol: 0, scena: 0, carti: new Set(), repetate: 0, date: new Set(), intoarse: 0, chemari: 0, schimburi: 0, toane: 0 };
+  // O carte dată deja în meciul acesta se întoarce numai după ce s-au terminat cele nevăzute.
+  const seDau = (carti, s) => {
+    const vechi = carti.filter(id => st.date.has(id));
+    verifica(!vechi.length || !s.pachet.length, `s-a întors „${vechi[0]}”, deși mai erau ${s.pachet.length} cărți nevăzute`);
+    st.intoarse += vechi.length;
+    for (const id of carti) st.date.add(id);
+  };
   let nrVechi = 0, pasi = 0;
   while (joc.s.faza !== 'final') {
     verifica(pasi++ < 90000, 'jocul nu se termină');
@@ -163,6 +175,8 @@ function joaca({ samanta, boti = 0, oameni = 0, cate = 0, ture = 2, pleaca = 0, 
     nrVechi = s.nr;
     verificaStarea(joc);
     verificaSecretele(joc);
+    if (s.faza === 'culise') seDau(s.scena.oferta, s);
+    if (s.faza === 'momeala') seDau([...s.momeli.casa, ...Object.values(s.momeli.echipe).flatMap(m => m.carti)], s);
     if (s.faza === 'mima') {
       if (s.scena.toana) st.toane++;
       verifica(!!s.scena.proba === s.scena.mima.every(id => joc.jucator(id).bot), 'în cuvinte se spune doar mima jucătorilor de probă; oamenii mimează pe viu');
@@ -390,10 +404,26 @@ for (const cate of [0, 1, 2, 3, 4]) {
   const asteptat = { 0: [0, [2 + 1, 2, 2, 2 + 3]], 1: [3, [3 + 1, 0, 0, 2]], 2: [3, [3 + 1, 3, 0, 1]], 3: [3, [3 + 1, 3, 3, 0]], 4: [0, [2, 2, 2, 2]] }[cate];
   verifica(scena === asteptat[0] && ceilalti.join() === asteptat[1].join(), `la ${cate} echipe care ghicesc: scena ${scena}, celelalte ${ceilalti}`);
 }
-// 8. cartea jucată de curând vine ultima
+// 8. într-un meci, nicio carte nu ajunge de două ori pe ecranul mare; iar dacă sunt destule, nici măcar în mâinile echipelor
+for (const [n, ture] of [[3, 2], [5, 2], [7, 2], [12, 3], [20, 1], [20, 2], [20, 3], [24, 2], [32, 2]]) for (let k = 0; k < 3; k++) {
+  const a = J({ samanta: 700 + n + k, boti: n, ture, istoric: k ? new Istoric(null) : null });
+  const pun = a.joc.s.echipe.length - 1, mana = !a.joc.singuri() && pun === 2 ? 12 : 5 * pun, casa = Math.max(0, 4 - (mana === 12 ? 4 : pun));
+  const ecran = a.runde * (mana === 12 ? 5 : 1 + Math.max(4, pun)), toate = a.runde * (3 + mana + casa);
+  verifica(a.repetate === 0 || CARTI.length < ecran + mana + 3, `${a.repetate} cărți de două ori pe ecran într-un joc de ${n} (${ecran} de cărți pe ecran)`);
+  verifica(a.intoarse === 0 || CARTI.length < toate, `${a.intoarse} cărți date de două ori într-un joc de ${n} (e nevoie de ${toate})`);
+}
+// un joc salvat înainte să existe `vazute` merge mai departe
 {
-  const a = J({ samanta: 1, boti: 20, istoric: new Istoric(null) });
-  verifica(a.repetate === 0 || CARTI.length < 84, `${a.repetate} cărți repetate într-un joc de 20 (${a.carti.size} diferite)`);
+  const ceas = new CeasInventat(), a = new Joc({ ceas, aleator: zar(77) });
+  a.adaugaBoti(8); a.comanda('porneste');
+  while (a.s.faza !== 'momeala') ceas.urmatorul();
+  const vechi = JSON.parse(JSON.stringify(a.instantaneu()));
+  vechi.s.pachet.push(...Object.values(vechi.s.momeli.echipe).flatMap(m => m.carti)); // așa era: cărțile din mână rămâneau și în pachet
+  delete vechi.s.vazute; delete vechi.s.cine;
+  a.opreste();
+  const b = new Joc({ ceas, aleator: zar(78) });
+  b.reia(vechi);
+  while (b.s.faza !== 'final') { verificaStarea(b); ceas.urmatorul(); }
 }
 // 9. momelile seamănă cu adevărat cu ce s-a mimat
 {
@@ -411,14 +441,14 @@ for (const cate of [0, 1, 2, 3, 4]) {
 // ——— câteva numere, ca să se vadă dacă jocul arată bine ———
 const tabel = [], la = x => Math.round(100 * x) + '%';
 for (const [n, cate] of [[3, 0], [5, 0], [7, 1], [8, 0], [12, 0], [16, 0], [20, 0], [24, 0], [28, 0]]) {
-  const t = { min: 0, bune: 0, voturi: 0, rep: 0, dif: 0, runde: 0, unele: 0, toate: 0, niciuna: 0, scena: 0 };
+  const t = { min: 0, bune: 0, voturi: 0, rep: 0, int: 0, dif: 0, runde: 0, unele: 0, toate: 0, niciuna: 0, scena: 0 };
   let k = 0, e = 0;
   for (; k < 12; k++) {
     const x = J({ samanta: 50000 + n * 50 + k, boti: n, cate });
-    t.min += x.minute; t.rep += x.repetate; t.dif += x.carti.size; e = x.joc.singuri() ? 0 : x.joc.s.echipe.length;
+    t.min += x.minute; t.rep += x.repetate; t.int += x.intoarse; t.dif += x.carti.size; e = x.joc.singuri() ? 0 : x.joc.s.echipe.length;
     for (const c of ['bune', 'voturi', 'runde', 'unele', 'toate', 'niciuna', 'scena']) t[c] += x[c];
   }
-  tabel.push({ oameni: n, echipe: e || 'singuri', minute: (t.min / k).toFixed(1), 'voturi bune': la(t.bune / t.voturi), 'ghicesc unele': la(t.unele / t.runde), toate: la(t.toate / t.runde), niciuna: la(t.niciuna / t.runde), 'ia scena': (t.scena / t.runde).toFixed(1), 'cărți pe masă': Math.round(t.dif / k), repetate: (t.rep / k).toFixed(1) });
+  tabel.push({ oameni: n, echipe: e || 'singuri', minute: (t.min / k).toFixed(1), 'voturi bune': la(t.bune / t.voturi), 'ghicesc unele': la(t.unele / t.runde), toate: la(t.toate / t.runde), niciuna: la(t.niciuna / t.runde), 'ia scena': (t.scena / t.runde).toFixed(1), 'cărți pe ecran': Math.round(t.dif / k), 'de două ori pe ecran': (t.rep / k).toFixed(1), 'întoarse în mâini': (t.int / k).toFixed(1) });
 }
 console.table(tabel);
 console.log(`${jocuri} jocuri întregi, ${probe} verificări, toate bune (${((Date.now() - inceput) / 1000).toFixed(1)} s, ${CARTI.length} de cărți).`);

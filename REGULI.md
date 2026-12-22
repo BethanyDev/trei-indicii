@@ -68,6 +68,7 @@ Ca la Dixit, dar pe echipe:
 - **Răspunsul echipei** e cartea cu cele mai multe voturi. La egalitate, cea votată prima. Cartea voastră n-o puteți vota.
 - **O echipă care nu votează** nu ia nimic, dar se pune la socoteală: dacă ghicesc trei din patru, iar a patra n-a votat, tot „unele” sunt.
 - Pe masă sunt mereu cel puțin cinci cărți. Când echipele sunt puține, pune și jocul una sau două; pentru ele nu ia nimeni puncte. La trei echipe, fiecare pune câte două.
+- **Nicio carte de două ori.** Într-un meci, o carte văzută nu se mai întoarce. La 20 de oameni și două ture e nevoie de 230 de cărți; la trei ture, de 345. Cât pachetul e mai mic, pe ecranul mare tot nu se repetă niciuna, dar unele ajung în mâna altei echipe.
 - **La egalitate** câștigă echipa care a găsit mai multe cărți adevărate.
 - **La sfârșit** sunt și patru titluri: Mima serii (cele mai multe aplauze de pe telefoane), Cuvântul serii (cel care a împărțit sala cel mai bine), Ochiul ager (cine a găsit cele mai multe cărți) și Vulpea serii (cartea falsă care a păcălit cel mai mult).
 

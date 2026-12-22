@@ -111,7 +111,7 @@ class Joc extends Emitator {
     this.s = {
       versiune: 3, faza: 'tabara', nr: 1, la: ceas.acum(), pana: null, pauza: null,
       jucatori: [], cate: 0, ture: 2, jocuri: 0, // la „cate”, 0 = câte echipe trebuie
-      tura: 0, ordine: [], pas: 0, echipe: [], pachet: [], arse: [],
+      tura: 0, ordine: [], pas: 0, echipe: [], pachet: [], vazute: [], arse: [], cine: {},
       tutorial: null, scena: null, momeli: null, masa: null, rezultat: null, chemare: null, titluri: null,
       toane: [], strigari: [], pilde: [], incalziri: [], cuvinte: [], boti: [], fapte: { momeli: [], scene: [] },
     };
@@ -350,16 +350,35 @@ class Joc extends Emitator {
   }
   singuri() { return this.s.echipe.length > 0 && this.s.echipe[0].breasla === null; }
 
-  // Cărțile nefolosite de mult vin primele, ca aceiași oameni să nu le vadă de două ori.
+  // ——— pachetul: o carte văzută nu se mai întoarce în același meci ———
+  //   pachet  n-a văzut-o nimeni; nefolosite de mult vin primele, ca aceiași oameni să nu le vadă nici în alt meci
+  //   vazute  a stat în mâna unor echipe (`cine`), dar n-a ajuns pe ecranul mare
+  //   arse    a fost pe ecranul mare
+  // Abia când pachetul nu mai ajunge se întorc cărți, tot în ordinea aceasta, întâi cele văzute mai demult.
   ultima(id) { return this.istoric ? this.istoric.ultima('carte:' + id) : 0; }
   pachetNou() {
     const cand = id => Math.floor(this.ultima(id) / 3600000);
     this.s.pachet = this.amesteca([...CARTE.keys()]).map(id => [cand(id), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    this.s.vazute = [];
     this.s.arse = [];
+    this.s.cine = {};
   }
-  ajungCartile(cate) { // când pachetul se subțiază, se întorc în el cele folosite demult
+  vazuta(nr, id) { return (this.s.cine[id] || []).includes(nr); }
+  // Echipa `nr` a avut cărțile în mână, dar n-au ajuns pe masă.
+  puneLaVazute(nr, carti) {
     const s = this.s;
-    if (s.pachet.length < cate) s.pachet.push(...s.arse.splice(0, cate - s.pachet.length));
+    for (const id of carti) { s.vazute.push(id); if (!this.vazuta(nr, id)) s.cine[id] = (s.cine[id] || []).concat(nr); }
+  }
+  // Scoate cele mai potrivite `cate` cărți. (Nu punem deoparte cărți noi pentru scenă: cine ar recunoaște o carte ar ști că e falsă.)
+  scoate(cate, nota) {
+    const s = this.s, l = [];
+    for (const de of ['pachet', 'vazute', 'arse']) {
+      const vechi = de === 'pachet' ? 0 : 0.3; // la cele care se întorc, întâi cele văzute mai demult
+      const alese = s[de].map((id, i) => [nota(id) - vechi * i / s[de].length, id]).sort((a, b) => b[0] - a[0]).slice(0, cate - l.length).map(x => x[1]);
+      s[de] = s[de].filter(id => !alese.includes(id));
+      l.push(...alese);
+    }
+    return l;
   }
 
   // ——— trecerea de la o fază la alta ———
@@ -416,7 +435,7 @@ class Joc extends Emitator {
     s.pas = pas;
     s.tutorial = s.momeli = s.masa = s.rezultat = null;
     s.scena = {
-      echipa: e.nr, ...this.imparteRolurile(e), oferta: this.oferta(), carte: null, ales: null, dat: {}, apar: null, start: null, proba: null,
+      echipa: e.nr, ...this.imparteRolurile(e), oferta: this.oferta(e.nr), carte: null, ales: null, dat: {}, apar: null, start: null, proba: null,
       toana: s.tura > 1 ? this.toanaNoua() : null, strigare: this.peRand('strigari', STRIGARI.length),
       limpede: 0.8 + this.rnd() * 0.8, // cât de ușor o găsesc jucătorii de probă, care nu văd mima
     };
@@ -452,17 +471,16 @@ class Joc extends Emitator {
   }
 
   // Trei cărți pentru cine mimează: deosebite între ele și cel mult una fără oameni, animale ori mișcare.
-  oferta() {
+  oferta(nr) {
     const s = this.s, l = [];
-    this.ajungCartile(60);
-    for (const cat of [0.5, 9]) {
-      for (const id of s.pachet) {
+    for (const lista of [s.pachet, s.vazute.filter(id => !this.vazuta(nr, id)), s.vazute, s.arse]) for (const cat of [0.5, 9]) {
+      for (const id of lista) {
         if (l.length === 3) break;
         if (l.includes(id) || l.some(x => asemanare(x, id) >= cat) || (cat < 1 && GRELE.has(id) && l.some(x => GRELE.has(x)))) continue;
         l.push(id);
       }
     }
-    s.pachet = s.pachet.filter(id => !l.includes(id)).concat(l); // cele nealese mai vin, dar mai târziu
+    for (const de of ['pachet', 'vazute', 'arse']) s[de] = s[de].filter(id => !l.includes(id));
     return this.amesteca(l);
   }
 
@@ -521,15 +539,20 @@ class Joc extends Emitator {
     const pun = s.echipe.filter(e => e.nr !== sc.echipa);
     const cate = !this.singuri() && pun.length === 2 ? 2 : 1, aproape = cate > 1 ? 4 : 3, mana = cate > 1 ? 6 : 5;
     const casa = Math.max(0, 4 - pun.length * cate); // pe masă sunt mereu cel puțin cinci cărți; ce lipsește pune jocul
-    this.ajungCartile(pun.length * mana + casa + 1);
     const acum = this.ceas.acum(), nota = id => asemanare(sc.carte, id) + this.rnd() * 0.15 - (acum - this.ultima(id) < 3 * 3600000 ? 0.35 : 0);
-    const l = s.pachet.filter(id => id !== sc.carte).map(id => [nota(id), id]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
-    const n = pun.length * aproape + casa, sus = this.amesteca(l.slice(0, n)), rest = this.amesteca(l.slice(n));
-    s.momeli = { cate, casa: sus.slice(0, casa), echipe: {} };
-    pun.forEach((e, i) => {
-      const a = casa + i * aproape, b = i * (mana - aproape);
-      s.momeli.echipe[e.nr] = { carti: this.amesteca([...sus.slice(a, a + aproape), ...rest.slice(b, b + mana - aproape)]), alese: {} };
-    });
+    const sus = this.scoate(pun.length * aproape + casa, nota), rest = this.scoate(pun.length * (mana - aproape), () => this.rnd());
+    const maini = pun.map(() => []), dinCasa = this.amesteca(sus).sort((a, b) => (s.cine[a] || []).length - (s.cine[b] || []).length).slice(0, casa);
+    // Dacă s-au întors cărți deja văzute, merg la echipele care nu le-au avut în mână.
+    const imparte = (carti, plin) => {
+      for (const id of this.amesteca(carti).sort((a, b) => (s.cine[b] || []).length - (s.cine[a] || []).length)) {
+        const loc = pun.map((_, i) => i).filter(i => maini[i].length < plin), noi = loc.filter(i => !this.vazuta(pun[i].nr, id));
+        maini[this.unul(noi.length ? noi : loc)].push(id);
+      }
+    };
+    imparte(sus.filter(id => !dinCasa.includes(id)), aproape);
+    imparte(rest, mana);
+    s.momeli = { cate, casa: dinCasa, echipe: {} };
+    pun.forEach((e, i) => { s.momeli.echipe[e.nr] = { carti: this.amesteca(maini[i]), alese: {} }; });
     this.trece('momeala', TIMP.momeala + (cate > 1 ? 8000 : 0));
     for (const e of pun) for (const id of e.membri) if (this.jucator(id).bot) s.boti.push({ la: s.la + this.ms(4000 + this.rnd() * 11000), id, ce: 'momeala' });
   }
@@ -554,7 +577,11 @@ class Joc extends Emitator {
   incepeVotul() {
     const s = this.s, sc = s.scena;
     const carti = [{ carte: sc.carte, echipa: sc.echipa, real: true }];
-    for (const [nr, m] of Object.entries(s.momeli.echipe)) for (const x of this.momelile(m)) carti.push({ carte: x.carte, echipa: Number(nr), real: false, cine: x.cine });
+    for (const [nr, m] of Object.entries(s.momeli.echipe)) {
+      const puse = this.momelile(m);
+      for (const x of puse) carti.push({ carte: x.carte, echipa: Number(nr), real: false, cine: x.cine });
+      this.puneLaVazute(Number(nr), m.carti.filter(id => !puse.some(x => x.carte === id)));
+    }
     for (const carte of s.momeli.casa) carti.push({ carte, echipa: null, real: false, cine: [] });
     s.masa = { carti: this.amesteca(carti), voturi: {}, aplauze: {} };
     s.momeli = null;
@@ -615,9 +642,9 @@ class Joc extends Emitator {
     for (const p of this.votanti()) if (p.bot && this.rnd() < 0.7) s.boti.push({ la: s.la + this.ms(ultima + 3000 + this.rnd() * 8000), id: p.id, ce: 'aplauze' });
   }
   dupaRunda() {
-    const s = this.s, folosite = s.masa.carti.map(x => x.carte);
-    s.arse.push(...folosite);
-    s.pachet = s.pachet.filter(id => !folosite.includes(id));
+    const s = this.s, sc = s.scena;
+    s.arse.push(...s.masa.carti.map(x => x.carte));
+    this.puneLaVazute(sc.echipa, sc.oferta.filter(id => id !== sc.carte));
     const urm = s.ordine.findIndex((nr, i) => i > s.pas && !this.plecata(nr));
     if (urm > 0) this.incepeRunda(urm); else this.trece('clasament', TIMP.clasament);
   }
@@ -924,8 +951,9 @@ class Joc extends Emitator {
   reia(salvat) {
     if (!salvat || !salvat.s || salvat.s.versiune !== 3 || !Array.isArray(salvat.s.jucatori)) throw new Error('Jocul salvat nu se potrivește.');
     const s = JSON.parse(JSON.stringify(salvat.s));
-    const carti = [...s.pachet, ...s.arse, ...(s.scena ? s.scena.oferta : []), ...(s.masa ? s.masa.carti.map(x => x.carte) : [])];
-    if (carti.some(id => !CARTE.has(id))) throw new Error('Cărțile s-au schimbat între timp.');
+    const inJoc = [...(s.scena ? s.scena.oferta : []), ...(s.momeli ? [...s.momeli.casa, ...Object.values(s.momeli.echipe).flatMap(m => m.carti)] : []), ...(s.masa ? s.masa.carti.map(x => x.carte) : [])];
+    if ([...s.pachet, ...(s.vazute || []), ...s.arse, ...inJoc].some(id => !CARTE.has(id))) throw new Error('Cărțile s-au schimbat între timp.');
+    if (!s.vazute) Object.assign(s, { vazute: [], cine: {}, pachet: s.pachet.filter(id => !inJoc.includes(id)) }); // un joc salvat înainte de 22 decembrie 2026
     this.s = s;
     const acum = this.ceas.acum();
     for (const p of s.jucatori) if (!p.bot && !p.plecat) p.plecat = acum;
