@@ -38,7 +38,7 @@ class Om {
       case 'tutorial': this.incearca('vot', { nr, k: Math.floor(r() * 4) }); break;
       case 'culise':
         if (!v.peScena) return;
-        if (!v.carte) { if (am('mima')) this.incearca('alege', { nr, carte: una(v.oferta) }); return; }
+        if (!v.carte) { if (am('alege')) this.incearca('alege', { nr, carte: una(v.oferta) }); return; }
         for (const t of v.treburi) if (!v.dat[t] || r() < 0.1) this.incearca(t, t === 'culoare' ? { nr, c: Math.floor(r() * 8) } : t === 'sunet' ? { nr, k: Math.floor(r() * 15) } : { nr, text: cuvant() });
         break;
       case 'mima': if (am('sunet') && v.scena.dat.sunet) this.incearca('suna', { nr }); break;
@@ -74,8 +74,10 @@ function verificaStarea(joc) {
   verifica(unde.length === CARTI.length && new Set(unde).size === CARTI.length, `o carte pierdută ori de două ori în pachet (${s.faza}, tura ${s.tura})`);
   if (sc) {
     const echipa = s.echipe[sc.echipa].membri, cuRol = TREBURI.flatMap(t => sc[t]);
-    verifica(sc.mima.length >= 1 && sc.culoare.length === 1 && sc.cuvant.length === 1 && sc.sunet.length <= 1, 'fiecare indiciu îl dă un singur om');
-    for (const id of cuRol) verifica(echipa.includes(id), 'pe scenă e cineva din altă echipă');
+    verifica(sc.alege.length >= 1 && sc.culoare.length === 1 && sc.cuvant.length === 1 && sc.sunet.length <= 1, 'fiecare indiciu îl dă un singur om');
+    for (const id of [...cuRol, ...sc.mima]) verifica(echipa.includes(id), 'pe scenă e cineva din altă echipă');
+    verifica(sc.mima.length >= 1 && new Set(sc.mima).size === sc.mima.length, 'mimează cel puțin un om, fiecare o dată');
+    if (echipa.every(id => joc.jucator(id).bot)) verifica(sc.mima.length === echipa.length, 'mimează toată echipa');
     if (s.faza === 'culise') verifica(echipa.every(id => cuRol.includes(id) || !joc.prezent(joc.jucator(id))), 'cineva din echipa de pe scenă n-are nimic de făcut');
     if (new Set(cuRol).size > 2) verifica(new Set(cuRol).size === cuRol.length, 'de la trei oameni în sus, fiecare are un singur rol');
     verifica(sc.oferta.length === 3 && new Set(sc.oferta).size === 3, 'trei cărți deosebite de ales');
@@ -266,12 +268,11 @@ for (const cate of [1, 3, 4, 5, 6]) for (const n of [5, 6, 9, 12, 20]) for (cons
 
 // 4. toanele, vestitorul, exemplele și încălzirile ies toate, fără repetare, până se termină lista
 {
-  const joc = new Joc({ ceas: new CeasInventat(), aleator: zar(5) });
-  const iesite = Array.from({ length: TOANE.length }, () => joc.toanaNoua().id);
+  const cu = boti => { const joc = new Joc({ ceas: new CeasInventat(), aleator: zar(5) }); for (let k = boti; k > 0; k -= 8) joc.adaugaBoti(Math.min(8, k)); joc.comanda('porneste'); return joc; };
+  const mai = cu(16), iesite = Array.from({ length: TOANE.length }, () => mai.toanaNoua(mai.s.echipe[0]).id);
   verifica(new Set(iesite).size === TOANE.length, 'toanele se repetă prea devreme');
-  joc.adaugaBoti(4);
-  joc.comanda('porneste');
-  verifica(joc.singuri() && Array.from({ length: 200 }, () => joc.toanaNoua().id).every(id => !TOANE.find(t => t.id === id).coleg), 'cine joacă singur nu primește toana cu un coleg');
+  const unul = cu(4);
+  verifica(unul.singuri() && Array.from({ length: 200 }, () => unul.toanaNoua(unul.s.echipe[0]).id).every(id => !TOANE.find(t => t.id === id).coleg), 'cine mimează singur nu primește o poruncă pentru mai mulți');
 }
 // câte echipe: până la șapte oameni joacă fiecare singur, apoi cel puțin patru echipe. Ce alege gazda are întâietate
 for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], [18, 0, 5], [20, 0, 5], [22, 0, 5], [23, 0, 6], [28, 0, 6], [7, 3, 3], [5, 3, 0], [20, 4, 4], [20, 1, 5]]) {
@@ -295,6 +296,33 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   }
   const cate = joc.s.jucatori.map(p => TREBURI.filter(t => p.roluri[t]).length);
   verifica(cate.reduce((a, b) => a + b, 0) / cate.length > 3.2, 'rolurile nu se rotesc: ' + cate);
+}
+// 5a. „Acasă” și „Jucăm iar”: gazda încheie jocul oricând, ori pornește îndată altul, cu aceiași oameni
+{
+  const ceas = new CeasInventat();
+  const joc = new Joc({ ceas, aleator: zar(51) });
+  joc.adaugaBoti(8); joc.adaugaBoti(4);
+  const oameni = joc.s.jucatori.map(p => p.id).join();
+  const panaLa = faza => { for (let i = 0; joc.s.faza !== faza; i++) if (i > 5000 || !ceas.urmatorul()) throw new Error('jocul n-a ajuns la ' + faza); };
+  for (const oprit of ['tutorial', 'culise', 'indicii', 'mima', 'momeala', 'vot', 'dezvaluire', 'clasament', 'final']) {
+    joc.comanda('porneste');
+    panaLa(oprit);
+    if (oprit === 'vot') joc.comanda('pauza'); // și din pauză se poate pleca acasă
+    joc.comanda('nou');
+    const s = joc.s;
+    verifica(s.faza === 'tabara' && !s.pauza && !s.echipe.length && !s.scena && !s.masa && !s.momeli && !s.rezultat, 'acasă din ' + oprit);
+    verifica(s.jucatori.map(p => p.id).join() === oameni && s.jucatori.every(p => p.gasite === 0), 'cine era în joc rămâne în tabără, după ' + oprit);
+  }
+  joc.comanda('porneste');
+  panaLa('final');
+  const jocuri = joc.s.jocuri;
+  joc.comanda('iar');
+  verifica(joc.s.faza === 'tutorial' && joc.s.jocuri === jocuri + 1 && joc.s.echipe.every(e => e.puncte === 0) && joc.s.jucatori.map(p => p.id).join() === oameni, '„Jucăm iar” pornește îndată alt joc, cu aceiași oameni și fără puncte');
+  panaLa('final');
+  for (const p of joc.s.jucatori.slice(2)) joc.comanda('scoate', { id: p.id }); // au rămas doi
+  let zis = '';
+  try { joc.comanda('iar'); } catch (e) { zis = e.message; }
+  verifica(zis.includes('trei jucători') && joc.s.faza === 'tabara', 'cu prea puțini oameni, „Jucăm iar” duce în tabără și spune de ce: ' + zis);
 }
 // 6. ce refuză motorul și cum merge o rundă jucată de un singur om
 {
@@ -320,7 +348,7 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   verifica(joc.s.faza === 'culise', 'tutorialul se poate sări cu o apăsare');
   const urmatoarea = () => { do joc.comanda('continua'); while (joc.s.faza !== 'culise'); };
   while (joc.s.scena.mima[0] !== p.id) urmatoarea(); // sari până când e rândul Anei
-  verifica(TREBURI.slice(0, 3).every(t => joc.s.scena[t].join() === p.id) && !joc.s.scena.sunet.length, 'cine joacă singur dă și culoarea, și cuvântul, și mima');
+  verifica([...TREBURI.slice(0, 3), 'mima'].every(t => joc.s.scena[t].join() === p.id) && !joc.s.scena.sunet.length, 'cine joacă singur alege cartea și dă și culoarea, și cuvântul, și mima');
   refuza(() => joc.actiune(p.id, 'culoare', { c: 1 }), 'Întâi se alege cartea');
   refuza(() => joc.actiune(p.id, 'alege', { carte: 'nu-exista' }), 'trei cărți');
   refuza(() => joc.actiune(p.id, 'constructor', {}), 'Nu știu');
@@ -345,7 +373,7 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   refuza(() => joc.actiune(p.id, 'vot', { nr: 1, k: 0 }), 'Prea târziu');
   // de pe telefon nu se poate nici grăbi, nici opri jocul: asta face doar gazda, la calculator
   const { nr, pana } = joc.s;
-  for (const ce of ['continua', 'pauza', 'timp', 'nou', 'porneste', 'scoate']) for (const tip of ['gazda', 'comanda', ce]) refuza(() => joc.actiune(p.id, tip, { ce, id: p.id }), 'Nu știu');
+  for (const ce of ['continua', 'pauza', 'timp', 'nou', 'iar', 'porneste', 'scoate']) for (const tip of ['gazda', 'comanda', ce]) refuza(() => joc.actiune(p.id, tip, { ce, id: p.id }), 'Nu știu');
   verifica(joc.s.nr === nr && joc.s.pana === pana && !joc.s.pauza && !/gazda|reglaje/.test(JSON.stringify(joc.vedereJucator(p.id))), 'un telefon a mișcat jocul ori primește butoanele gazdei');
 }
 // 7. o echipă de oameni: rolurile, sunetul repetat, indiciile unui coleg plecat, votul echipei
@@ -355,11 +383,12 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   joc.comanda('porneste'); joc.comanda('continua');
   const s = joc.s, sc = s.scena, unul = t => sc[t][0], refuzat = f => { try { f(); return false; } catch (e) { return e instanceof EroareJoc; } };
   verifica(s.echipe.length === 4 && TREBURI.every(t => sc[t].length === 1), 'în echipe de patru, fiecare are un singur rol');
-  verifica(refuzat(() => joc.actiune(unul('cuvant'), 'alege', { carte: sc.oferta[0] })), 'cartea o alege cine mimează');
+  verifica(sc.mima.length === 4 && joc.vedereEcran().scena.mima.length === 4, 'de mimat, mimează toată echipa');
+  verifica(refuzat(() => joc.actiune(unul('cuvant'), 'alege', { carte: sc.oferta[0] })), 'cartea o alege cine a ieșit la sorți');
   // nimeni n-alege: la sfârșitul timpului alege jocul, iar colegii mai au timp pentru indicii
   while (!sc.carte) ceas.urmatorul();
-  verifica(s.faza === 'culise' && s.pana - ceas.acum() === TIMP.culise && sc.oferta.includes(sc.carte), 'cartea o alege jocul, dacă n-o alege echipa');
-  verifica(joc.vedereJucator(unul('cuvant')).treburi.join() === 'cuvant' && !joc.vedereJucator(unul('mima')).treburi.length, 'fiecare are doar treaba lui');
+  verifica(s.faza === 'culise' && s.pana - ceas.acum() === TIMP.culise + TIMP.impreuna && sc.oferta.includes(sc.carte), 'cartea o alege jocul, dacă n-o alege echipa');
+  verifica(joc.vedereJucator(unul('cuvant')).treburi.join() === 'cuvant' && !joc.vedereJucator(unul('alege')).treburi.length, 'fiecare are doar treaba lui');
   joc.deconectat(unul('cuvant'));
   verifica(joc.vedereJucator(unul('culoare')).treburi.join() === 'culoare,cuvant', 'treaba celui plecat o poate face un coleg');
   joc.conectat(unul('cuvant'));
@@ -373,7 +402,7 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   joc.actiune(unul('sunet'), 'suna', {});
   ceas.t = s.la + sc.start + 500;
   for (let i = 0; i < 6; i++) { joc.actiune(unul('sunet'), 'suna', {}); ceas.t += 200; }
-  verifica(auzite === 3 && stari === 0 && refuzat(() => joc.actiune(unul('mima'), 'suna', {})), `sunetul se repetă pe drumul scurt, abia după „3, 2, 1” (${auzite})`);
+  verifica(auzite === 3 && stari === 0 && refuzat(() => joc.actiune(unul('alege'), 'suna', {})), `sunetul se repetă pe drumul scurt, abia după „3, 2, 1” (${auzite})`);
   joc.comanda('continua'); joc.comanda('continua');
   // votul: hotărăsc cei mai mulți; la egalitate, cartea votată prima
   const real = s.masa.carti.findIndex(x => x.real), alta = nr => s.masa.carti.findIndex(x => !x.real && x.echipa !== nr);
@@ -393,6 +422,30 @@ for (const [n, cate, asteptat] of [[3, 0, 0], [7, 0, 0], [8, 0, 4], [17, 0, 4], 
   verifica(s.pana - ceas.acum() === RAGAZ.vot, 'când fiecare echipă e de o părere, votul se încheie');
   joc.comanda('continua');
   verifica(s.rezultat.cum === 'unele' && s.echipe[sc.echipa].puncte === 3 && a.puncte >= 3 && a.gasite === 1 && b.gasite === 0, 'a ghicit o echipă din trei: 3 puncte ea, 3 puncte scena');
+}
+// 7a. cât repetă echipa, cine lipsește de la mimă și un joc salvat de pe vremea când mima unul singur
+{
+  const ceas = new CeasInventat(), joc = new Joc({ ceas, aleator: zar(12) });
+  for (const c of 'abcdefghijklmnop') joc.conectat(joc.adaugaJucator({ nume: 'Om ' + c }).id);
+  joc.comanda('porneste'); joc.comanda('continua');
+  const s = joc.s, sc = s.scena, unul = t => sc[t][0];
+  joc.actiune(unul('alege'), 'alege', { carte: sc.oferta[0] });
+  joc.actiune(unul('culoare'), 'culoare', { c: 1 });
+  joc.actiune(unul('sunet'), 'sunet', { k: 1 });
+  verifica(s.pana - ceas.acum() === TIMP.culise + TIMP.impreuna, 'cât mai e un indiciu de dat, timpul nu se scurtează');
+  joc.actiune(unul('cuvant'), 'cuvant', { text: 'liniște' });
+  verifica(s.pana - ceas.acum() === RAGAZ.repetitie, 'după ultimul indiciu, echipa are timp să repete');
+  const vechi = JSON.parse(JSON.stringify(joc.instantaneu()));
+  joc.deconectat(unul('cuvant'));
+  while (s.faza === 'culise') ceas.urmatorul();
+  verifica(s.faza === 'indicii' && sc.mima.length === 3 && !sc.mima.includes(unul('cuvant')), 'cine a plecat nu e pus să mimeze');
+  const x = vechi.s.scena, unulSingur = x.alege;
+  delete x.alege;
+  x.mima = unulSingur;
+  for (const p of vechi.s.jucatori) { p.roluri.mima = p.roluri.alege; delete p.roluri.alege; }
+  const reluat = new Joc({ ceas: new CeasInventat(), aleator: zar(12) });
+  reluat.reia(vechi);
+  verifica(reluat.s.scena.alege.join() === unulSingur.join() && reluat.s.scena.mima.length === 4 && reluat.s.jucatori.every(p => Number.isInteger(p.roluri.alege)), 'un joc salvat înainte de mima în echipă merge mai departe');
 }
 // 7b. tabelul punctelor: cinci echipe, ghicesc 0, 1, 2, 3 ori 4 dintre cele patru
 for (const cate of [0, 1, 2, 3, 4]) {

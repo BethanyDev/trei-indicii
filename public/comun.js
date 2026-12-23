@@ -5,7 +5,6 @@ const CARTE = {};
 for (const k of TREI.carti.CARTI) CARTE[k.id] = k;
 const ANIMAL = {};
 for (const a of ANIMALE) ANIMAL[a.id] = a;
-const LITERE = 'ABCDEFGHIJKLMN';
 
 // Creează elemente fără innerHTML: textul jucătorilor nu poate strica pagina.
 function h(tag, atribute, ...copii) {
@@ -93,13 +92,13 @@ const desenAnimal = id => (ANIMAL[id] ? imagine('animale/' + id, 'animalul') : n
 const desenSunet = k => imagine('sunete/' + SUNETE[k].id, 'sunetul');
 
 // Semnele fiecărui rol și ale fiecărui pas din rundă: aceleași în tutorial, pe ecranul mare și pe telefon.
-const SEMNE = { ochi: 'semne/ochi', culoare: 'semne/culoare', cuvant: 'semne/cuvant', mima: 'semne/mima', momeala: 'semne/momeala', vot: 'semne/vot', raspuns: 'semne/raspuns', sunet: 'sunete/clopot', coroana: 'semne/coroana' };
+const SEMNE = { ochi: 'semne/ochi', alege: 'semne/alege', culoare: 'semne/culoare', cuvant: 'semne/cuvant', mima: 'semne/mima', momeala: 'semne/momeala', vot: 'semne/vot', raspuns: 'semne/raspuns', sunet: 'sunete/clopot', coroana: 'semne/coroana' };
 const LINII = {
   sageata: '<path d="M2.500 12H20M13.500 5.500L20.500 12L13.500 18.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const semn = (nume, clasa) => (SEMNE[nume] ? imagine(SEMNE[nume], 'semn ' + (clasa || '')) : desenat(`<svg class="semn ${clasa || ''}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${LINII[nume]}</svg>`));
 const titlulSerii = t => ({ mima: L('Mima serii', 'Mime of the evening'), cuvant: L('Cuvântul serii', 'Word of the evening'), ochi: L('Ochiul ager', 'Sharpest eye'), vulpe: L('Vulpea serii', 'Fox of the evening') })[t]; // de la încheiere
-const face = t => ({ mima: L('mimează', 'mimes'), culoare: L('culoarea', 'the color'), cuvant: L('cuvântul', 'the word'), sunet: L('sunetul', 'the sound') })[t]; // rolurile, așa cum le vede toată lumea
+const face = t => ({ alege: L('cartea', 'the card'), mima: L('mima', 'the mime'), culoare: L('culoarea', 'the color'), cuvant: L('cuvântul', 'the word'), sunet: L('sunetul', 'the sound') })[t]; // ce are de dat fiecare, așa cum vede toată lumea
 
 // Blazonul unei echipe; cine joacă singur are scutul în culoarea lui, cu animalul lui pe el.
 const stema = b => imagine('blazoane/' + b, 'stema', BRESLE[b].nume);
@@ -111,10 +110,11 @@ function om(p, culoare, clasa) {
   return h('span', { class: 'om ' + (clasa || ''), style: `--b:${culoare || '#5b6480'}`, title: p.nume }, desenAnimal(p.animal));
 }
 // O carte: desenul, iar peste el rama aurită. Pe ecranul mare vine desenul mare; pe telefon, cel mic (în afară de cartea mărită).
-function carte(id, litera, clasa, mare = document.body.classList.contains('ecran')) {
-  const unde = mare ? 'carti/' : 'carti/mici/';
-  return h('div', { class: 'carte ' + (clasa || '') }, imagine(unde + id, 'poza', id === 'dos' ? '' : CARTE[id].alt), h('i', { class: 'rama' }), litera ? h('b', { class: 'lit' }, litera) : null);
+function carte(id, clasa, mare = document.body.classList.contains('ecran')) {
+  return h('div', { class: 'carte ' + (clasa || '') }, imagine((mare ? 'carti/' : 'carti/mici/') + id, 'poza', id === 'dos' ? '' : CARTE[id].alt), h('i', { class: 'rama' }));
 }
+// Numărul unei cărți de pe masă, în floarea lui de aur (atelier/butoane.py). Stă mereu în fața cărții, și când cartea e cu spatele.
+const floare = n => imagine('numere/' + n, 'floare', String(n));
 
 // Literele groase se aduc de la început, ca să nu-și schimbe forma când apar prima oară.
 addEventListener('load', () => { if (document.fonts && document.fonts.load) for (const x of ['700 1em Grenze', '700 1em "Alegreya Sans"', '800 1em "Alegreya Sans"']) document.fonts.load(x, 'aăâîșț').catch(() => {}); });

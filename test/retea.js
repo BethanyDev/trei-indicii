@@ -107,7 +107,7 @@ async function telefon(cod, i) {
       const am = x => v.rol && v.rol.includes(x);
       if (v.faza === 'tutorial' && v.vot === null) apasaVotul(v);
       if (v.faza === 'culise' && v.peScena) {
-        if (!v.carte && am('mima')) fa('alege', () => ({ carte: unul(T.v.oferta) }));
+        if (!v.carte && am('alege')) fa('alege', () => ({ carte: unul(T.v.oferta) }));
         for (const t of v.treburi) if (!v.dat[t]) fa(t, () => (t === 'culoare' ? { c: Math.floor(Math.random() * 8) } : t === 'sunet' ? { k: Math.floor(Math.random() * 15) } : { text: cuvant(v) }), t + Math.floor(Math.random() * 6));
       }
       if (v.faza === 'mima' && am('sunet') && v.scena.dat.sunet) suna();

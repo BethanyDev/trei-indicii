@@ -136,7 +136,7 @@ for s in (-1, 1):
         y = sus(4 + k * 4.2); f = frunza(0.62, 0.26, 0.9, 8, 5, 1.2, 0.4)
         aduna([asaza(f, x - 0.35 * s, y, -0.85, r, 0, 0.9) for r in (0, 0.95, -0.95)] + [bila(x - 0.35 * s, y - 0.05, -0.82, 0.13, 6)], AUR, 'floricică', 60, 0.05)
 
-# pragul de jos: trepte, friză cu lobi, plăcuțele pentru litere
+# pragul de jos: trepte și o friză cu lobi. Florile cu numere (butoane.py) le pune jocul, peste marginea de jos a cărților.
 def lat(y, prof, mat): return matura([(-52, y), (52, y)], prof, mat, nume='cornișă')
 cutie(-52, 52, Y_JOS - 3.6, Y_JOS - 0.02, -3.0, 0.9, LEMN, 0.08, 'prag')
 lat(Y_JOS - 0.28, [(a * 0.55, b * 0.7 + 1.35) for a, b in profil_mare(0.8, 0.8)][::1], AUR)
@@ -147,12 +147,6 @@ for k in range(n):
     fr.append(lobi(x, Y_JOS - 1.85, 4, 0.30, 0.29, math.pi / 4, 7))
 placa([[(-52, Y_JOS - 2.9), (52, Y_JOS - 2.9), (52, Y_JOS - 0.85), (-52, Y_JOS - 0.85)]] + fr, AURVECHI, 0.22, 0.05, 1.28, 'friză')
 cutie(-52, 52, Y_JOS - 2.95, Y_JOS - 0.8, 0.9, 1.05, ROSU, 0, 'fund de friză')
-for cx in CX:
-    # plăcuță cu margini în lobi, ca o foiță de aur
-    b = lobi(cx, Y_JOS - 1.85, 4, 1.25, 1.12, 0, 18)
-    placa([b], AUR, 0.5, 0.12, 1.75, 'plăcuță')
-    placa([lobi(cx, Y_JOS - 1.85, 4, 1.20, 0.86, 0, 18)], EMAIL, 0.10, 0.02, 2.06, 'email')
-    matura(lobi(cx, Y_JOS - 1.85, 4, 1.22, 0.96, 0, 18), [(a, d2 + 2.06) for a, d2 in profil_mic(0.10, 0.3)], AUR, True, 'marginea plăcuței')
 
 # panoul de cerneală, pe care jocul pune sulul cu indiciile și întrebarea
 YP0, YP1 = sus(Y_SUS - 1.05), Y_JOS - 4.45
@@ -168,7 +162,7 @@ for sx in (-1, 1):
         o = aduna(vs, AUR, 'colț', 60, 0.05); o.location = V(0, 0, 0.45)
 predela(EMAIL)
 
-print('IMPARTIRE', dict(cx=[round(50 + c, 2) for c in CX], w=round(CARTE_W, 2), h=round(CARTE_H, 2), sus=round(28.125 - (Y_CARTE + CARTE_H / 2), 2), litera=round(28.125 - (Y_JOS - 1.85), 2), panou=[round(28.125 - YP1, 2), round(28.125 - YP0, 2)]))
+print('IMPARTIRE', dict(cx=[round(50 + c, 2) for c in CX], w=round(CARTE_W, 2), h=round(CARTE_H, 2), sus=round(28.125 - (Y_CARTE + CARTE_H / 2), 2), panou=[round(28.125 - YP1, 2), round(28.125 - YP0, 2)]))
 
 lumina('SPOT', (-60, 62, 80), (-17, 6, 0), 560000, (1.0, 0.77, 0.46), 6, con=0.80)
 lumina('AREA', (46, 16, 58), (16, 4, 0), 9500, (1.0, 0.68, 0.40), 26)

@@ -11,6 +11,7 @@ fa() {  # fa <iesire> <scriptul> <argumente…>, unde @ ține locul ieșirii
 # Ce umple ecranul se face cât un monitor 5K; duce.js scoate din el și mărimea obișnuită.
 fa sala sala.py @ 5120 72
 fa sala-rama sala.py @ 5120 72 rama
+fa sala-slava sala.py @ 5120 72 slava
 for n in 5 6 7; do fa altar-$n altar.py @ 5120 72 $n; done
 for b in stanga dreapta coama poala; do fa imprejur-$b imprejur.py $b @ 51.2 72; done
 for c in alb negru stins rosu verde albastru violet; do fa fereastra-$c piese.py fereastra-$c @ 880 110; done
@@ -23,8 +24,8 @@ for c in 'portocaliu 1.13 1.22 0.55' 'galben 1.16 1.17 0.42'; do
   [ -f lucru/fereastra-$1.png ] && continue
   fa fereastra-$1 piese.py fereastra-$1 @ 880 110; sticla lucru/masca.png; aprinde fereastra-$1 $2 $3 $4 lucru/masca.png; rm lucru/masca.png
 done
-for p in sfesnic ceara; do fa $p piese.py $p @ 320 128; done
-[ -f lucru/flacara.png ] || { fa flacara piese.py flacara @ 320 128; aprinde flacara 1.1 1.04 0.5 }
+for p in sfesnic ceara; do fa $p piese.py $p @ 480 128; done
+fa foc foc.py @ 128  # flacăra: 96 de cadre calculate, nu randate
 fa chenar piese.py chenar @ 480 128
 # sulul de pergament (foaia, capetele), panglica de nume, pecetea regelui și pana
 for p in foaie capat-stanga capat-dreapta panglica; do fa sul-$p sul.py $p @ 52 96; done
@@ -35,5 +36,7 @@ fa scut blazon.py @ 1000 128
 # butoanele: plăcile, dalele și medalioanele
 for p in placa-rosu placa-albastru; do fa $p butoane.py $p @ 36 128; done
 for p in dala dala-aleasa camp; do fa $p butoane.py $p @ 32 128; done
-for s in sunet fara-sunet ecran ecran-mic pauza reia timp inchide lupa stanga dreapta proba; do fa nastur-$s butoane.py nastur-$s @ 26 128; done
+for s in sunet fara-sunet ecran ecran-mic pauza reia timp inchide stanga dreapta proba acasa; do fa nastur-$s butoane.py nastur-$s @ 26 128; done
 for s in rosu albastru; do fa nastur-gol-$s butoane.py nastur-gol-$s @ 52 128; done
+# florile cu numere, câte una de fiecare carte de pe masă
+for n in 1 2 3 4 5 6 7; do fa numar-$n butoane.py numar-$n @ 52 128; done

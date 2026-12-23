@@ -24,9 +24,11 @@ const du = (din, spre, args, original) => treburi.push({ din: path.join(L, din),
 
 // ——— sculpturile (cadre.sh) ———
 // Ce umple ecranul are două mărimi: cea obișnuită și cea din mari/, pentru monitoarele de peste 3000 de puncte.
+// Un desen schimbat după ce a ajuns pe site își schimbă și numele (de aici „-b”): browserele îl țin minte pe cel vechi.
 for (const [d, l, q] of [['', 2560, 78], ['mari/', 5120, 66]]) {
-  for (const n of ['altar-5', 'altar-6', 'altar-7', 'sala']) du(n + '.png', `${d}${n}.webp`, lat(l, q));
-  du('sala-rama.png', d + 'sala-rama.webp', ['-define', 'webp:alpha-quality=80', ...lat(l, q)]); // arcul și coloanele, fără perete
+  for (const n of ['altar-5', 'altar-6', 'altar-7', 'sala']) du(n + '.png', `${d}${n}-b.webp`, lat(l, q));
+  du('sala-slava.png', `${d}sala-slava.webp`, lat(l, q)); // sala în care a intrat soarele, pentru câștigători
+  du('sala-rama.png', d + 'sala-rama-b.webp', ['-define', 'webp:alpha-quality=80', ...lat(l, q)]); // arcul și coloanele, fără perete
   // Ce se vede în jurul planșei când monitorul nu e exact 16:9. Spre margini se pierde în umbră, ca ochiul să rămână la joc.
   const umbra = (la, i, spre, aproape, departe) => ['-resize', `${la}x${i}!`, '-modulate', '100,92', '(', '-size', `${la}x${i}`, '-define', 'gradient:direction=' + spre, `gradient:#150a06${aproape}-#150a06${departe}`, ')', '-compose', 'over', '-composite', ...WEBP(q - 4)];
   du('imprejur-stanga.png', d + 'imprejur-stanga.webp', umbra(l / 2, l * 0.5625, 'West', '52', 'bd'));
@@ -38,7 +40,9 @@ for (const c of ['rosu', 'portocaliu', 'galben', 'verde', 'albastru', 'violet', 
   du(`fereastra-${c}.png`, `ferestre/${c}.webp`, lat(800, 80));
   du(`fereastra-${c}.png`, `ferestre/mici/${c}.webp`, lat(220, 82));
 }
-for (const p of ['sfesnic', 'ceara', 'flacara']) du(p + '.png', p + '.webp', lat(320));
+du('sfesnic.png', 'sfesnic-b.webp', lat(480));
+du('ceara.png', 'ceara-b.webp', ['-channel', 'R', '-evaluate', 'multiply', '1.1', '-channel', 'G', '-evaluate', 'multiply', '1.03', '-channel', 'B', '-evaluate', 'multiply', '.8', '+channel', ...lat(480)]); // Blender o face rozalie lângă flacără
+du('foc.png', 'foc.webp', ['-define', 'webp:alpha-quality=92', ...WEBP(80)]); // foaia cu cele 96 de cadre ale flăcării
 du('chenar.png', 'chenar.webp', lat(480, 88));
 // Sulul: 52 de puncte pe unitate (pana și pecetea, 60). Telefonul primește jumătate, ca să se încarce repede.
 for (const [n, l] of [['foaie', 2080], ['capat-stanga', 208], ['capat-dreapta', 208], ['panglica', 1248], ['pecete', 360], ['pana', 480]]) {
@@ -47,7 +51,8 @@ for (const [n, l] of [['foaie', 2080], ['capat-stanga', 208], ['capat-dreapta', 
 }
 for (const n of ['placa-rosu', 'placa-albastru']) du(n + '.png', `butoane/${n}.webp`, lat(1584, 84));
 for (const n of ['dala', 'dala-aleasa', 'camp']) du(n + '.png', `butoane/${n}.webp`, [...(n === 'dala-aleasa' ? ['-modulate', '116,88', '-level', '0%,76%'] : []), ...lat(320, 86)]); // foița de aur, mai luminoasă: pe ea se scrie cu negru
-for (const n of ['sunet', 'fara-sunet', 'ecran', 'ecran-mic', 'pauza', 'reia', 'timp', 'inchide', 'lupa', 'stanga', 'dreapta', 'proba']) du(`nastur-${n}.png`, `butoane/${n}.webp`, lat(312, 84));
+for (const n of ['sunet', 'fara-sunet', 'ecran', 'ecran-mic', 'pauza', 'reia', 'timp', 'inchide', 'stanga', 'dreapta', 'proba', 'acasa']) du(`nastur-${n}.png`, `butoane/${n}.webp`, lat(312, 84));
+for (const n of [1, 2, 3, 4, 5, 6, 7]) du(`numar-${n}.png`, `numere/${n}.webp`, ['-trim', '+repage', ...lat(312, 86)]); // floarea cu numărul cărții: tăiată la margine, deci mijlocul imaginii e mijlocul florii
 for (const n of ['rosu', 'albastru']) du(`nastur-gol-${n}.png`, `butoane/gol-${n}.webp`, lat(624, 84));
 for (const p of ['sus', 'mijloc', 'jos']) du(`tel-${p}.png`, `tel-${p}.webp`, lat(1170, 80));
 du('rama-mare.png', 'rama.webp', ['-resize', '960x1440!', ...WEBP(84)]);
@@ -80,6 +85,12 @@ for (const a of ANIMALE) du(`semne/taiate/${a.id}.png`, `animale/${a.id}.webp`, 
 for (const s of SUNETE) du(`semne/taiate/s-${s.id}.png`, `sunete/${s.id}.webp`, lat(240, 84));
 for (const s of ['ochi', 'culoare', 'cuvant', 'mima', 'momeala', 'vot', 'raspuns', 'coroana']) du(`semne/taiate/r-${s}.png`, `semne/${s}.webp`, lat(240, 84));
 for (const s of ['palme', 'ochi-mari', 'ochi-inchisi', 'mana']) du(`semne/taiate/${s}.png`, `semne/${s}.webp`, lat(300, 84));
+// Cine alege cartea: un evantai din trei cărți văzute din spate, cu contur de cerneală, ca să stea lângă semnele desenate.
+const DOS = path.join(L, 'semne', 'dos.png'), rotita = g => ['(', '-clone', '0', '-distort', 'SRT', `750,1260 1 ${g}`, '+repage', ')'];
+treburi.push({ din: DOS, spre: path.join(ARTA, 'semne', 'alege.webp'), inainte: true,
+  args: ['-size', '480x720', 'xc:none', '-fill', '#3a1d10', '-draw', 'roundrectangle 0,0 479,719 44,44', '-fill', '#e2ac3f', '-draw', 'roundrectangle 16,16 463,703 32,32', '-fill', '#3a1d10', '-draw', 'roundrectangle 44,44 435,675 14,14',
+    '(', DOS, '-resize', '380x620!', '-modulate', '112,118', ')', '-geometry', '+50+50', '-composite', '-background', 'none', '-gravity', 'center', '-extent', '1500x1500', '-virtual-pixel', 'none',
+    ...rotita(-24), ...rotita(24), ...rotita(0), '-delete', '0', '-layers', 'flatten', '-trim', '+repage', '-resize', '228x228', '-gravity', 'center', '-extent', '240x240', ...WEBP(84)] });
 for (const n of [1, 2, 3]) du(`semne/gata/sala-${n}.png`, `odaia-${n}.webp`, ['-resize', '1200x800!', '-channel', 'RGB', '-evaluate', 'multiply', '1.10', '+channel', '-modulate', '100,108', ...WEBP(72)], `semne/sala-${n}.png`);
 du('semne/gata/dos.png', 'carti/dos.webp', poza(720, 1080, 74), 'semne/dos.png');
 du('semne/gata/dos.png', 'carti/mici/dos.webp', poza(330, 495, 70), 'semne/dos.png');

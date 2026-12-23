@@ -127,7 +127,7 @@ const CUVINTE = [
   ['Leac', 'Remedy', 'crestere1 odihna1 bucurie1'],
 ].map(([ro, en, m]) => ({ ro, en, m: Object.fromEntries(m.split(' ').map(x => [x.slice(0, -1), +x.slice(-1)])) }));
 
-// Sunetele dintre care alege al patrulea om din echipă. Se aud în boxele ecranului mare (vezi public/sunet.js).
+// Sunetele dintre care alege unul din echipă, când sunt cel puțin patru pe scenă. Se aud în boxele ecranului mare (vezi public/sunet.js).
 const SUNETE = [
   { id: 'apa', nume: D('Valuri', 'Waves') }, { id: 'vant', nume: D('Vânt', 'Wind') }, { id: 'tunet', nume: D('Tunet', 'Thunder') },
   { id: 'foc', nume: D('Foc', 'Fire') }, { id: 'pasari', nume: D('Păsări', 'Birds') }, { id: 'raget', nume: D('Răget', 'Roar') },
@@ -199,7 +199,7 @@ const MOTIV_MIMA = {
 };
 
 // Poruncile regelui (în cod, „toane”): din tura a doua, fiecare echipă care urcă pe scenă primește una.
-//   la: pe cine privește (mima ori cuvântul); t: cum se spune; ex: cuvinte pentru jucătorii de probă; coleg: cere încă un om.
+//   la: pe cine privește (mima ori cuvântul); t: cum se spune; ex: cuvinte pentru jucătorii de probă; coleg: cere cel puțin doi oameni.
 //   Restul sunt reguli pe care le ține jocul singur (joc.js).
 const TOANE = [
   { id: 'incet', la: 'mima', t: D('Totul se joacă cu încetinitorul.', 'Everything in slow motion.') },
@@ -208,7 +208,7 @@ const TOANE = [
   { id: 'faramaini', la: 'mima', t: D('Mâinile stau la spate.', 'Hands stay behind the back.') },
   { id: 'spate', la: 'mima', t: D('Se joacă cu spatele la public.', 'Act with your back to the audience.') },
   { id: 'picior', la: 'mima', t: D('Se joacă într-un picior.', 'Act on one foot.') },
-  { id: 'scaun', la: 'mima', t: D('Se joacă de pe un scaun.', 'Act sitting on a chair.') },
+  { id: 'scaun', la: 'mima', t: D('Se joacă stând pe scaun.', 'Act sitting down on a chair.') },
   { id: 'statuie', la: 'mima', t: D('O singură statuie. Nimic nu mișcă.', 'One single statue. Nothing moves.') },
   { id: 'treistatui', la: 'mima', t: D('Trei statui, una după alta.', 'Three statues, one after another.') },
   { id: 'gheata', la: 'mima', t: D('Scena e de gheață.', 'The stage is made of ice.') },
@@ -229,7 +229,10 @@ const TOANE = [
   { id: 'urias', la: 'mima', t: D('Se joacă de parcă totul ar fi cât un munte.', 'Act as if everything were the size of a mountain.') },
   { id: 'barca', la: 'mima', t: D('Scena e o barcă pe furtună.', 'The stage is a boat in a storm.') },
   { id: 'coada', la: 'mima', t: D('Povestea se joacă de la coadă la cap.', 'Act the story backwards, from the end to the beginning.') },
-  { id: 'umbra', la: 'mima', t: D('Încă un coleg stă în spate și copiază tot, cu o clipă întârziere.', 'One more teammate stands behind and copies everything, a moment late.'), coleg: true },
+  { id: 'umbra', la: 'mima', t: D('Unul joacă, iar ceilalți copiază tot, cu o clipă întârziere.', 'One person acts, and the others copy everything, a moment late.'), coleg: true },
+  { id: 'funie', la: 'mima', t: D('Toată echipa e legată cu o funie nevăzută.', 'The whole team is tied together with an invisible rope.'), coleg: true },
+  { id: 'faptura', la: 'mima', t: D('Toată echipa e o singură făptură.', 'The whole team is one single creature.'), coleg: true },
+  { id: 'perand', la: 'mima', t: D('Se mișcă unul singur odată. Ceilalți îngheață.', 'Only one person moves at a time. The others freeze.'), coleg: true },
   { id: 'mancare', la: 'cuvant', t: D('Cuvântul e ceva de mâncare.', 'The word is something to eat.'),
     ex: D(['Ciorbă', 'Colac', 'Smochine', 'Miere', 'Turtă', 'Struguri'], ['Soup', 'Pretzel', 'Figs', 'Honey', 'Flatbread', 'Grapes']) },
   { id: 'miros', la: 'cuvant', t: D('Cuvântul e un miros.', 'The word is a smell.'),
@@ -279,7 +282,7 @@ const STRIGARI = [
 
 // Tutorialul de la începutul fiecărui meci: o rundă de probă, în ceva mai mult de un minut. Pașii (în milisecunde) îi știu și
 // motorul, și ecranul, și telefoanele: cartea, culoarea, cuvântul, mima, momelile, votul, punctele, încălzirea.
-const TUTORIAL = [7000, 4400, 3800, 7600, 7400, 15000, 22500, 9500];
+const TUTORIAL = [7000, 4400, 3800, 8200, 7400, 15000, 22500, 9500];
 const PAS = { carte: 0, culoare: 1, cuvant: 2, mima: 3, momeli: 4, vot: 5, puncte: 6, incalzire: 7 };
 const PUNCTE_LA = [0, 2800, 9300, 16800]; // în pasul cu punctele, când vine fiecare regulă
 // Ce scrie la fiecare pas, pe ecran și pe telefoane. Fraze scurte: se citesc o singură dată, din fundul sălii.
@@ -290,7 +293,7 @@ const SPUNE = {
     [D('O echipă vede o carte cu un desen. Doar ea!', 'One team sees a card with a picture. Nobody else does!'), D('Nu trebuie să știi Biblia: contează doar ce se vede în desen.', 'You don’t need to know the Bible: only what you see in the picture counts.')],
     [D('Unul din echipă alege o culoare care se potrivește cu desenul.', 'One of them picks a color that fits the picture.')],
     [D('Altul scrie un singur cuvânt.', 'Another one writes a single word.')],
-    [D('Altul iese în față și mimează pe viu, fără vorbe!', 'Another one steps up front and mimes it live, without a word!'), D('De fiecare dată se trage la sorți cine ce face.', 'Each time, who does what is drawn by lot.')],
+    [D('Apoi iese toată echipa în față și mimează pe viu, fără vorbe!', 'Then the whole team steps up front and mimes it live, without a word!'), D('Cine dă culoarea și cine cuvântul se trage la sorți.', 'Who gives the color and who gives the word is drawn by lot.')],
     [D('Celelalte echipe pun cărți false, care se potrivesc cu indiciile.', 'The other teams add false cards that fit the clues too.'), D('Ca să se păcălească unele pe altele!', 'So that they can fool each other!')],
     [D('Care e cartea adevărată? Votați acum, pe telefon!', 'Which card is the real one? Vote now, on your phone!')],
     [D('Aceasta era cartea adevărată!', 'This was the real card!'),

@@ -1,6 +1,6 @@
-# Piesele care se mișcă ori își schimbă culoarea pe ecran: vitraliul în culoarea aleasă, sfeșnicul, ceara și flacăra, chenarele.
+# Piesele care se mișcă ori își schimbă culoarea pe ecran: vitraliul în culoarea aleasă, sfeșnicul și ceara, chenarele. Flacăra: foc.py
 # Toate au fondul gol. blender -b --factory-startup -P atelier/piese.py -- <piesa> <iesire.png> <latime> <esantioane>
-#   piesa: fereastra-<culoarea ori stins> | sfesnic | ceara | flacara | chenar (butoanele: butoane.py)
+#   piesa: fereastra-<culoarea ori stins> | sfesnic | ceara | chenar (butoanele: butoane.py)
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vitraliu import *
@@ -18,8 +18,8 @@ if PIESA.startswith('fereastra'):
     lumina('AREA', (-4, -46, 44), (0, -8, 0), 5200, (0.58, 0.70, 1.0), 26)
     randeaza(IESIRE, LAT, round(LAT * H / L), ESANT, L, 0.30, True, [(-1, (0.03, 0.018, 0.010)), (-0.12, (0.30, 0.18, 0.09)), (0.10, (0.62, 0.40, 0.20)), (0.6, (1.0, 0.76, 0.42)), (1, (1.0, 0.86, 0.60))])
 
-elif PIESA in ('sfesnic', 'ceara', 'flacara'):
-    # aceeași scenă de 8 × 24 pentru toate trei, ca să se potrivească una peste alta
+elif PIESA in ('sfesnic', 'ceara'):
+    # aceeași scenă de 8 × 24 pentru amândouă, ca să se potrivească una peste alta; flacăra stă la 15,4 % de sus, pe mijloc
     L, H = 8.0, 24.0; y0 = -H / 2 + 0.4; hl = 17.0; yc = y0 + 2.75
     if PIESA == 'sfesnic':
         strung([(2.75, 0), (2.85, 0.22), (2.50, 0.44), (0.80, 0.80), (0.58, 1.30), (0.92, 1.55), (0.58, 1.80), (0.60, 2.10), (1.85, 2.50), (2.05, 2.78), (1.80, 2.95), (1.35, 2.80), (0.0, 2.75)], AURIU, 56, 0, y0, 0, 'sfeșnic')
@@ -29,7 +29,11 @@ elif PIESA in ('sfesnic', 'ceara', 'flacara'):
     if PIESA == 'ceara':
         CEARA, nt, b = material('ceară'); b.inputs['Base Color'].default_value = (0.80, 0.60, 0.32, 1); b.inputs['Roughness'].default_value = 0.42
         b.inputs['Subsurface Weight'].default_value = 0.55; b.inputs['Subsurface Radius'].default_value = (1.4, 0.6, 0.25); b.inputs['Subsurface Scale'].default_value = 0.7
-        b.inputs['Emission Color'].default_value = (1.0, 0.50, 0.16, 1); b.inputs['Emission Strength'].default_value = 0.05
+        # ceara e străvezie: lângă flacără se luminează pe dinăuntru, apoi lumina se pierde în jos
+        g = nod(nt, 'ShaderNodeNewGeometry'); se = nod(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'], se.inputs[0])
+        mr = nod(nt, 'ShaderNodeMapRange'); nt.links.new(se.outputs[2], mr.inputs[0]); mr.inputs[1].default_value = yc + hl - 7.0; mr.inputs[2].default_value = yc + hl + 0.1
+        rf = rampa(nt, [(0.0, (0.70, 0.16, 0.02)), (0.55, (1.0, 0.28, 0.03)), (1.0, (1.0, 0.46, 0.08))]); nt.links.new(mr.outputs[0], rf.inputs[0]); nt.links.new(rf.outputs[0], b.inputs['Emission Color'])
+        nt.links.new(mat_calc(nt, 'MULTIPLY_ADD', mat_calc(nt, 'POWER', mr.outputs[0], 2.2), 0.95, 0.03), b.inputs['Emission Strength'])
         vs, fs, na, nh = [], [], 72, 80
         cur = lambda a: 0.10 * max(0, math.sin(a * 2 + 0.4)) ** 6 + 0.13 * max(0, math.sin(a * 3 + 2.2)) ** 8
         lungi = lambda a: 0.22 + 0.20 * (0.5 + 0.5 * math.sin(a * 5 + 1.0)) + 0.16 * (0.5 + 0.5 * math.sin(a * 2 + 0.7))
@@ -42,19 +46,11 @@ elif PIESA in ('sfesnic', 'ceara', 'flacara'):
             for j in range(na): fs.append((i * na + j, i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j))
         vs.append(V(0, yc + hl - 0.30, 0)); fs += [(nh * na + j, nh * na + (j + 1) % na, len(vs) - 1) for j in range(na)]
         pune('ceară', vs, fs, CEARA, 60)
-        FITIL = fa_vopsea('fitil', (0.01, 0.006, 0.004), (0.02, 0.012, 0.008)); strung([(0.09, 0), (0.08, 0.70), (0.0, 0.74)], FITIL, 10, 0, yc + hl - 0.28, 0, 'fitil')
-    yf = yc + hl + 0.18
-    if PIESA == 'flacara':
-        FLA, nt, b = material('flacără'); b.inputs['Base Color'].default_value = (0, 0, 0, 1); g = nod(nt, 'ShaderNodeNewGeometry'); se = nod(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'], se.inputs[0])
-        mr = nod(nt, 'ShaderNodeMapRange'); nt.links.new(se.outputs[2], mr.inputs[0]); mr.inputs[1].default_value = yf; mr.inputs[2].default_value = yf + 3.3
-        rf = rampa(nt, [(0.0, (0.16, 0.10, 0.45)), (0.10, (1.0, 0.20, 0.01)), (0.30, (1.0, 0.58, 0.10)), (0.62, (1.0, 0.42, 0.03)), (1.0, (0.9, 0.12, 0.0))]); nt.links.new(mr.outputs[0], rf.inputs[0])
-        nt.links.new(rf.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2.6
-        strung([(0.0, 0)] + [(0.62 * math.sin(math.pi * u ** 0.60) ** 0.9 * (1 - 0.25 * u), 3.3 * u) for u in [k / 24 for k in range(1, 24)]] + [(0.0, 3.3)], FLA, 32, 0, yf, 0, 'flacără')
-    else:
-        l = bpy.data.lights.new('lf', 'POINT'); l.energy = 620; l.color = (1.0, 0.56, 0.22); l.shadow_soft_size = 0.5; o = bpy.data.objects.new('lf', l); COL.objects.link(o); o.location = V(0, yf + 1.4, 0.9)
-        lumina('SPOT', (-46, 58, 70), (0, 0, 0), 520000, (1.0, 0.80, 0.52), 8, con=1.0)
-        lumina('AREA', (30, 6, 40), (0, 0, 0), 5200, (1.0, 0.70, 0.44), 14)
-        lumina('AREA', (-20, -20, 40), (0, -6, 0), 3000, (0.58, 0.70, 1.0), 20)
+    l = bpy.data.lights.new('lf', 'POINT'); l.energy = 700; l.color = (1.0, 0.56, 0.22); l.shadow_soft_size = 0.5; o = bpy.data.objects.new('lf', l); COL.objects.link(o); o.location = V(0, yc + hl + 1.8, 0.9)
+    k = 0.34 if PIESA == 'ceara' else 1                             # ceara, mai mult în umbră, ca să se vadă lumina din ea
+    lumina('SPOT', (-46, 58, 70), (0, 0, 0), 520000 * k, (1.0, 0.80, 0.52), 8, con=1.0)
+    lumina('AREA', (30, 6, 40), (0, 0, 0), 5200 * k, (1.0, 0.70, 0.44), 14)
+    lumina('AREA', (-20, -20, 40), (0, -6, 0), 3000 * k, (0.58, 0.70, 1.0), 20)
     randeaza(IESIRE, LAT, round(LAT * H / L), ESANT, L, 0.24, True, OGLINDA)
 
 elif PIESA == 'chenar':

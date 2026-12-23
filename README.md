@@ -17,13 +17,13 @@ Regulile și calculele din spatele lor sunt în [REGULI.md](REGULI.md).
 3. Cine stă la calculator e gazda. Doar gazda pornește jocul și dă mai departe; de pe telefoane nu se poate.
 4. Urmează regulile, în puțin peste un minut, cu un vot de probă. Dacă le știe toată lumea, gazda apasă Spațiu și sare peste ele.
 
-De la tastatură: **Spațiu** trece mai departe, **P** oprește și pornește, **+** mai dă 15 secunde, **M** oprește sunetul. Butoanele stau și pe ecran, jos, în soclul altarului.
+De la tastatură: **Spațiu** trece mai departe, **P** oprește și pornește, **+** mai dă 15 secunde, **M** oprește sunetul, **H** încheie jocul și se întoarce la început („Acasă”, după ce întreabă o dată). Butoanele stau și pe ecran, jos, în soclul altarului. La sfârșit, **Jucăm iar** pornește îndată alt meci, cu aceiași oameni.
 
 Cât se adună lumea, fiecare poate saluta sala de pe telefon: animalul lui sare pe ecran și își face glasul.
 
 ## Cum îl probezi singur
 
-Deschide linkul pe calculator, apasă medalionul **Probă**, apoi **15 jucători și un telefon**. Lângă ecranul mare (ori sub el, dacă fereastra e îngustă) apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Când îi vine rândul la mimă unui jucător de probă, ecranul scrie ce ar face un om; oamenii mimează mereu pe viu, în fața tuturor. „Încă un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
+Deschide linkul pe calculator, apasă medalionul **Probă**, apoi **15 jucători și un telefon**. Lângă ecranul mare (ori sub el, dacă fereastra e îngustă) apare un telefon de probă, iar jocul se umple cu jucători care joacă singuri. Când îi vine rândul la mimă unei echipe de probă, ecranul scrie ce ar face una adevărată; oamenii mimează mereu pe viu, toată echipa, în fața tuturor. „Încă un telefon” mai adaugă unul, dacă vrei să fii în două locuri deodată. Merge, desigur, și cu telefonul tău adevărat, scanând codul.
 
 ## Cum funcționează
 
@@ -79,7 +79,7 @@ npm run retea
 | `public/comun.js` | ce folosesc amândouă: imaginile, butoanele, numele scrise frumos, mesajele |
 | `public/pana.js` | sulul de pergament pe care stă orice mesaj și pana care îl scrie |
 | `public/scena.js` | ce stă în jurul cărților: vitraliul, sala cu omul din fața ecranului și mâna care arată spre el |
-| `public/arta/` | imaginile: cărțile, altarul, ramele, butoanele, sulurile, blazoanele, animalele, semnele și logo-ul (`sigla/`); făcute de `atelier/duce.js`. În `mari/` stă altarul pentru monitoarele de peste 3000 de puncte |
+| `public/arta/` | imaginile: cărțile, altarul, ramele, butoanele, sulurile, blazoanele, animalele, semnele și logo-ul (`sigla/`); făcute de `atelier/duce.js`. În `mari/` stau altarul și sala pentru monitoarele de peste 3000 de puncte, iar în `foc.webp`, cele 96 de cadre ale flăcării |
 | `public/legatura-online.js`, `public/legatura-locala.js` | legătura dintre ele, prin internet ori prin Wi-Fi |
 | `public/sunet.js` | pornește muzica fiecărei faze și sunetele, le potrivește între ele și ține în memorie doar ce s-a auzit de curând |
 | `public/sunete/`, `public/lista-sunete.js` | muzica, glasurile animalelor și sunetele, făcute cu ElevenLabs; scrise de `atelier/duce-sunete.js` |

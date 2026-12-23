@@ -37,7 +37,7 @@ Ca să nu se repete nicio carte într-un meci de 20 de oameni (5 echipe) trebuie
 
 ## Sculpturile
 
-`cadre.sh` randează tot ce lipsește, în mărimea finală. Ca să refaci una, șterge-i PNG-ul din `lucru/` și pornește-l din nou.
+`cadre.sh` randează tot ce lipsește, în mărimea finală. Ca să refaci una, șterge-i PNG-ul din `lucru/` și pornește-l din nou. O imagine schimbată după ce a ajuns pe site primește și alt nume în `duce.js` (de aici „-b”), fiindcă browserele o țin minte pe cea veche.
 
 ```bash
 zsh atelier/cadre.sh
@@ -84,13 +84,15 @@ Prima comandă sculptează ce lipsește din `lucru/logo/`, a doua strânge tot s
 | `surori.js` | caută pentru fiecare carte altele care îi seamănă, bune de pus lângă ea |
 | `cadre.sh` | randează sculpturile |
 | `unelte.py` | materiale, muluri, arce gotice, frunze, lumină, randare |
-| `altar.py`, `sala.py`, `rama.py`, `telefon.py` | altarul cu 5, 6 sau 7 nișe; sala; rama cărții; rama telefonului |
-| `predela.py` | soclul sălii și al altarului, cu locurile săpate pentru butoanele gazdei |
+| `altar.py`, `sala.py`, `rama.py`, `telefon.py` | altarul cu 5, 6 sau 7 nișe; sala, și cu soarele care intră printr-un vitraliu, pentru câștigători („slava”); rama cărții; rama telefonului |
+| `foc.py` | flacăra lumânărilor: 96 de cadre calculate (miezul, funinginea care luminează, albastrul de la bază, legănatul), fără randare |
+| `predela.py` | soclul sălii și al altarului, cu locurile săpate pentru butoanele gazdei: câte trei în fiecare parte |
 | `sul.py` | sulul de pergament al mesajelor, panglica, pecetea regelui și pana care scrie |
 | `logo/` | logo-urile: `forme.py` (contururile), `sigla.py` (sculptura), `desen.py` (desenele simple și setul întreg), `sculpteaza.sh` |
 | `imprejur.py` | ce se vede în jurul altarului pe monitoarele late ori înalte: aripile cu vitralii, coama și poala |
-| `butoane.py` | plăcile, dalele și medalioanele pe care se apasă |
-| `piese.py`, `vitraliu.py` | vitraliile, sfeșnicul, lumânarea și chenarul |
+| `butoane.py` | plăcile, dalele, medalioanele pe care se apasă și florile cu numere, câte una de fiecare carte |
+| `cifre.json` | contururile cifrelor 1–7 din fontul Grenze (licența SIL Open Font License 1.1), pentru florile cu numere |
+| `piese.py`, `vitraliu.py` | vitraliile, sfeșnicul, ceara și chenarul |
 | `sunete.js`, `alese.json` | cererile pentru sunete și muzică (**costă bani**); ce încercare a rămas la fiecare |
 | `asculta.js` | un model care aude spune ce se recunoaște în fiecare încercare (**costă bani**, sub un cent) |
 | `duce-sunete.js` | taie, potrivește și duce în joc sunetele și muzica |

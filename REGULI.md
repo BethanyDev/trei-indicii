@@ -9,7 +9,7 @@ Nu trebuie să știi nimic dinainte: nici din Biblie, nici despre jocuri.
 ## Regulile, de citit cu voce tare
 
 1. O echipă vede o carte cu un desen. Doar ea!
-2. Sorții spun cine ce face: unul din echipă alege o culoare, altul scrie un singur cuvânt, altul iese în față și mimează, fără vorbe.
+2. Sorții spun cine ce face: unul din echipă alege cartea, altul alege o culoare, altul scrie un singur cuvânt. Apoi iese toată echipa în față și mimează, fără vorbe.
 3. Celelalte echipe pun cărți false, care se potrivesc cu indiciile.
 4. Cărțile se amestecă pe ecranul mare. Celelalte echipe votează: care e cea adevărată?
 5. Dacă ghicesc doar unele echipe, ele iau câte 3 puncte, iar echipa de pe scenă, tot 3. Dacă ghicesc toate ori niciuna, echipa de pe scenă nu ia nimic, iar celelalte iau câte 2.
@@ -23,31 +23,32 @@ La începutul fiecărui meci le arată ecranul, cu desene și cu un vot de prob�
 
 | Faza | Pe ecranul mare | Pe telefoane | Secunde |
 |---|---|---|---|
-| **Sorții** | cine urcă pe scenă și ce i-a căzut fiecăruia | echipa de pe scenă vede trei cărți; cine mimează alege una | cel mult 25 |
-| **Culisele** | echipa se pregătește | toată echipa vede cartea; unul alege culoarea, unul scrie cuvântul, unul alege sunetul | cel mult 42 |
+| **Sorții** | cine urcă pe scenă și ce i-a căzut fiecăruia | echipa de pe scenă vede trei cărți; cui i-a căzut cartea alege una | cel mult 25 |
+| **Culisele** | echipa se pregătește | toată echipa vede cartea; unul alege culoarea, unul scrie cuvântul, unul alege sunetul, apoi se înțeleg ce joacă fiecare | cel mult 50 |
 | **Indiciile** | se aprinde vitraliul în culoarea aleasă, apoi apar pe rând celelalte | telefoanele din sală se fac în aceeași culoare | 9–13 |
-| **Mima** | scrie cine mimează și arată spre om: mima e în fața voastră, nu pe ecran; indiciile rămân la vedere, lângă ceas | cine a ales sunetul îl poate repeta | 34 |
+| **Mima** | scrie ce echipă mimează și arată spre ea: mima e în fața voastră, nu pe ecran; indiciile rămân la vedere, lângă ceas | cine a ales sunetul îl poate repeta | 34 |
 | **Cărțile false** | câți au ales din fiecare echipă | fiecare om din celelalte echipe atinge o carte care se potrivește; echipa o pune pe cea mai atinsă | cel mult 42 |
-| **Votul** | cărțile amestecate, cu litere | votează celelalte echipe; echipa de pe scenă vede voturile și nu are voie să se trădeze | cel mult 42 |
+| **Votul** | cărțile amestecate, cu numere | votează celelalte echipe; echipa de pe scenă vede voturile și nu are voie să se trădeze | cel mult 42 |
 | **Răspunsul** | cine pe cine a păcălit, apoi cartea adevărată, povestea ei și punctele | aplauze pentru mimă | 29–38 |
 
 Culisele, cărțile false și votul se termină mai devreme dacă au ales toți, așa că timpul în plus nu ține pe nimeni pe loc.
 
-Doar gazda, de la calculator, poate trece mai departe, opri jocul ori da timp în plus. Pe telefoane nu e niciun buton pentru asta.
+Doar gazda, de la calculator, poate trece mai departe, opri jocul, da timp în plus ori încheia jocul („Acasă”). Pe telefoane nu e niciun buton pentru asta.
 
 ## Cine ce face pe scenă
 
-Rolurile se trag la sorți la fiecare scenă și trec pe la toți: nimeni nu primește din nou același rol până n-a fost de toate.
+**Mimează toată echipa.** Restul se trage la sorți la fiecare scenă și trece pe la toți: nimeni nu primește din nou același rol până n-a fost de toate.
 
-| Câți sunteți în echipă | Ce face fiecare |
+| Câți sunteți în echipă | Ce face fiecare, înainte să mimați |
 |---|---|
-| unul | dă toate cele trei indicii |
-| doi | unul mimează, celălalt dă culoarea și cuvântul |
-| trei | unul mimează, unul dă culoarea, unul scrie cuvântul |
+| unul | alege cartea și dă toate indiciile |
+| doi | unul alege cartea, celălalt dă culoarea și cuvântul |
+| trei | unul alege cartea, unul dă culoarea, unul scrie cuvântul |
 | patru | la fel, iar al patrulea dă un sunet |
-| cinci și mai mulți | la fel, iar ceilalți mimează și ei |
+| cinci și mai mulți | la fel, iar cartea o aleg mai mulți |
 
-- **Mima** se face mereu pe viu, în fața tuturor. Cine mimează alege și cartea, din trei, cu colegii la ureche. Nu trebuie să joace prost: alege doar ce parte din desen arată.
+- **Mima** se face mereu pe viu, de toată echipa, în fața tuturor. Vă înțelegeți în culise cine ce joacă. Nu trebuie să jucați prost: alegeți doar ce parte din desen arătați.
+- **Cartea** se alege din trei, cu colegii la ureche.
 - **Culoarea** e una din opt: roșu, portocaliu, galben, verde, albastru, violet, alb, negru. Vitraliul de pe ecranul mare se aprinde tot în ea.
 - **Cuvântul** e unul singur, fără nume proprii.
 - **Sunetul** e unul din cincisprezece, de la „Tunet” la „Sforăit”. Se aude în boxe, iar cine l-a ales îl poate repeta cât ține mima.
@@ -76,9 +77,9 @@ Fără echipe, regulile sunt aceleași: fiecare om e echipa lui.
 
 **Chemarea**, după prima tură: echipa de pe ultimul loc cheamă la ea un om din altă echipă, iar în locul lui pleacă cine se oferă. Punctele rămân la echipe.
 
-**Porunca regelui**, din tura a doua: fiecare scenă primește o regulă ciudată. Sunt 39. La cinci pe joc, se repetă abia după șapte jocuri.
+**Porunca regelui**, din tura a doua: fiecare scenă primește o regulă ciudată. Sunt 42. La cinci pe joc, se repetă abia după opt jocuri.
 
-- *Pentru mimă (28):* cu încetinitorul · pe fugă · doar cu mâinile · cu mâinile la spate · cu spatele la public · într-un picior · de pe un scaun · o singură statuie · trei statui, una după alta · pe gheață · într-o armură de o sută de kilograme · în vânt puternic · regește, cu mare plictiseală · la vârsta de o sută de ani · găinește · pe jumătate în somn · pe vârfuri · ca la târg · ca un dirijor · cu un obiect luat din sală · fără niciun zâmbet · într-un frig cumplit · totul se dansează · totul e cât o furnică · totul e cât un munte · pe o barcă în furtună · de la coadă la cap · cu un coleg în spate, care copiază totul cu o clipă întârziere.
+- *Pentru mimă (31):* cu încetinitorul · pe fugă · doar cu mâinile · cu mâinile la spate · cu spatele la public · într-un picior · stând pe scaun · o singură statuie · trei statui, una după alta · pe gheață · într-o armură de o sută de kilograme · în vânt puternic · regește, cu mare plictiseală · la vârsta de o sută de ani · găinește · pe jumătate în somn · pe vârfuri · ca la târg · ca un dirijor · cu un obiect luat din sală · fără niciun zâmbet · într-un frig cumplit · totul se dansează · totul e cât o furnică · totul e cât un munte · pe o barcă în furtună · de la coadă la cap · unul joacă, iar ceilalți copiază tot, cu o clipă întârziere · toată echipa legată cu o funie nevăzută · toată echipa e o singură făptură · se mișcă unul singur odată, iar ceilalți îngheață. (Ultimele patru vin doar când sunt cel puțin doi pe scenă.)
 - *Pentru cuvânt (11):* ceva de mâncare · un miros · un zgomot · o vreme · o meserie · începe cu o literă dată · cel mult trei litere · inventat pe loc · unul pe care îl spunea bunica · un lucru din bucătărie · un diminutiv.
 
 ## Câți oameni, câte echipe, cât ține
@@ -105,13 +106,14 @@ Gazda poate alege și ea câte echipe și câte ture se joacă. Fără echipe se
 
 - **Vine cineva mai târziu:** scanează codul și intră în echipa cea mai mică, de la runda următoare.
 - **Pleacă cineva ori i se stinge telefonul:** rolurile se trag la sorți doar între cei prezenți, iar dacă pleacă în timpul scenei, indiciul lui îl poate da un coleg. Când revine, e tot acolo.
-- **Pleacă chiar cine trebuia să mimeze:** mimează altcineva din echipă, fiindcă toți știu cartea.
+- **Pleacă cineva din echipa de pe scenă:** mimează ceilalți, fiindcă toți știu cartea.
+- **Trebuie să vă opriți mai devreme:** gazda apasă „Acasă”. Ecranul întreabă o dată, apoi se întoarce la început. Oamenii rămân în tabără, iar punctele se pierd.
 - **Nu alege nimeni cartea, culoarea, cuvântul ori cartea falsă:** le alege jocul.
 - **Se închide ecranul mare ori pică internetul:** jocul e salvat în browserul lui. La redeschidere, continuă de unde era.
 
 ## De unde vine jocul
 
-În versiunea de dinainte, doar cine mima vedea cartea, iar colegii ghiceau cu lumini, sunete și un cuvânt. Nu se înțelegea și mai mult încurca. Acum toată echipa știe cartea și ajută, iar punctajul de la Dixit o ține în frâu: dacă ajută prea bine, nu ia nimic. Proba celor șapte feluri de joc din care s-a ales versiunea veche e în istoria proiectului, la versiunea `d3681c5`.
+În versiunea de dinainte, doar cine mima vedea cartea, iar colegii ghiceau cu lumini, sunete și un cuvânt. Nu se înțelegea și mai mult încurca. Acum toată echipa știe cartea și ajută, iar punctajul de la Dixit o ține în frâu: dacă ajută prea bine, nu ia nimic. O vreme a mimat unul singur din echipă; acum mimează toți, ca să fie prinsă în joc toată echipa. Proba celor șapte feluri de joc din care s-a ales versiunea veche e în istoria proiectului, la versiunea `d3681c5`.
 
 ## Calculele
 
@@ -125,12 +127,13 @@ Jocuri întregi, cu motorul adevărat și oameni inventați (`node simulare.js`)
 | Contează cartea falsă? | Mult. O echipă care o pune la noroc păcălește 0,7 echipe pe joc și câștigă 8%. Una care se gândește păcălește 2,5 și câștigă 23%. |
 | Pierd echipele mai mici? | Aproape deloc: o echipă de trei între echipe de patru câștigă 18%. |
 
-Motorul e verificat separat, cu `npm test`: peste 330 de jocuri întregi, de la 3 la 32 de oameni, cu plecări, pauze și reporniri.
+Motorul e verificat separat, cu `npm test`: peste 350 de jocuri întregi, de la 3 la 32 de oameni, cu plecări, pauze și reporniri.
 
 ## Ce nu știm încă
 
 - **Cât de tare se râde.** Asta se vede doar cu oameni adevărați.
 - **Dacă primele runde sunt prea ușoare.** Într-o probă de 12 runde cu modele de calculator, în 7 au ghicit toate echipele. Punctajul ar trebui să îndrepte singur lucrurile: cine nu ia nimic arată mai puțin data viitoare. Dacă nu, facem cărțile false mai asemănătoare.
-- **Dacă ajung 42 de secunde în culise și 30 de mimă** și cât se pierde pe drumul până în față.
+- **Dacă ajung 50 de secunde în culise și 30 de mimă** și cât se pierde pe drumul până în față.
+- **Dacă mima a patru oameni e mai ușor ori mai greu de ghicit** decât a unuia singur.
 
 Cum se pornește, cum se probează singur și ce e în fiecare fișier: vezi [README.md](README.md).

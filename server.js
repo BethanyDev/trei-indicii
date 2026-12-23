@@ -123,7 +123,7 @@ async function qr(limba) {
 }
 
 // Ce poate cere gazda de pe ecranul mare; restul îl judecă motorul, în `comanda`.
-const COMENZI = new Set(['porneste', 'continua', 'pauza', 'timp', 'boti', 'faraboti', 'cate', 'ture', 'scoate', 'nou', 'limba']);
+const COMENZI = new Set(['porneste', 'continua', 'pauza', 'timp', 'boti', 'faraboti', 'cate', 'ture', 'scoate', 'nou', 'iar', 'limba']);
 
 async function trateaza(req, res) {
   const url = new URL(req.url, 'http://local');

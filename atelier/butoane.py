@@ -4,6 +4,7 @@
 #   dala | dala-aleasa | camp                 10 × 10, colțurile de 3: laturile și mijlocul se întind
 #   nastur-<semn>                             12 × 12, medalion albastru cu semnul în relief
 #   nastur-gol-rosu | nastur-gol-albastru     12 × 12, medalionul gol, mare, peste care pagina pune un desen
+#   numar-1 … numar-7                         12 × 12, floarea cu patru lobi care stă pe fiecare carte, cu numărul ei
 # Lumina e aceeași pe toată lungimea laturilor, ca bucățile întinse să nu se vadă.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -144,6 +145,22 @@ elif PIESA in ('dala', 'dala-aleasa', 'camp'):
     so = o.modifiers.new('g', 'SOLIDIFY'); so.thickness = 0.4; so.offset = 1; o.modifiers.move(1, 0); md.object = t2
     boabe([(sx * (q - 0.36), sy * (q - 0.36), 0.02, 1) for sx in (-1, 1) for sy in (-1, 1)], 0.30, AURIU if PIESA != 'dala-aleasa' else FIR)
 
+elif PIESA.startswith('numar-'):
+    # Cifrele sunt cele din Grenze (litere/), scoase ca linii în cifre.json: înalte cât 1 și așezate cu mijlocul în 0,0,
+    # deci stau exact în centrul florii. Fildeș pe email închis, ca să se citească din fundul sălii.
+    import json
+    LAT = INALT = 12.0; C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cifre.json')))[PIESA.split('-')[1]]
+    k = 5.55 / 2.37; fl = lambda c, r, pas=26: lobi(0, 0, 4, c * k, r * k, 0, pas)
+    placa([fl(1.05, 1.32)], AURIU, 1.2, 0.20, -1.15, 'plăcuță')
+    matura(fl(1.05, 1.20)[::-1], [(-0.50, -0.9), (-0.50, 0.02), (-0.42, 0.08), (-0.32, 0.02)] + rol(-0.08, 0.10, 0.23, 180, 0, 12) + [(0.18, 0.0), (0.24, -0.2), (0.24, -0.9)], AURIU, True, 'ramă', 50)
+    placa([fl(1.05, 1.12)], email('noapte'), 0.30, 0.0, -0.24, 'email')
+    FILDES, nt, b = material('fildeș'); L_ = nt.links; poz, _ = baza(nt)
+    t = rampa(nt, [(0.30, (0.88, 0.70, 0.38)), (0.72, (0.98, 0.86, 0.56))]); L_.new(zgomot(nt, poz, 0.9, 5, 0.6), t.inputs[0]); L_.new(t.outputs[0], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.30; b.inputs['Coat Weight'].default_value = 0.6; b.inputs['Coat Roughness'].default_value = 0.12
+    b.inputs['Emission Color'].default_value = (1.0, 0.84, 0.50, 1); b.inputs["Emission Strength"].default_value = 0.20
+    H = 5.0
+    placa([[(x * H, y * H) for x, y in c] for c in C], FILDES, 0.62, 0.09, 0.22, 'cifra')
+
 elif PIESA.startswith('nastur-'):
     LAT = INALT = 12.0; SEMN = PIESA.split('-', 1)[1]; gol = SEMN.startswith('gol-')
     CARE = SEMN.split('-')[1] if gol else 'rosu' if SEMN == 'inchide' else 'albastru'
@@ -194,11 +211,12 @@ elif PIESA.startswith('nastur-'):
         p([(1.62, 0.42), (2.10, 0.42), (2.10, 1.10), (2.78, 1.10), (2.78, 1.58), (2.10, 1.58), (2.10, 2.26), (1.62, 2.26), (1.62, 1.58), (0.94, 1.58), (0.94, 1.10), (1.62, 1.10)], tesit=0.09)
     elif SEMN == 'inchide':
         g = 0.36; p(rotit([(g, g), (2.45, g), (2.45, -g), (g, -g), (g, -2.45), (-g, -2.45), (-g, -g), (-2.45, -g), (-2.45, g), (-g, g), (-g, 2.45), (g, 2.45)], math.pi / 4))
-    elif SEMN == 'lupa':
-        p(cerc(-0.55, 0.55, 1.95, 48), cerc(-0.55, 0.55, 1.36, 48)[::-1]); p([(x - 0.55, y + 0.55) for x, y in rotit(drept(1.85, 4.15, -0.38, 0.38), -math.pi / 4)])
     elif SEMN in ('stanga', 'dreapta'):
         s = 1 if SEMN == 'dreapta' else -1; l = [(-1.15, 2.35), (-0.55, 2.55), (1.75, 0.15), (1.75, -0.15), (-0.55, -2.55), (-1.15, -2.35), (-1.15, -1.95), (0.55, -0.08), (0.55, 0.08), (-1.15, 1.95)]
         l = [(s * x, y) for x, y in l]; p(l if s < 0 else l[::-1])
+    elif SEMN == 'acasa':     # o casă cu horn și ușă boltită
+        p([(-1.72, -2.35), (1.72, -2.35), (1.72, -0.42), (0, 1.22), (-1.72, -0.42)], ([(-0.52, -2.05), (0.52, -2.05)] + arc(0, -1.10, 0.52, 0, math.pi, 12))[::-1], tesit=0.09)
+        p([(0, 1.72), (2.32, -0.50), (2.80, 0.02), (1.98, 0.80), (1.98, 2.15), (1.28, 2.15), (1.28, 1.47), (0, 2.68), (-2.80, 0.02), (-2.32, -0.50)], tesit=0.09)
     elif SEMN == 'proba':     # telefonul de probă
         rot = lambda x0, x1, y0, y1, r_: [q_ for cx, cy, a0 in ((x1 - r_, y1 - r_, 0), (x0 + r_, y1 - r_, math.pi / 2), (x0 + r_, y0 + r_, math.pi), (x1 - r_, y0 + r_, 1.5 * math.pi)) for q_ in arc(cx, cy, r_, a0, a0 + math.pi / 2, 6)]
         p(rot(-1.55, 1.55, -2.65, 2.65, 0.45), rot(-1.12, 1.12, -1.75, 2.12, 0.12)[::-1]); p(cerc(0, -2.20, 0.24, 20), tesit=0.05)

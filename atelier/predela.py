@@ -1,9 +1,10 @@
 # Predela: treapta de jos a altarului, aceeași în sală și pe altarele de vot. În ea sunt săpate locurile butoanelor gazdei:
-# patru firide rotunde pentru medalioane, iar la mijloc un pat lung pentru placa roșie. Cornișa se ridică peste fiecare, ca o ramă.
+# câte trei firide rotunde de fiecare parte, pentru medalioane, iar la mijloc un pat lung pentru placa roșie. Cornișa se ridică
+# peste fiecare, ca o ramă.
 # Unde nu e niciun buton, se vede sculptura din firidă. Locurile trebuie să fie la fel cu cele din stil.css (.soclu).
 from unelte import *
 
-FIRIDE = (-22.4, -16.0, 16.0, 22.4)       # mijlocul firidelor, față de mijlocul ecranului
+FIRIDE = (-26.4, -21.1, -15.8, 15.8, 21.1, 26.4)   # mijlocul firidelor, față de mijlocul ecranului
 Y_FIRIDA, R_FIRIDA = 52.6, 1.86           # în rânduri de ecran; raza golului (medalionul are 1,8)
 Y_PLACA, L_PLACA, H_PLACA = 52.95, 12.3, 2.12   # patul plăcii: jumătate din lungime și din înălțime
 Y_SUS = 51.85                             # muchia de sus, unde e dreaptă
@@ -32,9 +33,9 @@ def creasta(ridica=0.0):
         s = [(x0 + (x1 - x0) * t, yt + (y1 - yt) * (3 * t * t - 2 * t ** 3)) for t in [i / 14 for i in range(15)]]
         return [(-x, y) for x, y in s] + s[::-1]
     l.append((-52, yt))
-    for x in FIRIDE[:2]: l += peste_firida(x)
+    for x in FIRIDE[:3]: l += peste_firida(x)
     l += peste_placa()
-    for x in FIRIDE[2:]: l += peste_firida(x)
+    for x in FIRIDE[3:]: l += peste_firida(x)
     l.append((52, yt))
     bun = [l[0]]
     for p in l[1:]:
@@ -68,7 +69,7 @@ def predela(email):
         p += [asaza(f2, k * 2.1, y, 0.40, r * math.pi / 2 + (math.pi / 4 if k % 2 else 0), 0, 0.72) for r in range(4)] + [bila(k * 2.1, y, 0.46, 0.13, 7)]
     aduna(p, AURVECHI, 'floricele', 60, 0.03)
     # friza cu patru lobi, cât ține locul liber dintre firide și până la margini
-    yf, liber = sus(53.65), lambda x: abs(x) > FIRIDE[3] + R_FIRIDA + 1.5
+    yf, liber = sus(53.65), lambda x: abs(x) > FIRIDE[-1] + R_FIRIDA + 1.5
     locuri = [s * (k + 0.5) * 1.52 for k in range(34) for s in (-1, 1) if liber(s * (k + 0.5) * 1.52)]
     locuri.sort(); grupe = [[locuri[0]]]
     for x in locuri[1:]:
@@ -81,6 +82,6 @@ def predela(email):
         cutie(a + 0.05, z - 0.05, yf - 0.9, yf + 0.9, 0.80, 1.05, ROSU, 0, 'fund de friză')
     # între firide, câte o floare de aur
     f3 = frunza(0.72, 0.30, 0.9, 8, 5, 1.2, 0.4)
-    for x in ((FIRIDE[0] + FIRIDE[1]) / 2, (FIRIDE[2] + FIRIDE[3]) / 2):
-        aduna([asaza(f3, x, sus(53.0), 0.95, r, 0, 1.0) for r in (0, 0.95, -0.95)] + [bila(x, sus(53.06), 0.98, 0.15, 6)], AUR, 'floricică', 60, 0.05)
+    for x in [(a + b) / 2 for a, b in zip(FIRIDE, FIRIDE[1:]) if b - a < 10]:
+        aduna([asaza(f3, x, sus(53.1), 0.95, r, 0, 0.66) for r in (0, 0.95, -0.95)] + [bila(x, sus(53.14), 0.98, 0.10, 6)], AUR, 'floricică', 60, 0.05)
     lumina('AREA', (0, -13, 46), (0, -27, 0), 5200, (1.0, 0.78, 0.50), 44)
