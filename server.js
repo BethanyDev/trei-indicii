@@ -43,10 +43,10 @@ const FISIERE = {
   '/continut.js': ['continut.js', JS],
   '/carti.js': ['carti.js', JS],
 };
-// Imaginile și sunetele: doar fișierele .webp din public/arta și .mp3 din public/sunete, cu nume simple (litere, cifre,
-// liniuțe), și iconițele.
-const ARTA = /^\/(?:arta\/(?:(?:[a-z0-9-]+\/){0,2}[a-z0-9-]+\.webp|icoana-[a-z]+\.png)|sunete\/[a-z0-9-]+\.mp3)$/;
-const TIPURI = { '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+// Imaginile, sunetele și fonturile: doar fișierele .webp din public/arta, .mp3 din public/sunete și .woff2 din
+// public/litere, cu nume simple (litere, cifre, liniuțe), și iconițele.
+const ARTA = /^\/(?:arta\/(?:(?:[a-z0-9-]+\/){0,2}[a-z0-9-]+\.webp|icoana-[a-z]+\.png)|sunete\/[a-z0-9-]+\.mp3|litere\/[a-z0-9-]+\.woff2)$/;
+const TIPURI = { '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 
 const eLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 const cheieBuna = c => typeof c === 'string' && c.length === CHEIE_GAZDA.length &&

@@ -83,6 +83,7 @@ npm run retea
 | `public/legatura-online.js`, `public/legatura-locala.js` | legătura dintre ele, prin internet ori prin Wi-Fi |
 | `public/sunet.js` | pornește muzica fiecărei faze și sunetele, le potrivește între ele și ține în memorie doar ce s-a auzit de curând |
 | `public/sunete/`, `public/lista-sunete.js` | muzica, glasurile animalelor și sunetele, făcute cu ElevenLabs; scrise de `atelier/duce-sunete.js` |
+| `public/litere/` | fonturile: Grenze la titluri și cuvinte, Alegreya Sans în rest; libere, cu licența lângă ele |
 | `server.js` | jocul fără internet |
 | `unelte/site.js` | face site-ul în `_site/` |
 | `unelte/ceas.js` | ceasul inventat cu care se joacă un joc întreg într-o clipă, la probe |
