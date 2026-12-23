@@ -154,6 +154,7 @@ def svg(straturi, marg=2.0, plin=None, cadru_=None, fond=None):
 def magick(*a, intra=None): subprocess.run(['magick', *map(str, a)], input=intra, check=True)
 def png(desen, raport, lat_, iesire, *dupa): magick('-background', 'none', 'msvg:-', *dupa, iesire, intra=desen.replace('<svg ', f'<svg width="{lat_}" height="{round(lat_ / raport)}" ', 1).encode())
 
+LUMINOS = ['-channel', 'RGB', '-evaluate', 'multiply', '1.28', '+channel', '-modulate', '100,96'] # logo-ul jocului are aurul ca pe ecran; la fel în duce.js
 PLIN = {AUR: 1}                          # într-o singură culoare, aurul e plin, iar geamurile goale
 LOGO = [                                 # dosarul, sculptura, desenul, varianta pentru fundal deschis, ce e plin, cât de lat iese PNG-ul
     ('1 Taina', 'taina', taina, lambda: taina(ROSIE), PLIN, 3600),
@@ -169,7 +170,7 @@ LOGO = [                                 # dosarul, sculptura, desenul, varianta
 def scrie(t, f): open(f, 'w').write(t)
 def un_logo(D, nume, sculptura, desen, deschis, plin, lat_):
     d = os.path.join(D, nume); os.makedirs(d, exist_ok=True); f = lambda x: os.path.join(d, x)
-    magick(os.path.join(AICI, '..', 'lucru', 'logo', sculptura + '.png'), '-trim', '+repage', '-strip', '-define', 'png:compression-level=9', f('aurit.png' if nume[0] != '5' else 'ceara.png'))
+    magick(os.path.join(AICI, '..', 'lucru', 'logo', sculptura + '.png'), '-trim', '+repage', *(LUMINOS if nume[0] == '4' else []), '-strip', '-define', 'png:compression-level=9', f('aurit.png' if nume[0] != '5' else 'ceara.png'))
     t, r = svg(desen()); scrie(t, f('simplu.svg')); png(t, r, lat_, f('simplu.png'), '-depth', 8)
     if deschis: t, r = svg([(c.replace(AUR, AUR2), *rest) for c, *rest in deschis()]); scrie(t, f('simplu, pentru fundal deschis.svg')); png(t, r, lat_, f('simplu, pentru fundal deschis.png'), '-depth', 8)
     # o singură culoare: din desenul alb-negru se scoate un singur contur, cu goluri adevărate
