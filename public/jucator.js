@@ -72,7 +72,7 @@ function formularCod(scris) {
       location.replace(`./${intrebarea}#${cod}`);
       if (aici) location.reload(); // s-a schimbat doar codul, iar pentru el browserul nu încarcă pagina din nou
     },
-  }, sigla('mici/biserica', 'mici/nume'), limbile(() => formularCod(camp.value)), h('label', {}, L('Codul de pe ecranul mare', 'The code on the big screen'), camp), h('button', { class: 'mare', type: 'submit' }, L('Intră', 'Enter')),
+  }, sigla('mici/logo'), limbile(() => formularCod(camp.value)), h('label', {}, L('Codul de pe ecranul mare', 'The code on the big screen'), camp), h('button', { class: 'mare', type: 'submit' }, L('Intră', 'Enter')),
   h('p', { class: 'nota' }, L('Nu e deschis încă niciun ecran mare? ', 'No big screen open yet? '), h('a', { href: './?ecran' }, L('Deschide-l aici', 'Open one here')), L(', pe un calculator ori pe un televizor.', ', on a computer or a TV.'))));
 }
 
@@ -115,7 +115,7 @@ function formular(mesaj, scris) { // mesaj: funcție, ca să se poată spune din
         pune(buton, L('Intră în joc', 'Join the game'));
       }
     },
-  }, sigla('mici/biserica', 'mici/nume'), limbile(() => formular(mesaj, { nume: nume.value, animal })), mesaj ? sul('gata avizul', h('p', {}, mesaj())) : null, h('label', {}, L('Cum te cheamă?', 'What’s your name?'), nume), h('p', { class: 'eticheta' }, L('Alege-ți animalul', 'Choose your animal')), grila, detalii, buton));
+  }, sigla('mici/logo'), limbile(() => formular(mesaj, { nume: nume.value, animal })), mesaj ? sul('gata avizul', h('p', {}, mesaj())) : null, h('label', {}, L('Cum te cheamă?', 'What’s your name?'), nume), h('p', { class: 'eticheta' }, L('Alege-ți animalul', 'Choose your animal')), grila, detalii, buton));
 }
 
 function conecteaza() {

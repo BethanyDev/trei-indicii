@@ -44,8 +44,8 @@ const FISIERE = {
   '/carti.js': ['carti.js', JS],
 };
 // Imaginile și sunetele: doar fișierele .webp din public/arta și .mp3 din public/sunete, cu nume simple (litere, cifre,
-// liniuțe), și semnul din browser.
-const ARTA = /^\/(?:arta\/(?:(?:[a-z0-9-]+\/){0,2}[a-z0-9-]+\.webp|icoana\.png)|sunete\/[a-z0-9-]+\.mp3)$/;
+// liniuțe), și iconițele.
+const ARTA = /^\/(?:arta\/(?:(?:[a-z0-9-]+\/){0,2}[a-z0-9-]+\.webp|icoana-[a-z]+\.png)|sunete\/[a-z0-9-]+\.mp3)$/;
 const TIPURI = { '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 
 const eLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);

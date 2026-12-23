@@ -54,16 +54,17 @@ du('rama-mare.png', 'rama.webp', ['-resize', '960x1440!', ...WEBP(84)]);
 du('rama-mare.png', 'rama-mica.webp', ['-resize', '330x495!', ...WEBP(84)]);
 
 // ——— numele jocului (logo/sculpteaza.sh) ———
-// La poartă, biserica și panglica; în tabără, unde e loc puțin, doar numele, din litere de aur; pe telefon, biserica mică și numele.
-// Alt logo în joc: se schimbă aici din ce fișiere se fac.
-const strans = ['-trim', '+repage'], umbrit = ['(', '+clone', '-background', '#0a0402', '-shadow', '70x14+0+16', ')', '+swap', '-background', 'none', '-layers', 'merge', '+repage'];
-du('logo/taina.png', 'sigla/poarta.webp', lat(1960, 84));
-const litere = ['-gravity', 'South', '-crop', '100%x25.2%+0+0', '+repage', ...strans, ...umbrit];
-du('logo/catedrala-cuvinte.png', 'sigla/nume.webp', [...litere, ...lat(1960, 84)]);
-du('logo/catedrala-cuvinte.png', 'sigla/mici/nume.webp', [...litere, ...lat(840, 84)]);
-du('logo/catedrala.png', 'sigla/mici/biserica.webp', [...strans, ...umbrit, ...lat(300, 84)]);
-// Semnul din fila browserului și de pe ecranul telefonului.
-du('logo/icoana.png', 'icoana.png', ['-resize', '180x180', '-strip', '-define', 'png:compression-level=9', '-colors', '200']);
+// Logo-ul ales e „Inițiala”. La poartă și pe telefon stă întreg. În tabără, unde e loc puțin pe înălțime, stă pe un singur rând,
+// din două imagini: pătratul cu A și restul literelor, sub care mai încape un rând despre joc.
+// Pe peretele albastru, aurul se luminează și primește o umbră moale, ca numele să se citească din fundul sălii.
+const peAlbastru = ['-trim', '+repage', '-channel', 'RGB', '-evaluate', 'multiply', '1.28', '+channel', '-modulate', '100,96',
+  '(', '-clone', '0', '-background', '#050a1c', '-shadow', '85x34+0+8', ')', '(', '-clone', '0', '-background', '#0a0402', '-shadow', '75x12+0+14', ')', '(', '-clone', '0', ')',
+  '-delete', '0', '-background', 'none', '-layers', 'merge', '+repage'];
+for (const [d, l] of [['', 1600], ['mari/', 3072], ['mici/', 900]]) du('logo/initiala.png', `sigla/${d}logo.webp`, [...peAlbastru, ...lat(l)]);
+du('logo/initiala-rand.png', 'sigla/semn.webp', ['-crop', '672x720+0+0', '+repage', ...peAlbastru, ...lat(400)]);
+du('logo/initiala-rand.png', 'sigla/litere.webp', ['-crop', '3168x720+672+0', '+repage', ...peAlbastru, ...lat(1680)]);
+// Iconițele: în fila browserului și pe ecranul telefonului.
+for (const [n, l] of [['fila', 96], ['telefon', 180]]) du(`logo/icoana-${n}.png`, `icoana-${n}.png`, ['-resize', `${l}x${l}`, '-strip', '-define', 'png:compression-level=9', '-colors', '200']);
 
 // ——— blazoanele ———
 const NUME_BRESLE = ['pescarii', 'pastorii', 'zidarii', 'corabierii', 'semanatorii', 'olarii'];

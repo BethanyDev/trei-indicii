@@ -1,7 +1,7 @@
 # Logo-urile în desen simplu, fără umbre, și setul întreg de fișiere. Fără nimic de instalat în afară de magick și potrace.
 #   python3 atelier/logo/desen.py <dosar>                  strânge în dosar, la fiecare logo: varianta aurită (din lucru/logo/),
 #                                                          desenul simplu, cel pentru fundal deschis și cel într-o singură culoare
-#   python3 atelier/logo/desen.py --icoana <png>           semnul din fila browserului și de pe ecranul telefonului
+#   python3 atelier/logo/desen.py --icoane <dosar>         pătratul cu A, ca iconiță: icoana-fila.png și icoana-telefon.png
 #   python3 atelier/logo/desen.py --cerneala <png> <lat> <inalt>    numele scris pe panglica de la „Trei lumini”
 import os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -94,8 +94,13 @@ def linie(p, g, g2=None):
         (xa, ya), (xb, yb) = p[max(0, i - 1)], p[min(n - 1, i + 1)]; l = math.dist((xa, ya), (xb, yb)); w = (g + ((g2 or g) - g) * i / (n - 1)) / 2; nx, ny = -(yb - ya) / l * w, (xb - xa) / l * w
         st.append((x + nx, y + ny)); dr.append((x - nx, y - ny))
     return st + dr[::-1]
-def initiala(cul=AUR, fund=INCHIS):
-    em, S = 13.2, 12.6; p = lambda q: [drept(-q, -q, q, q)]
+LATURA = 12.6                            # jumătate din latura pătratului cu A
+def litera_a(h):
+    A = scris('uncial', 'A', 1, 0, 0); lo, hi = cadru(A); k = h / (hi[1] - lo[1]); A = [[((x - (lo[0] + hi[0]) / 2) * k, (y - (lo[1] + hi[1]) / 2) * k) for x, y in c] for c in A]
+    plin = max(A, key=lambda c: abs(aria(c))); return A, [plin if aria(plin) > 0 else plin[::-1]]
+def semnul(fund=INCHIS):
+    # pătratul cu A: rama, emailurile, boabele și vrejurile
+    S = LATURA; p = lambda q: [drept(-q, -q, q, q)]
     o = [(AUR, p(S)), (fund, p(S - 1.15)), (ROSU, p(S - 1.4), 1), (AUR, p(S - 3.0), 0), (ALB, p(S - 3.45), 1)]; q = S - 2.2
     o.append((GALBEN, [cerc(sx * q * a, sy * q * b, 0.34, 20) for k in range(-6, 7) for sx, sy, a, b in ((1, 1, k / 6, 1), (1, -1, k / 6, 1), (1, 1, 1, k / 6), (-1, 1, 1, k / 6))]))
     V = []
@@ -105,10 +110,16 @@ def initiala(cul=AUR, fund=INCHIS):
             for k, l in ((38, 1.05), (56, 1.25), (74, 1.45), (92, 1.60)):
                 t = math.atan2(s[k + 1][1] - s[k - 1][1], s[k + 1][0] - s[k - 1][0]); af = math.atan2(s[k][1] - c0[1], s[k][0] - c0[0]); V.append(U(frunzulita(l * R / 3.35), *s[k], 1, af - (0.75 if math.sin(af - t) > 0 else -0.75)))
     o += [(GALBEN, [v]) for v in V]
-    A = scris('uncial', 'A', 1, 0, 0); lo, hi = cadru(A); k = 14.6 / (hi[1] - lo[1]); A = [[((x - (lo[0] + hi[0]) / 2) * k, (y - (lo[1] + hi[1]) / 2) * k) for x, y in c] for c in A]
-    plin = max(A, key=lambda c: abs(aria(c))); plin = plin if aria(plin) > 0 else plin[::-1]
-    o += [('contur:0.55:' + ALB, [plin], 1), (CREM, A)]
-    x0 = S + 1.7; la = lat('cook', 'A', em) * 0.97; o.append((cul, rcana(em, x0, 1.35))); o.append((cul, scris('cook', 'Ecclesiae', em, x0 + 0.2, -10.9)))
+    A, plin = litera_a(14.6); return o + [('contur:0.55:' + ALB, plin, 1), (CREM, A)]
+def semnul_mic():
+    # pentru fila browserului, unde e cât o unghie: doar rama, câmpul albastru și un A mare
+    S = LATURA; p = lambda q: [drept(-q, -q, q, q)]; A, plin = litera_a(16.6)
+    return [(AUR, p(S)), (ROSU, p(S - 1.9)), (ALB, p(S - 3.3)), ('contur:0.6:#1c4494', plin), (CREM, A)]
+def initiala_rand(cul=AUR, fund=INCHIS):
+    # numele pe un singur rând, cu literele pe linia lui A
+    em, x0 = 22.0, LATURA + 1.9; return semnul(fund) + [(cul, rcana(em, x0, -7.3)), (cul, scris('cook', 'Ecclesiae', em, x0 + 2.27 * em, -7.3))]
+def initiala(cul=AUR, fund=INCHIS):
+    em, o = 13.2, semnul(fund); x0 = LATURA + 1.7; la = lat('cook', 'A', em) * 0.97; o.append((cul, rcana(em, x0, 1.35))); o.append((cul, scris('cook', 'Ecclesiae', em, x0 + 0.2, -10.9)))
     va, vb = x0 + lat('cook', 'Arcana', em) - la + 1.6, x0 + lat('cook', 'Ecclesiae', em) - 0.4; vy = 1.35 + 0.245 * em; n = 120; L_ = vb - va
     und = [(va + L_ * i / n, vy + 1.05 * math.sin(math.tau * 2 * i / n) * (1 - 0.35 * i / n)) for i in range(n + 1)]; F_ = [linie(und, 0.52, 0.28), cerc(*und[0], 0.5, 24)]
     for q in range(8):
@@ -151,6 +162,8 @@ LOGO = [                                 # dosarul, sculptura, desenul, varianta
     ('2 Cheia', 'cheie', cheie, lambda: cheie(cul=CERN), PLIN, 4000),
     ('3 Trei lumini', 'trei-lumini', trei, lambda: trei(ROSIE), PLIN, 3600),
     ('4 Initiala', 'initiala', initiala, lambda: initiala(cul=CERN), PLIN, 4000),
+    ('4 Initiala/pe un rand', 'initiala-rand', initiala_rand, lambda: initiala_rand(cul=CERN), PLIN, 4000),
+    ('4 Initiala/doar semnul', 'semn', semnul, semnul, PLIN, 2000),
     ('5 Pecetea', 'pecete', pecete, None, {ROSU: 1}, 2000),
 ]
 def scrie(t, f): open(f, 'w').write(t)
@@ -167,9 +180,10 @@ def un_logo(D, nume, sculptura, desen, deschis, plin, lat_):
     return nume
 
 if __name__ == '__main__':
-    if sys.argv[1] == '--icoana':
-        s = catedrala(fund=NOAPTE); (ax, ay), (bx, by) = cadru([c for _, cc, *_ in s for c in cc]); l = max(bx - ax, by - ay) * 0.56; x, y = (ax + bx) / 2, (ay + by) / 2
-        t, r = svg(s, 0, cadru_=((x - l, y - l), (x + l, y + l)), fond=NOAPTE); png(t, r, 720, sys.argv[2])
+    if sys.argv[1] == '--icoane':
+        # telefonul taie rotund colțurile iconiței: în jurul ramei rămâne loc
+        for f, s, l, fond in (('fila', semnul_mic(), LATURA, None), ('telefon', semnul(NOAPTE), LATURA * 1.18, NOAPTE)):
+            t, r = svg(s, 0, cadru_=((-l, -l), (l, l)), fond=fond); png(t, r, 720, os.path.join(sys.argv[2], f'icoana-{f}.png'))
     elif sys.argv[1] == '--cerneala':
         lat_, inalt = map(int, sys.argv[3:5]); L, em = 29.8, 2.95; h = L * inalt / lat_; W = LAT(em, 0.26); ini, rest = inceputuri('cook', em, -W / 2 + 0.12, -0.63, 0.26)
         t, r = svg([('#21130a', rest), ('#a81410', ini)], 0, cadru_=((-L / 2, -h / 2), (L / 2, h / 2)), fond='#fff'); png(t, lat_ / inalt, lat_, sys.argv[2])

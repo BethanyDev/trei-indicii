@@ -135,7 +135,7 @@ function laStare(nou) {
     pune(app, fundal(f.altar), f.el, soclul());
     if (f.dupa) f.dupa();
     incapToate();
-    if (!inainte) setTimeout(() => adu(['sala', 'sala-rama', 'altar-5'].map(x => mari() + x).concat(['odaia-1', 'odaia-2', 'odaia-3', 'rama', 'carti/dos', 'ferestre/stins', 'sul/pana', 'sul/foaie', 'sul/capat-stanga', 'sul/capat-dreapta', 'sul/panglica', 'sul/pecete'], SCENA.FERESTRE.map(c => 'ferestre/' + c))), 1500);
+    if (!inainte) setTimeout(() => adu(['sala', 'sala-rama', 'altar-5'].map(x => mari() + x).concat(['sigla/semn', 'sigla/litere', 'odaia-1', 'odaia-2', 'odaia-3', 'rama', 'carti/dos', 'ferestre/stins', 'sul/pana', 'sul/foaie', 'sul/capat-stanga', 'sul/capat-dreapta', 'sul/panglica', 'sul/pecete'], SCENA.FERESTRE.map(c => 'ferestre/' + c))), 1500);
     if (v.momeala) adu(v.momeala.deAdus.map(id => 'carti/' + id)); // cărțile din care ies cele de pe altar
   }
   if (f.schimba) f.schimba(v, inainte && inainte.nr === v.nr ? inainte : null);
@@ -268,7 +268,7 @@ const FAZE = {
     const intreaba = h('p', {}, 'Alege limba · Choose your language');
     const usa = l => h('button', { type: 'button', class: 'mare' + (l === limbaDeAcum() ? ' de-obicei' : ''), lang: l, onclick: () => intra(l) }, LIMBI[l]);
     PANA.scrie(intreaba, { dupa: 1500 });
-    return { poarta: true, el: h('section', { class: 'faza poarta' }, sigla('poarta'), sul('intrebarea', intreaba), h('div', { class: 'limbi' }, Object.keys(LIMBI).map(usa))) };
+    return { poarta: true, el: h('section', { class: 'faza poarta' }, sigla(mari() + 'logo'), sul('intrebarea', intreaba), h('div', { class: 'limbi' }, Object.keys(LIMBI).map(usa))) };
   },
 
   // Tabăra: codul QR, echipele și reglajele gazdei. Cine apasă pe telefon își face animalul să sară.
@@ -287,7 +287,7 @@ const FAZE = {
     const adresa = h('p', { class: 'adresa' }, L('ori deschideți ', 'or open '), h('b', {}, info.adresa), info.cod ? [L(' și scrieți ', ' and type '), h('b', { class: 'cod' }, info.cod)] : null);
     if (!iar) PANA.scrie([scaneaza, adresa], { dupa: 900 });
     const el = h('section', { class: 'faza tabara' },
-        sigla('nume'),
+        sigla('semn', 'litere'),
         h('p', { class: 'sub-titlu' }, L('o culoare, un cuvânt și o mimă pe viu', 'a color, a word and a live mime')),
         sul('intrare' + (iar ? ' gata' : ''), h('div', { class: 'qr' }, h('img', { src: LEGATURA.codQR(limbaDeAcum()), alt: L('Codul QR pentru telefoane', 'The QR code for phones') })), scaneaza, adresa),
         h('div', { class: 'dreapta n' + n }, numar, vitrina ? vitrina.el : h('div', { class: 'bresle' }, coloane)),

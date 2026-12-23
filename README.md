@@ -1,6 +1,6 @@
 # Arcana Ecclesiae
 
-<img src="public/arta/sigla/poarta.webp" width="420" alt="Logo-ul: o biserică gotică de aur; roza și ușa luminată fac împreună o gaură de cheie. Pe panglică scrie Arcana Ecclesiae.">
+<img src="public/arta/sigla/logo.webp" width="560" alt="Logo-ul Arcana Ecclesiae: un A de aur într-un pătrat roșu cu albastru, ca literele împodobite din Bibliile scrise de mână, iar lângă el restul numelui, cu litere gotice de aur.">
 
 Un joc de grup pentru 3–36 de oameni din aceeași cameră: un ecran mare (televizor, videoproiector ori laptop), boxe bune și câte un telefon de fiecare. Echipele vin pe rând. Cea de pe scenă vede o carte cu un desen și dă trei indicii: o culoare, un cuvânt și o mimă pe viu. Celelalte echipe pun lângă ea cărți false, apoi o caută pe cea adevărată.
 

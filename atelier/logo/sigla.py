@@ -4,7 +4,8 @@
 #   catedrala-cuvinte   78 × 50: biserica și numele sub ea („Taina”)
 #   cheie               118 × 27: roza e capul cheii, biserica îi e floarea, numele stă pe tijă („Cheia”)
 #   trei                42 × 42: cele trei ferestre; panglica cu numele o pune sculpteaza.sh („Trei lumini”)
-#   initiala            82 × 30: inițială de manuscris și numele pe două rânduri („Inițiala”)
+#   initiala            82 × 30: inițială de manuscris și numele pe două rânduri („Inițiala”, logo-ul jocului)
+#   initiala-rand       160 × 30: același logo, cu numele pe un singur rând
 #   pecete              32 × 42: pecete bisericească de ceară („Pecetea”)
 # Cu MASCA=1 iese, în loc de sculptură, unde e fiecare geam: roșu = cele galbene, verde = cele roșii, albastru = cele albastre.
 import os, sys
@@ -334,8 +335,8 @@ elif PIESA == 'trei':
         else: fleuron(x, nast + vf + 2.15, d + 0.2, 1.25)
     for k, r in enumerate((18.9, 19.9)): cutie(-r, r, y0 + 0.75 - k * 0.85, y0 + 1.65 - k * 0.85, -1.4, 1.5 + k * 0.6, LITERE, 0.14, 'prag')
 
-elif PIESA == 'initiala':
-    em = 13.2; S = 12.6; LAT, INALT = 82.0, 30.0; cx, cy = -LAT / 2 + S + 1.2, 0.0
+elif PIESA in ('initiala', 'initiala-rand'):
+    RAND = PIESA == 'initiala-rand'; em = 22.0 if RAND else 13.2; S = 12.6; LAT, INALT = 160.0 if RAND else 82.0, 30.0; cx, cy = -LAT / 2 + S + 1.2, 0.0
     ALB_ = fa_vopsea('email albastru', (0.004, 0.022, 0.135), (0.010, 0.055, 0.300), 0.22); RO_ = fa_vopsea('email roșu', (0.16, 0.005, 0.006), (0.32, 0.014, 0.012), 0.22)
     pat = lambda q: [(cx - q, cy - q), (cx - q, cy + q), (cx + q, cy + q), (cx + q, cy - q)]
     matura(pat(S - 1.5), [(-0.30, -0.9), (-0.30, 0.10)] + rol(0.05, 0.12, 0.28, 180, 20, 7) + rol(0.72, 0.28, 0.42, 180, 10, 8) + [(1.18, 0.15), (1.42, 0.10)] + rol(1.70, 0.05, 0.24, 180, 0, 6) + [(1.94, -0.9)], AURIU, True, 'ramă', 45)
@@ -356,17 +357,23 @@ elif PIESA == 'initiala':
     A_ = F.scris('uncial', 'A', 1, 0, 0); P_ = np.array([p for c in A_ for p in c]); lo, hi = P_.min(0), P_.max(0); k = 14.6 / (hi[1] - lo[1])
     A_ = [[(cx + (x - (lo[0] + hi[0]) / 2) * k, cy + (y - (lo[1] + hi[1]) / 2) * k) for x, y in c] for c in A_]
     dalta(A_, LITERE, 1.0, 0.45, 0.10, TESIT(1.0, 0.95), 'inițiala')
-    x0 = cx + S + 1.7
-    # rândul de sus e mai scurt: îl umple un vrej, cum făceau copiștii
-    va, vb = x0 + F.lat('cook', 'Arcana', em) - F.lat('cook', 'A', em) * 0.97 + 1.6, x0 + F.lat('cook', 'Ecclesiae', em) - 0.4; vy = 1.35 + 0.245 * em; n = 120; L_ = vb - va
-    und = [(va + L_ * i / n, vy + 1.05 * math.sin(math.tau * 2.0 * i / n) * (1 - 0.35 * i / n)) for i in range(n + 1)]
-    fir([(x, y, 0.55) for x, y in und], 0.24, FIR, (1.15, 0.55)); FR = []
-    for q in range(8):
-        i = int((q + 0.55) / 8 * n); (xa, ya), (xb, yb) = und[i - 1], und[i + 1]; t = math.atan2(yb - ya, xb - xa); FR.append(F.muta(F.frunzulita(2.5 - 0.10 * q), *und[i], 1, t + (0.80 if q % 2 else -0.80)))
-    for q in (-0.75, 0, 0.75): FR.append(F.muta(F.frunzulita(1.9), *und[-1], 1, q))
-    dalta(FR, FIR, 0.4, 0.55, 0.08, TESIT(0.36, 0.32), 'frunze'); boabe([(*und[0], 0.6, 1)], 0.46)
-    dalta(F.rcana(em, x0, 1.35), LITERE, 0.9, 0.3, 0.09, TESIT(0.062 * em, 0.060 * em))
-    dalta(F.scris('cook', 'Ecclesiae', em, x0 + 0.2, -10.9), LITERE, 0.9, 0.3, 0.09, TESIT(0.062 * em, 0.060 * em))
+    TAIE = TESIT(0.062 * em, 0.060 * em)
+    if RAND:
+        # literele stau pe linia lui A
+        dalta(F.rcana(em, cx + S + 2.3, -7.3), LITERE, 0.9, 0.3, 0.12, TAIE)
+        dalta(F.scris('cook', 'Ecclesiae', em, cx + S + 2.3 + 2.27 * em, -7.3), LITERE, 0.9, 0.3, 0.12, TAIE)
+    else:
+        x0 = cx + S + 1.7
+        # rândul de sus e mai scurt: îl umple un vrej, cum făceau copiștii
+        va, vb = x0 + F.lat('cook', 'Arcana', em) - F.lat('cook', 'A', em) * 0.97 + 1.6, x0 + F.lat('cook', 'Ecclesiae', em) - 0.4; vy = 1.35 + 0.245 * em; n = 120; L_ = vb - va
+        und = [(va + L_ * i / n, vy + 1.05 * math.sin(math.tau * 2.0 * i / n) * (1 - 0.35 * i / n)) for i in range(n + 1)]
+        fir([(x, y, 0.55) for x, y in und], 0.24, FIR, (1.15, 0.55)); FR = []
+        for q in range(8):
+            i = int((q + 0.55) / 8 * n); (xa, ya), (xb, yb) = und[i - 1], und[i + 1]; t = math.atan2(yb - ya, xb - xa); FR.append(F.muta(F.frunzulita(2.5 - 0.10 * q), *und[i], 1, t + (0.80 if q % 2 else -0.80)))
+        for q in (-0.75, 0, 0.75): FR.append(F.muta(F.frunzulita(1.9), *und[-1], 1, q))
+        dalta(FR, FIR, 0.4, 0.55, 0.08, TESIT(0.36, 0.32), 'frunze'); boabe([(*und[0], 0.6, 1)], 0.46)
+        dalta(F.rcana(em, x0, 1.35), LITERE, 0.9, 0.3, 0.09, TAIE)
+        dalta(F.scris('cook', 'Ecclesiae', em, x0 + 0.2, -10.9), LITERE, 0.9, 0.3, 0.09, TAIE)
 
 elif PIESA == 'pecete':
     LAT, INALT = 32.0, 42.0; rng = np.random.default_rng(5)

@@ -45,7 +45,7 @@ zsh atelier/cadre.sh
 
 ## Logo-ul
 
-Sunt cinci: „Taina” (biserica, cel din joc), „Cheia”, „Trei lumini”, „Inițiala” și „Pecetea”. Fiecare are sculptura aurită, desenul simplu, unul pentru fundal deschis și unul într-o singură culoare. Literele vin din două fonturi libere (licența SIL Open Font License 1.1): UnifrakturCook și Uncial Antiqua. În `logo/litere.json` stau doar contururile literelor de care e nevoie.
+Logo-ul jocului e „Inițiala”: un A de aur, ca în Bibliile scrise de mână, și restul numelui pe două rânduri. Are și o variantă pe un singur rând, iar pătratul cu A merge și singur, ca semn; desenat simplu, e iconița. Celelalte patru au rămas pe dinafară: „Taina”, „Cheia”, „Trei lumini” și „Pecetea”. Fiecare are sculptura aurită, desenul simplu, unul pentru fundal deschis și unul într-o singură culoare. Literele vin din două fonturi libere (licența SIL Open Font License 1.1): UnifrakturCook și Uncial Antiqua. În `logo/litere.json` stau doar contururile literelor de care e nevoie.
 
 ```bash
 zsh atelier/logo/sculpteaza.sh

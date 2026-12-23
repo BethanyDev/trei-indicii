@@ -18,6 +18,7 @@ fa catedrala 64 96
 fa cheie 34 96
 fa trei 64 96
 fa initiala 48 96
+fa initiala-rand 24 96
 fa pecete 64 96
 # Panglica de pergament din sul.py, cu numele scris cu cerneală și începuturile roșii, ca în manuscrise
 if [ ! -f $L/nume-panglica.png ]; then
@@ -27,11 +28,13 @@ if [ ! -f $L/nume-panglica.png ]; then
     \( +clone -background '#0a0402' -shadow 65x16+0+14 \) +swap -background none -compose over -layers merge +repage -depth 8 $L/nume-panglica.png
   rm -f $L/p.png $L/c.png; echo "$L/nume-panglica.png ✓"
 fi
-# Panglica peste poalele bisericii („Taina”, logo-ul din joc) și peste ale ferestrelor („Trei lumini”)
+# Panglica peste poalele bisericii („Taina”) și peste ale ferestrelor („Trei lumini”)
 peste() {  # peste <iesire> <sculptura> <cât de lată> <cât de înalt iese>
   [ -f $L/$1.png ] && return
   magick -size 4080x$4 xc:none \( $L/$2.png -trim +repage -resize $3x \) -gravity North -composite $L/nume-panglica.png -gravity South -geometry +0+8 -composite -trim +repage -depth 8 $L/$1.png; echo "$L/$1.png ✓"
 }
 peste taina catedrala 2300 3150
 peste trei-lumini trei 2570 2850
-python3 desen.py --icoana $L/icoana.png
+# Logo-ul jocului e „Inițiala”: pătratul cu A merge și singur, ca semn, iar desenat simplu e iconița
+[ -f $L/semn.png ] || magick $L/initiala.png -crop 1290x+0+0 +repage -trim +repage $L/semn.png
+python3 desen.py --icoane $L
