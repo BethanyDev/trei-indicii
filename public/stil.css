@@ -182,14 +182,20 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .foc { position: absolute; left: 26.6%; top: -12.8%; width: 46.9%; height: 31.25%; background: url(arta/foc.webp) 0 0/1200% 800% no-repeat; animation: cadre .5s steps(12) infinite, randuri 4s steps(8) infinite; animation-delay: var(--f, 0s); transition: opacity .35s; }
 /* lumina flăcării, ca pe un perete adevărat: scade cu depărtarea, după legea ei, până ajunge la zero, și nu o taie nimic.
    Unde browserul știe, înmulțește culorile pe care cade (aurul sclipește, albastrul rămâne albastru); altfel, și la pauză,
-   când faza e străvezie și nu are cu ce se înmulți, e un văl cald.
+   când faza e străvezie și nu are cu ce se înmulți, e un văl cald. Nimic din ce o cuprinde nu se face străveziu altfel.
    .halou e strălucirea mică din jurul flăcării, cum o vede ochiul. */
 .pe-zid { position: absolute; z-index: 3; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .raza { position: absolute; left: 50%; top: 8.5%; width: 40rem; height: 40rem; margin: -20rem 0 0 -20rem; background: radial-gradient(closest-side, rgba(255,188,102,0.420) 0%, rgba(255,188,102,0.402) 3%, rgba(255,188,102,0.353) 6%, rgba(255,188,102,0.292) 9%, rgba(255,188,102,0.231) 12%, rgba(255,188,102,0.172) 15.5%, rgba(255,188,102,0.126) 19%, rgba(255,188,102,0.089) 23%, rgba(255,188,102,0.059) 28%, rgba(255,188,102,0.037) 34%, rgba(255,188,102,0.023) 41%, rgba(255,188,102,0.013) 50%, rgba(255,188,102,0.006) 61%, rgba(255,188,102,0.003) 74%, rgba(255,188,102,0.001) 87%, rgba(255,188,102,0.000) 100%); animation: licar 4s linear infinite; animation-delay: var(--f, 0s); }
 .halou .raza { width: 9rem; height: 9rem; margin: -4.5rem 0 0 -4.5rem; background: radial-gradient(closest-side, rgba(255,190,104,0.520) 0%, rgba(255,190,104,0.389) 5%, rgba(255,190,104,0.293) 10%, rgba(255,190,104,0.212) 16%, rgba(255,190,104,0.155) 22%, rgba(255,190,104,0.105) 30%, rgba(255,190,104,0.065) 40%, rgba(255,190,104,0.038) 52%, rgba(255,190,104,0.019) 66%, rgba(255,190,104,0.007) 82%, rgba(255,190,104,0.000) 100%); }
 @supports (mix-blend-mode: color-dodge) {
   body:not(.pe-pauza) .pe-zid:not(.halou) { mix-blend-mode: color-dodge; }
-  body:not(.pe-pauza) .pe-zid:not(.halou) .raza { background: radial-gradient(closest-side, rgb(208,170,56) 0%, rgb(206,167,54) 3%, rgb(201,160,49) 6%, rgb(192,148,42) 9%, rgb(181,134,34) 12%, rgb(164,115,26) 15.5%, rgb(145,96,20) 19%, rgb(123,76,14) 23%, rgb(97,56,10) 28%, rgb(71,38,6) 34%, rgb(49,25,4) 41%, rgb(30,14,2) 50%, rgb(16,8,1) 61%, rgb(7,3,0) 74%, rgb(3,1,0) 87%, rgb(0,0,0) 100%); } /* negrul nu schimbă nimic */
+  body:not(.pe-pauza) .pe-zid:not(.halou) .raza { background: radial-gradient(closest-side, rgb(208,170,56) 0%, rgb(206,167,54) 3%, rgb(201,160,49) 6%, rgb(192,148,42) 9%, rgb(181,134,34) 12%, rgb(164,115,26) 15.5%, rgb(145,96,20) 19%, rgb(123,76,14) 23%, rgb(97,56,10) 28%, rgb(71,38,6) 34%, rgb(49,25,4) 41%, rgb(30,14,2) 50%, rgb(16,8,1) 61%, rgb(7,3,0) 74%, rgb(3,1,0) 87%, rgba(3,1,0,0) 100%); } /* negrul nu schimbă nimic; la margine e străvezie, ca să nu aibă colțuri */
+  /* la mimă, peretele e deja plin de lumina colorată a vitraliului: lumânarea doar îl încălzește, iar strălucirea flăcării se adaugă
+     peste el. Înmulțite, culorile lui s-ar arde într-un disc cu margine (galben-verzui pe alb). */
+  body:not(.pe-pauza) .scena-vie .pe-zid:not(.halou) { mix-blend-mode: soft-light; }
+  body:not(.pe-pauza) .scena-vie .pe-zid:not(.halou) .raza { background: radial-gradient(closest-side, rgba(255,222,150,1.000) 0%, rgba(255,222,150,0.994) 3%, rgba(255,222,150,0.977) 6%, rgba(255,222,150,0.949) 9%, rgba(255,222,150,0.912) 12%, rgba(255,222,150,0.859) 15.5%, rgba(255,222,150,0.799) 19%, rgba(255,222,150,0.725) 23%, rgba(255,222,150,0.631) 28%, rgba(255,222,150,0.523) 34%, rgba(255,222,150,0.410) 41%, rgba(255,222,150,0.290) 50%, rgba(255,222,150,0.182) 61%, rgba(255,222,150,0.094) 74%, rgba(255,222,150,0.038) 87%, rgba(255,222,150,0.000) 100%); }
+  body:not(.pe-pauza) .scena-vie .halou { mix-blend-mode: screen; }
+  body:not(.pe-pauza) .scena-vie .halou .raza { width: 26rem; height: 26rem; margin: -13rem 0 0 -13rem; background: radial-gradient(closest-side, rgba(255,176,92,0.860) 0%, rgba(255,176,92,0.829) 3%, rgba(255,176,92,0.745) 6%, rgba(255,176,92,0.633) 9%, rgba(255,176,92,0.518) 12%, rgba(255,176,92,0.397) 15.5%, rgba(255,176,92,0.300) 19%, rgba(255,176,92,0.218) 23%, rgba(255,176,92,0.148) 28%, rgba(255,176,92,0.095) 34%, rgba(255,176,92,0.059) 41%, rgba(255,176,92,0.033) 50%, rgba(255,176,92,0.017) 61%, rgba(255,176,92,0.008) 74%, rgba(255,176,92,0.003) 87%, rgba(255,176,92,0.000) 100%); }
 }
 /* ultimele secunde stau deasupra flăcării, în locul lăsat de ceara arsă */
 .lumanare b { position: absolute; left: -100%; right: -100%; top: -.2rem; font: 700 4rem/1 var(--gotic); color: #ffe3a0; text-align: center; text-shadow: 0 0 .1em #1a0d05, 0 0 .1em #1a0d05, 0 .05em .3em #000; }
@@ -527,8 +533,10 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .numar { position: absolute; right: 6.3rem; bottom: 6.6rem; width: 7.6rem; height: 7.6rem; background: url(arta/butoane/gol-rosu.webp) 0 0/100% 100%; font: 700 5.2rem/7.1rem var(--gotic); text-align: center; color: #fff1d2; text-shadow: 0 .06em .12em #2c0302; opacity: 0; pointer-events: none; }
 .numar.da { animation: numara .95s both; }
 @keyframes numara { 0% { opacity: 0; transform: scale(2.6); } 22% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(.86); } }
-.scena-vie .lumanare { opacity: 0; transition: opacity .4s; }
-.scena-vie.inceput .lumanare { opacity: 1; }
+/* se ivesc pe rând ceara, flacăra și lumina, nu lumânarea întreagă: un părinte străveziu ar izola lumina de perete, iar închisul
+   ei s-ar vedea ca un bloc negru */
+.scena-vie .lumanare > * { opacity: 0; transition: opacity .4s; }
+.scena-vie.inceput .lumanare > * { opacity: 1; }
 
 /* indiciile, cât se pun cărțile false și cât se votează */
 .indicii { display: flex; align-items: center; }
