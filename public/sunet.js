@@ -112,6 +112,30 @@ const SUNET = (() => {
     g.setTargetAtTime(1, panaCand, 0.35);
   }
 
+  // Pana care scrie: scrijelitul merge cât merge ea, pornit de fiecare dată din alt loc. Cât de tare zice pana însăși (vezi
+  // PANA.cand): la cuvântul cel mare apasă mai tare, iar când se ridică de pe foaie tace.
+  let scrijelit = null;
+  function pana(cat) {
+    const x = scrijelit;
+    if (x && cat) { x.cat = cat; if (x.g) x.g.gain.setTargetAtTime(cat * 0.85, c.currentTime, 0.014); return; }
+    if (x) { scrijelit = null; x.cat = 0; if (x.g) { x.g.gain.setTargetAtTime(0, c.currentTime, 0.035); x.s.stop(c.currentTime + 0.3); } return; }
+    if (!cat || !merge() || mut || !FELURI['j-pana']) return;
+    const y = scrijelit = { cat };
+    desfa('j-pana-1').then(b => {
+      if (!y.cat) return;
+      const t = c.currentTime;
+      y.s = c.createBufferSource();
+      y.g = c.createGain();
+      y.s.buffer = b;
+      y.s.loop = true;
+      y.g.gain.setValueAtTime(0, t);
+      y.g.gain.setTargetAtTime(y.cat * 0.85, t, 0.014);
+      y.s.connect(y.g);
+      y.g.connect(efecte);
+      y.s.start(t, Math.random() * b.duration * 0.9);
+    }, () => {});
+  }
+
   // ——— muzica ———
   // Fiecare piesă se întoarce singură la jumătatea ei, într-un loc unde nu se simte. Între faze, piesele se topesc una în alta.
   const REIA = { tabara: 1, culise: 1, momeala: 1 }; // acestea merg mai departe de unde au rămas; celelalte încep mereu de la capăt
@@ -158,7 +182,7 @@ const SUNET = (() => {
   const glas = (id, altfel, unde) => canta(altfel && FELURI[`a-${id}-mut`] ? `a-${id}-mut` : 'a-' + id, { tarie: 1.05, ton: 0.95 + Math.random() * 0.1, peste: 0.45, unde, cate: 8 });
 
   return {
-    ac, merge, muzica, glas,
+    ac, merge, muzica, glas, pana,
     cand(f) { laPornire = f; },
     get mut() { return mut; },
     comuta() {
@@ -179,7 +203,8 @@ const SUNET = (() => {
     incepe: () => canta('j-incepe', { tarie: 0.9, peste: 0.4 }), // la muncă, mima!
     aprinde: () => canta('j-aprinde', { tarie: 0.95, peste: 0.45 }), // se aprinde vitraliul
     clopotel: () => canta('j-pas', { tarie: 0.65, peste: 0.6 }), // trece o fază
-    cuvant: () => canta('j-cuvant', { tarie: 0.85, peste: 0.5 }),
+    sulul: () => canta('j-sul', { tarie: 0.9 }), // se desface un sul de pergament
+    cuvant: () => canta('j-cuvant', { tarie: 0.8, peste: 0.55 }), // pana a terminat cuvântul: un acord de harpă
     gata: () => canta('j-gata', { tarie: 0.5, ton: 0.94 + Math.random() * 0.14 }), // cineva și-a terminat treaba
     piesa: () => canta('j-carte', { tarie: 0.7, ton: 0.94 + Math.random() * 0.12 }), // o carte ori un scut pus pe masă
     amesteca: () => canta('j-amesteca', { tarie: 0.8, peste: 0.6 }),

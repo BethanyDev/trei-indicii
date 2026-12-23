@@ -4,7 +4,7 @@
 # Cu „rama” la sfârșit, peretele din spate rămâne gol: ecranul pune arcul și coloanele peste lumina colorată de pe perete.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from unelte import *
+from predela import *
 arg = sys.argv[sys.argv.index('--') + 1:]
 IESIRE, LAT, ESANT = os.path.abspath(arg[0]), int(arg[1]), int(arg[2])
 XK = 46.6                                 # axul coloanelor
@@ -73,7 +73,7 @@ f = frunza(1.30, 0.42, 1.0, 12, 7, 1.0, 0.45); f2 = frunza(0.85, 0.30, 1.0, 12, 
 aduna([asaza(f, 0, yk, 1.34, k * math.pi / 2, 0, 1.0) for k in range(4)] + [asaza(f2, 0, yk, 1.34, k * math.pi / 2 + math.pi / 4, 0, 1.0) for k in range(4)] + [bila(0, yk, 1.42, 0.24, 9)], AUR, 'stea de aur', 60, 0.04)
 
 # coloanele și fâșiile de pe margini
-YP = sus(52.3)
+YP = sus(Y_SUS - 0.35)
 for s in (-1, 1):
     x = s * XK
     cutie(x - 1.5, x + 1.5, YP, 31, -4.0, -0.85, LEMN, 0.12, 'stâlp')
@@ -87,13 +87,7 @@ for s in (-1, 1):
         y = sus(3 + k * 4.2); fl = frunza(0.66, 0.28, 0.9, 8, 5, 1.2, 0.4)
         aduna([asaza(fl, xm - 0.62 * s, y, -1.05, r, 0, 0.9) for r in (0, 0.95, -0.95)] + [bila(xm - 0.62 * s, y - 0.05, -1.02, 0.14, 6)], AUR, 'floricică', 60, 0.05)
 
-# pragul de jos, cu friza lui
-cutie(-52, 52, -31, YP, -3.0, 0.9, LEMN, 0.08, 'prag')
-matura([(-52, YP - 0.26), (52, YP - 0.26)], [(a * 0.55, b * 0.7 + 1.35) for a, b in profil_mare(0.8, 0.8)], AUR, nume='cornișă')
-n = int(104 / 1.52); fr = [lobi(-52 + (k + 0.5) * 104 / n, YP - 1.95, 4, 0.30, 0.29, math.pi / 4, 7) for k in range(n)]
-placa([[(-52, YP - 3.0), (52, YP - 3.0), (52, YP - 0.9), (-52, YP - 0.9)]] + fr, AURVECHI, 0.22, 0.05, 1.28, 'friză')
-cutie(-52, 52, YP - 3.05, YP - 0.85, 0.9, 1.05, ROSU, 0, 'fund de friză')
-matura([(-52, YP - 3.55), (52, YP - 3.55)], [(a * 0.55, 1.35 - abs(b) * 0.4) for a, b in profil_mare(0.8, 0.8)], AUR, nume='cornișă')
+predela(EMAIL)
 
 lumina('SPOT', (-60, 62, 80), (-17, 6, 0), 620000, (1.0, 0.77, 0.46), 6, con=0.95)
 lumina('AREA', (46, 16, 58), (16, 4, 0), 11500, (1.0, 0.68, 0.40), 26)

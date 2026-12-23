@@ -43,7 +43,7 @@ const NUME = ['Ilarie', 'Floarea', 'Ambrozie', 'Zamfira', 'Vasile', 'Ileana', 'P
 const CUVINTE = ['Somn', 'Foc', 'Povară', 'Munte', 'Tăcere', 'Vânt', 'Prag', 'Întors', 'Lumină', 'Sare', 'Pâine', 'Umbră', 'Noroi', 'Scară', 'Ușă', 'Ram', 'Plasă', 'Început', 'Liniște', 'Greu'];
 function cuvant(v) {
   const t = v.scena.toana;
-  if (t && t.litera) return t.t.match(/litera (.)/)[1] + unul(['ara', 'imo', 'ulin', 'etar', 'oruț']);
+  if (t && t.litera) return t.litera + unul(['ara', 'imo', 'ulin', 'etar', 'oruț']);
   if (t && t.maxLitere) return unul(['Dor', 'Foc', 'Vis', 'Lac', 'Pod']);
   return unul(CUVINTE) + (Math.random() < 0.5 ? unul(['el', 'aș', 'uț']) : '');
 }

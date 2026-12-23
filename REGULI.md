@@ -1,6 +1,4 @@
-# Trei indicii
-
-*Titlu de lucru. Numele adevărat vine la branding.*
+# Arcana Ecclesiae
 
 Un joc de grup pentru 3–36 de oameni aflați în aceeași cameră, cu un ecran mare și câte un telefon de fiecare. Echipele vin pe rând. Cea de pe scenă vede o carte cu un desen și dă trei indicii: o culoare, un cuvânt și o mimă pe viu. Celelalte echipe pun lângă ea cărți false, apoi o caută pe cea adevărată.
 

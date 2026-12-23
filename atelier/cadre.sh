@@ -26,6 +26,9 @@ done
 for p in sfesnic ceara; do fa $p piese.py $p @ 320 128; done
 [ -f lucru/flacara.png ] || { fa flacara piese.py flacara @ 320 128; aprinde flacara 1.1 1.04 0.5 }
 fa chenar piese.py chenar @ 480 128
+# sulul de pergament (foaia, capetele), panglica de nume, pecetea regelui și pana
+for p in foaie capat-stanga capat-dreapta panglica; do fa sul-$p sul.py $p @ 52 96; done
+for p in pecete pana; do fa sul-$p sul.py $p @ 60 96; done
 for b in sus mijloc jos; do fa tel-$b telefon.py $b @ 1170 128; done
 fa rama-mare rama.py @ 960 160
 fa scut blazon.py @ 1000 128

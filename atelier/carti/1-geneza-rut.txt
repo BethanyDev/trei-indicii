@@ -15,7 +15,7 @@ In the middle of a lush green garden stands a very long table with a white cloth
 
 fructul | Singurul pom oprit | Geneza 3 | verde, roșu, galben | furisat | ascuns 2, foame 2, frica 1, crestere 1
 Aveau voie să mănânce din toți pomii grădinii, în afară de unul.
-doi oameni cu nasul lipit de gardul unui singur pom
+doi oameni pe vârfuri, aplecați peste gardul unui singur pom
 A paradise orchard with hundreds of trees bending under fruit of every kind, and nobody looks at them. A man and a woman in clothes of leaves stand on tiptoe with their noses pressed against a small wicker fence around one single tree, on which hangs one shining red fruit. A polite green snake in the tree holds the little gate open for them like a doorman. Tiny details: ripe pears fall on the man's head unnoticed; a monkey eats bananas and shrugs. Dominant colours: rich green, one glowing red fruit, golden evening light.
 
 ascunsi | Unde ești? | Geneza 3 | verde, portocaliu, galben | ascunde | ascuns 3, frica 2, ciudat 1
@@ -54,7 +54,7 @@ un bătrân care aleargă cu mâncare spre trei oaspeți
 Midday heat. Under a mighty green oak three calm strangers in white sit at a low table. An old man with a flying white beard runs towards them, carrying far too much: a leaning tower of flat breads, a jug, a cheese on his head, butter under his arm. Behind the flap of a striped tent an old woman peeps out and holds her hand over her mouth to stifle a laugh. Tiny details: a calf runs away in the opposite direction; a line of ants follows the crumbs. Dominant colours: green oak, white robes, golden heat.
 
 spatele | Fântâna din spatele ei | Geneza 21 | portocaliu, albastru, galben | trist | apa 3, singur 2, trist 2, caldura 2, ascuns 1
-Agar plângea de sete lângă fiul ei, până când Dumnezeu i-a deschis ochii și a văzut fântâna.
+Apa se terminase, iar Agar plângea în pustie pentru băiatul ei. Atunci Dumnezeu i-a deschis ochii și a văzut o fântână.
 o femeie care plânge în pustie, cu spatele la o fântână
 In a blazing orange desert a woman in a dusty shawl sits crying with her face in her hands, an empty waterskin at her feet and a tired boy asleep under a thorn bush. Directly behind her back, so close that she could lean on it, stands a big round stone well, brim-full of cool blue water. Tiny details: a frog on the edge of the well politely clears its throat; a bird drinks; the boy smiles in his sleep. Dominant colours: burning orange and yellow, one circle of clear blue water.
 
@@ -80,7 +80,7 @@ Early morning after a wedding. A young groom lifts the long white veil of his br
 
 pestrite | Oile pestrițe | Geneza 30 | verde, alb, negru | numara | crestere 2, ciudat 3, munca 1, comoara 1
 Drept plată, Iacov primea doar oile pestrițe, iar turma pestriță s-a făcut tot mai mare.
-oi cu pătrățele, dungi și buline, pe un deal verde
+oi cu pătrățele, dungi și buline, pe iarba verde
 A bright green hillside is crowded with sheep in impossible black-and-white patterns: spotted, striped, chequered like a floor, one with flowers like a tapestry, one like a chessboard. A pleased young shepherd leans on a striped rod among them. On the other side of the fence a rich owner hugs his only plain white sheep and looks at the flock in disbelief. Tiny details: a chequered lamb follows a striped mother; a magpie feels at home; the sheepdog has become spotted too. Dominant colours: green hill, white and black sheep.
 
 subsa | Ce e sub șa? | Geneza 31 | roșu, galben, violet | cauta | ascuns 3, comoara 2, frica 1, ciudat 1
@@ -110,7 +110,7 @@ Mountains made entirely of golden grain rise to the horizon like real mountains,
 
 cupa | Cupa din sac | Geneza 44 | alb, galben, violet | cauta | ascuns 2, comoara 2, frica 3, drum 1
 În sacul celui mai mic dintre frați s-a găsit cupa de argint a lui Iosif.
-unsprezece frați înspăimântați și o cupă de argint scoasă dintr-un sac
+un șir de frați îngroziți și o cupă uriașă de argint, scoasă dintr-un sac
 On a pale dusty road eleven bearded brothers stand in a row behind their open sacks of grain, all with both hands on their heads in horror. A palace guard in violet triumphantly pulls a gleaming silver cup, much too large, out of the smallest sack, in front of the youngest brother, who looks completely innocent. Tiny details: eleven donkeys look away and whistle; grain pours out in a golden stream; a hen is delighted. Dominant colours: silver white, golden grain, violet guards.
 
 paie | Un singur pai | Exod 5 | portocaliu, roșu, galben | cauta | munca 3, greu 3, trist 1
@@ -144,8 +144,8 @@ o tabără îngropată în prepelițe
 A camp of white tents is buried in thousands of round brown quails that reach up to people's waists like a warm feathery flood. Men and women wade through the birds with arms raised; more quails rain from the blue sky. A cook with one single small frying pan looks at them in despair. Tiny details: every person has a quail sitting on the head like a hat; the man who had asked for more is only a hand waving; a cat does not know where to begin. Dominant colours: orange-brown birds, white tents, blue sky.
 
 brate | Brațele ridicate | Exod 17 | roșu, violet, portocaliu | brate | impreuna 3, greu 3, putere 1, asteptare 1
-Când Moise nu mai putea ține brațele sus, doi prieteni i le-au sprijinit până la apusul soarelui.
-un bătrân obosit căruia doi prieteni îi țin brațele ridicate
+Când Moise nu mai putea ține brațele sus, Aaron și Hur i le-au sprijinit până la apusul soarelui.
+un bătrân obosit căruia doi oameni îi țin brațele ridicate
 On a hilltop under a burning red sunset an exhausted white-bearded old man sits on a stone, almost asleep, while two friends stand at his sides like pillars and hold up his arms with their shoulders and heads. Far below two tiny armies struggle in the violet valley. Tiny details: a stork has begun to build a nest in one raised hand; a boy brings a cushion for the stone; a snail has climbed halfway up one of the friends. Dominant colours: red and orange sky, violet valley.
 
 vitelul | Vițelul de aur | Exod 32 | galben, roșu, verde | danseaza | comoara 2, ciudat 2, bucurie 1, putere 1
@@ -169,7 +169,7 @@ un țap care cară în spinare un turn de saci
 A thin white goat with a very patient face walks away along a desert road. On its back it carries a gigantic tower of sacks, bundles and chests tied with ropes, as tall as a church steeple. Behind it, at the edge of the camp, the people who gave their loads away stand light and straight, and some even float a little above the ground. Tiny details: one last man runs after the goat with a tiny bag he had forgotten; a snail adds a pebble; a red ribbon on the goat's horn. Dominant colours: yellow desert, red sacks and ribbon, white goat.
 
 jubileu | Anul iertării | Levitic 25 | alb, galben, albastru | rupe | bucurie 3, putere 1, asteptare 2, casa 1
-Tot la cincizeci de ani suna trâmbița: datoriile se ștergeau și robii plecau acasă.
+Tot la cincizeci de ani suna trâmbița: fiecare își primea pământul înapoi, iar robii plecau acasă liberi.
 hârtii rupte care cad ca zăpada peste un oraș vesel
 A giant curved ram's horn sounds from a tower over a town in blue morning light. In the square everybody tears up contracts and bills and throws them into the air, and they fall like thick white snow. Chains drop, old men dance, a plough horse lies on its back in the sun. A rich money-lender faints into the arms of his servants. Tiny details: children make a snowman out of torn paper; a field sleeps under a real blanket; a goat eats the last contract. Dominant colours: white paper snow, golden light, blue sky.
 
@@ -205,7 +205,7 @@ Three men in theatrical rags, with burst wineskins and shoes tied up with string
 
 covor | Covorul cu cocoașe | Iosua 7 | roșu, galben, negru | doarme | ascuns 3, frica 2, comoara 2, noapte 1
 Acan îngropase aur, argint și o mantie sub cortul lui și credea că nu știe nimeni.
-un om întins pe un covor plin de cocoașe suspecte
+un om care nu poate dormi, sub un covor plin de cocoașe suspecte
 Night in a red tent. A man lies stiffly on a carpet full of huge strange lumps and pretends to sleep, but his eyes are wide open. Corners of gold bars, silver cups and the sleeve of a splendid cloak stick out from under the carpet on all sides. Behind the tent wall we see the shadows of soldiers with torches. Tiny details: a mole comes up with a coin on its nose; his dog points at the biggest lump like a hunting dog; he has put a flowerpot on one lump. Dominant colours: red tent, gold, black night.
 
 porti | Porțile în spinare | Judecători 16 | albastru, portocaliu, galben | cara | putere 3, greu 3, noapte 2, ciudat 1

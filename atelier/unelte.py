@@ -365,13 +365,14 @@ def cer(nt, fu, puncte):
     r = rampa(nt, [((h + 1) / 2, c) for h, c in puncte]); nt.links.new(mat_calc(nt, 'MULTIPLY_ADD', se.outputs[2], 0.5, 0.5), r.inputs[0])
     nt.links.new(r.outputs[0], fu.inputs[0])
 
-def randeaza(iesire, lat, inalt, esant, latime_scena, ambient=0.14, transparent=False, oglinda=None):
+def randeaza(iesire, lat, inalt, esant, latime_scena, ambient=0.14, transparent=False, oglinda=None, drept=False):
     w = bpy.data.worlds.new('w'); SC.world = w; w.use_nodes = True
     fu = w.node_tree.nodes['Background']; fu.inputs[0].default_value = (0.55, 0.40, 0.28, 1); fu.inputs[1].default_value = ambient
     if oglinda: cer(w.node_tree, fu, oglinda)
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); COL.objects.link(co); SC.camera = co
     D = 230; co.location = V(0, 0, D); co.rotation_euler = (math.pi / 2, 0, 0)
     cam.sensor_fit = 'HORIZONTAL'; cam.sensor_width = 36; cam.lens = 36 * D / latime_scena; cam.clip_end = 1000
+    if drept: cam.type = 'ORTHO'; cam.ortho_scale = latime_scena        # fără perspectivă, pentru bucățile care se repetă
     SC.render.engine = 'CYCLES'
     p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices()
     for dv in p.devices: dv.use = dv.type == 'METAL'

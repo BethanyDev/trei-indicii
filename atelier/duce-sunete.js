@@ -4,7 +4,10 @@
 // le scrie mp3 în public/sunete/, iar în public/lista-sunete.js câte feluri are fiecare și unde se întoarce fiecare piesă.
 //   node atelier/duce-sunete.js [nume…]      fără nume le face pe toate; cere ffmpeg
 // În alese.json, la un sunet: "ton" îl face mai subțire ori mai gros, "peste" pune alte sunete deasupra ("la" secunda, cu
-// "tarie" în dB), "infundat" taie tot ce e peste atâția Hz. La o piesă:
+// "tarie" în dB), "infundat" taie tot ce e peste atâția Hz, "subtiat" tot ce e sub atâția Hz.
+//   "bucati" [[încercarea, de la, până la], …]   bucăți lipite una de alta într-un sunet care se poate repeta la nesfârșit
+//   "harpa" [notele]   un acord de harpă făcut aici, coardă cu coardă, după harpa din muzica poveștii ("pas": secunde între coarde)
+// La o piesă:
 //   "bucla" [a, b]   muzica de la secunda b seamănă cu cea de la a: când ajunge la b, continuă de la a, topită ușor una în alta
 //   "coada" [a, b]   piesa se termină frumos: la b începe din nou, de la a, peste ecoul ultimului acord
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
@@ -54,11 +57,52 @@ function taie(c, pana_la) { // fără tăcerea de la început și de la sfârși
 }
 const ton = (c, r) => c.map(x => { const n = Math.floor((x.length - 1) / r), y = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * r, k = p | 0; y[i] = x[k] + (x[k + 1] - x[k]) * (p - k); } return y; });
 const infundat = (c, hz) => { const a = 1 - Math.exp(-2 * Math.PI * hz / R); return c.map(x => { let y = x; for (let k = 0; k < 4; k++) { let s = 0; y = y.map(v => (s += a * (v - s))); } return y; }); };
+const subtiat = (c, hz) => { // de două ori un filtru care lasă doar sunetele înalte
+  const w = 2 * Math.PI * hz / R, al = Math.sin(w) / 1.4142, co = Math.cos(w), a0 = 1 + al, b = (1 + co) / 2 / a0, a1 = -2 * co / a0, a2 = (1 - al) / a0;
+  const f = x => { const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b * (x[i] - 2 * x1 + x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; };
+  return c.map(x => f(f(x)));
+};
+function bucati(l, hz) { // fiecare bucată la fel de tare, topită 40 ms în următoarea, iar ultima în prima
+  const m = Math.round(0.04 * R), b = l.map(([f, de, la]) => { let c = bucata(citeste(f), de * R | 0, la * R | 0); if (hz) c = subtiat(c, hz); const e = Math.sqrt(c.reduce((s, x) => s + x.reduce((q, v) => q + v * v, 0), 0) / c[0].length / 2); return c.map(x => x.map(v => v * 0.05 / e)); });
+  const n = b.reduce((s, c) => s + c[0].length - m, 0), y = [new Float32Array(n), new Float32Array(n)];
+  let la = 0;
+  for (const c of b) { const L = c[0].length; for (let k = 0; k < 2; k++) for (let i = 0; i < L; i++) y[k][(la + i) % n] += c[k][i] * Math.sin(Math.min(1, i / m, (L - i) / m) * Math.PI / 2); la += L - m; }
+  return y;
+}
+// Harpa: fiecare coardă e o sumă de tonuri care se sting fiecare în ritmul ei. Cât de tare e fiecare și cât ține sunt măsurate
+// la harpa din povestea-2, ca acordul să pară cântat de aceeași mână. La urmă, sala: un ecou scurt de piatră.
+const NOTE = { Do: 0, Re: 2, Mi: 4, Fa: 5, Sol: 7, La: 9, Si: 11 };
+function harpa(note, pas = 0.06, ramane = 3.2) {
+  let z = 7; const zar = () => ((z = (z * 16807) % 2147483647) / 2147483647); // mereu același sunet
+  const n = Math.round(ramane * R), y = [new Float32Array(n), new Float32Array(n)], TON = [0, -20, -23, -29, -35, -38, -42, -43, -50, -52];
+  note.forEach((nota, k) => {
+    const [, nume, diez, oct] = nota.match(/^([A-Z][a-z]+?)(#?)(\d)$/), f0 = 440 * 2 ** ((NOTE[nume] + (diez ? 1 : 0) + 12 * (+oct + 1) - 69) / 12), de = Math.round((0.005 + k * pas * (1 + 0.12 * zar())) * R);
+    const tare = 0.8 + 0.2 * (k / Math.max(1, note.length - 1)), unde = 0.36 + 0.28 * (k / Math.max(1, note.length - 1)), st = Math.cos(unde * Math.PI / 2), dr = Math.sin(unde * Math.PI / 2);
+    TON.forEach((d, i) => {
+      const f = f0 * (i + 1) * Math.sqrt(1 + 1.1e-4 * (i + 1) ** 2);
+      if (f > 9000) return;
+      const stinge = db(-(7 + 0.021 * f) / R), a = tare * db(d + (zar() - 0.5) * 3), al2 = 0.32, f2 = f + 0.25 + 0.5 * zar(), p1 = zar() * 6.283, p2 = zar() * 6.283, w1 = 2 * Math.PI * f / R, w2 = 2 * Math.PI * f2 / R, urca = 0.0022 * R;
+      for (let q = 0, e = a, e2 = a * al2; de + q < n && e + e2 > 2e-5; q++, e *= stinge, e2 *= Math.sqrt(stinge)) { const v = (e * Math.sin(p1 + w1 * q) + e2 * Math.sin(p2 + w2 * q)) * (q < urca ? 0.5 - 0.5 * Math.cos(Math.PI * q / urca) : 1); y[0][de + q] += v * st; y[1][de + q] += v * dr; }
+    });
+    // degetul pe coardă și lemnul harpei
+    let s1 = 0, s2 = 0;
+    for (let q = 0; q < 0.09 * R; q++) { const t = q / R, zg = zar() * 2 - 1; s1 += 0.34 * (zg - s1); s2 += 0.05 * (s1 - s2); const v = tare * ((s1 - s2) * 0.055 * Math.exp(-t / 0.0045) + 0.07 * Math.sin(2 * Math.PI * 176 * t) * Math.exp(-t / 0.022) * Math.min(1, t / 0.002)); y[0][de + q] += v * st; y[1][de + q] += v * dr; }
+  });
+  const ud = y.map((x, k) => { // ecoul: opt linii care se întorc și patru care le amestecă
+    const s = new Float32Array(n);
+    for (const m of [1557, 1617, 1491, 1422, 1277, 1356, 1188, 1116]) { const L = m + 23 * k + 311, b = new Float32Array(L); let j = 0, u = 0; for (let i = 0; i < n; i++) { const v = b[j]; u += 0.62 * (v - u); b[j] = x[i] + u * 0.86; s[i] += v; if (++j === L) j = 0; } }
+    for (const m of [225, 556, 441, 341]) { const L = m + 23 * k, b = new Float32Array(L); let j = 0; for (let i = 0; i < n; i++) { const v = b[j], q = s[i]; s[i] = v - q; b[j] = q + v * 0.5; if (++j === L) j = 0; } }
+    return s;
+  });
+  return y.map((x, k) => x.map((v, i) => (v + ud[k][i] * 0.03) * Math.min(1, (n - i) / (0.6 * R))));
+}
 function sunet(o) {
   if (typeof o === 'string') o = { din: o };
-  let c = taie(citeste(o.din), o.pana_la);
+  if (o.bucati) return bucati(o.bucati, o.subtiat);
+  let c = o.harpa ? harpa(o.harpa, o.pas) : taie(citeste(o.din), o.pana_la);
   if (o.ton) c = ton(c, o.ton);
   if (o.infundat) c = infundat(c, o.infundat);
+  if (o.subtiat) c = subtiat(c, o.subtiat);
   if (o.peste) {
     potriveste(c, -14);
     const straturi = o.peste.map(p => { const s = potriveste(sunet(p), -14 + (p.tarie || 0)); return [s, Math.round((p.la || 0) * R)]; });

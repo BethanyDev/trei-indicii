@@ -84,6 +84,7 @@ function browser(adresa, { citeste, WebSocket, memorie = new Map(), viteza = 1, 
   vm.createContext(w);
   vm.runInContext('globalThis.seteazaDecalaj = d => { decalaj = d; };', w);
   for (const f of ['continut.js', 'carti.js']) vm.runInContext(citeste(f), w, { filename: f });
+  vm.runInContext('globalThis.eroarea = (ro, en) => new Error(TREI.continut.L(ro, en || ro));', w); // ca în comun.js
   vm.runInContext(citeste('legatura.js') + '\nglobalThis.LEGATURA = LEGATURA;', w, { filename: 'legatura.js' });
   return w;
 }

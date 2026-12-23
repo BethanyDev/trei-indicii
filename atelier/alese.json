@@ -48,7 +48,13 @@
     "j-incepe": ["j-incepe-4"],
     "j-aprinde": ["j-aprinde-4"],
     "j-pas": ["j-pas-1"],
-    "j-cuvant": ["j-cuvant-3"],
+    "j-pana": [{ "bucati": [["j-cuvant-3", 0.14, 1.66], ["j-cuvant-1", 0.27, 1.5], ["j-cuvant-4", 0.16, 1.7], ["j-cuvant-2", 0.16, 1.6]], "subtiat": 620 }],
+    "j-sul": [{ "din": "j-pagina-4", "ton": 0.74, "infundat": 5200 }, { "din": "j-pagina-2", "ton": 0.7, "infundat": 4800 }],
+    "j-cuvant": [
+      { "harpa": ["Sol3", "Re4", "Sol4", "Si4", "Re5", "Sol5"], "peste": [{ "din": "j-punct-1", "ton": 0.838, "la": 0.4, "tarie": -15 }] },
+      { "harpa": ["Do4", "Sol4", "Do5", "Mi5", "Sol5"], "peste": [{ "din": "j-punct-1", "ton": 0.838, "la": 0.34, "tarie": -15 }] },
+      { "harpa": ["Re4", "La4", "Re5", "Fa#5", "La5"], "peste": [{ "din": "j-punct-1", "ton": 0.941, "la": 0.34, "tarie": -15 }] }
+    ],
     "j-gata": ["j-gata-4"],
     "j-carte": ["j-carte-1", "j-carte-5"],
     "j-amesteca": ["j-amesteca-2"],

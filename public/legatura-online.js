@@ -25,7 +25,7 @@ const LEGATURA = (() => {
 
   function verificaBrowserul() {
     if (!window.crypto || !crypto.subtle || !window.WebSocket || !window.TextEncoder) {
-      throw new Error('Browserul acesta nu poate juca. Deschide pagina în Chrome ori Safari, la adresa cu https.');
+      throw eroarea('Browserul acesta nu poate juca. Deschide pagina în Chrome ori Safari, la adresa cu https.', 'This browser can’t play the game. Open the page in Chrome or Safari, at the https address.');
     }
   }
 
@@ -35,7 +35,7 @@ const LEGATURA = (() => {
       s.src = n + (VERSIUNE ? '?v=' + VERSIUNE : '');
       s.async = false; // se rulează în ordinea în care le-am pus
       s.onload = gata;
-      s.onerror = () => esec(new Error('Nu pot încărca jocul. Verifică internetul și reîncarcă pagina.'));
+      s.onerror = () => esec(eroarea('Nu pot încărca jocul. Verifică internetul și reîncarcă pagina.', 'I can’t load the game. Check the internet connection and reload the page.'));
       document.head.append(s);
     })));
   }
@@ -310,16 +310,12 @@ const LEGATURA = (() => {
     }
     camera = await derivaCamera(cod);
     salveazaAcum();
-    const baza = new URL('./', location.href);
-    const url = baza.href + '#' + cod;
-    const svg = QR_SVG(url, { margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17121c', light: '#f4eddd' } });
-    return {
-      url,
-      adresa: (baza.host + baza.pathname).replace(/\/$/, ''),
-      cod: arataCod(cod),
-      qr: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
-    };
+    return { adresa: (baza().host + baza().pathname).replace(/\/$/, ''), cod: arataCod(cod) };
   }
+  // Adresa din codul QR: codul camerei (stă după #, deci nu ajunge la niciun server) și limba ecranului, dacă nu e româna.
+  const baza = () => new URL('./', location.href);
+  const adresaJucatorilor = l => baza().href + (l === 'ro' ? '' : '?l=' + l) + '#' + cod;
+  const codQR = l => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(QR_SVG(adresaJucatorilor(l), { margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17121c', light: '#f4eddd' } }));
 
   function deschideEcran(h) {
     ecran = h;
@@ -492,13 +488,13 @@ const LEGATURA = (() => {
       }
     } catch (e) {
       if (!(e instanceof EroareJoc)) console.error(e);
-      raspunde({ t: 'eroare', mesaj: e instanceof EroareJoc ? e.message : 'Ceva n-a mers. Încearcă din nou.' });
+      raspunde({ t: 'eroare', ...(e instanceof EroareJoc ? { mesaj: e.message, en: e.en } : { mesaj: 'Ceva n-a mers. Încearcă din nou.', en: 'Something went wrong. Try again.' }) });
     }
   }
 
   function autentificat(m) {
     const p = joc.autentifica(m.id, m.token);
-    if (!p) throw new EroareJoc('Nu te mai recunosc. Reîncarcă pagina.');
+    if (!p) throw new EroareJoc('Nu te mai recunosc. Reîncarcă pagina.', 'I don’t recognize you any more. Reload the page.');
     return p;
   }
 
@@ -562,9 +558,9 @@ const LEGATURA = (() => {
       joc.comanda(nume, date);
       if (nume === 'scoate') scosi.add(String((date || {}).id || ''));
     } catch (e) {
-      if (e instanceof EroareJoc) throw e;
+      if (e instanceof EroareJoc) throw eroarea(e.message, e.en);
       console.error(e);
-      throw new Error('Ceva n-a mers. Încearcă din nou.');
+      throw eroarea('Ceva n-a mers. Încearcă din nou.', 'Something went wrong. Try again.');
     }
   }
 
@@ -739,7 +735,7 @@ const LEGATURA = (() => {
       if (!c) return;
       cereri.delete(m.cerere);
       clearTimeout(c.ceas);
-      if (m.t === 'ok') c.gata(m); else c.esec(new Error(m.mesaj || 'Nu a mers. Încearcă din nou.'));
+      if (m.t === 'ok') c.gata(m); else c.esec(m.mesaj ? eroarea(m.mesaj, m.en) : eroarea('Nu a mers. Încearcă din nou.', 'That didn’t work. Try again.'));
     }
   }
 
@@ -760,7 +756,7 @@ const LEGATURA = (() => {
       const f = () => { clearTimeout(ceas); gata(); };
       const ceas = setTimeout(() => {
         asteptLegatura = asteptLegatura.filter(x => x !== f);
-        esec(new Error('Nu găsesc ecranul mare. Verifică dacă e deschis și dacă ai scanat codul de acum.'));
+        esec(eroarea('Nu găsesc ecranul mare. Verifică dacă e deschis și dacă ai scanat codul de acum.', 'I can’t find the big screen. Check that it is open and that you scanned the current code.'));
       }, ms);
       asteptLegatura.push(f);
     });
@@ -773,7 +769,7 @@ const LEGATURA = (() => {
     return new Promise((gata, esec) => {
       const ceas = setTimeout(() => {
         cereri.delete(cerere);
-        esec(new Error('Ecranul mare nu răspunde. Încearcă din nou.'));
+        esec(eroarea('Ecranul mare nu răspunde. Încearcă din nou.', 'The big screen is not answering. Try again.'));
         if (aleasa === prin) pierde(); // îl căutăm iar, ca a doua atingere să ajungă
       }, 9000);
       cereri.set(cerere, { gata, esec, ceas });
@@ -805,7 +801,8 @@ const LEGATURA = (() => {
       const degete = window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches;
       return degete && Math.min(screen.width, screen.height) < 600 ? 'telefon' : 'ecran';
     },
-    adresaProba: nr => `./?telefon=proba${nr}#${cod}`,
+    adresaProba: nr => `./?telefon=proba${nr}&l=${limbaDeAcum()}#${cod}`,
+    codQR,
     pregateste: rol => (rol === 'ecran' ? pregatesteEcran() : pregatesteJucator()),
     normalizeazaCod,
     deschideEcran,

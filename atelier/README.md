@@ -1,12 +1,12 @@
 # Atelierul
 
-De aici ies imaginile și sunetele jocului. Altarul, sala, vitraliile, butoanele, rama cărților, rama telefonului și scuturile de aur sunt sculptate din cod, în Blender. Cărțile, animalele, semnele și pictura de pe blazoane le desenează un model plătit (GPT Image 2.6, prin fal.ai), după scenele scrise aici. Muzica și sunetele le fac modelele ElevenLabs, tot prin fal.ai.
+De aici ies imaginile și sunetele jocului. Altarul, sala, vitraliile, butoanele, sulurile, rama cărților, rama telefonului, scuturile de aur și logo-ul sunt sculptate din cod, în Blender. Cărțile, animalele, semnele și pictura de pe blazoane le desenează un model plătit (GPT Image 2.6, prin fal.ai), după scenele scrise aici. Muzica și sunetele le fac modelele ElevenLabs, tot prin fal.ai.
 
 Trebuie Blender 5, ImageMagick 7, ffmpeg și Node.js. Se lucrează în `atelier/lucru/`, care nu intră în GitHub. În joc ajung doar imaginile mici din `public/arta/`.
 
 ## Drumul unei cărți
 
-1. **Ideea** se scrie în `carti/*.txt`: titlul, locul, culorile, mima, motivele, povestea, ce se vede și scena, în engleză.
+1. **Ideea** se scrie în `carti/*.txt`: titlul, locul, culorile, mima, motivele, povestea, ce se vede și scena, în engleză. Titlul, locul, povestea și ce se vede, în engleză, se scriu în `carti/en/`, în fișierul cu același nume.
 2. `node atelier/verifica.js` caută greșeli: titluri folosite de două ori, culori care nu sunt în scenă, texte prea lungi.
 3. `node atelier/deseneaza.js` spune ce mai e de desenat și cam cât costă. Cu `--da leu gaina` desenează cărțile numite.
 4. **Te uiți la desen, mare.** Modelul greșește cam la o carte din cincisprezece: o mână în plus, un om fără picioare, un loc care nu se potrivește cu povestea.
@@ -43,6 +43,20 @@ Ca să nu se repete nicio carte într-un meci de 20 de oameni (5 echipe) trebuie
 zsh atelier/cadre.sh
 ```
 
+## Logo-ul
+
+Sunt cinci: „Taina” (biserica, cel din joc), „Cheia”, „Trei lumini”, „Inițiala” și „Pecetea”. Fiecare are sculptura aurită, desenul simplu, unul pentru fundal deschis și unul într-o singură culoare. Literele vin din două fonturi libere (licența SIL Open Font License 1.1): UnifrakturCook și Uncial Antiqua. În `logo/litere.json` stau doar contururile literelor de care e nevoie.
+
+```bash
+zsh atelier/logo/sculpteaza.sh
+```
+
+```bash
+python3 atelier/logo/desen.py "un dosar"
+```
+
+Prima comandă sculptează ce lipsește din `lucru/logo/`, a doua strânge tot setul în dosarul numit. Alt logo în joc se alege în `duce.js`, la „numele jocului”.
+
 ## Sunetele
 
 1. **Cererea** se scrie în `sunete.js`, în engleză: ce se aude, câte secunde, câte încercări. Muzica are un plan pe bucăți, cu aceleași instrumente peste tot, ca piesele să țină una de alta.
@@ -55,7 +69,7 @@ zsh atelier/cadre.sh
 
 | Fișier | Ce face |
 |---|---|
-| `carti/*.txt`, `carti.js` | ideile și cititorul lor |
+| `carti/*.txt`, `carti/en/*.txt`, `carti.js` | ideile, textele lor în engleză și cititorul lor |
 | `verifica.js` | caută greșeli în idei |
 | `stil.js` | rețeta de desen: stilul și compoziția, aceleași pentru toate cărțile |
 | `deseneaza.js` | desenează cărțile; **costă bani** |
@@ -71,6 +85,9 @@ zsh atelier/cadre.sh
 | `cadre.sh` | randează sculpturile |
 | `unelte.py` | materiale, muluri, arce gotice, frunze, lumină, randare |
 | `altar.py`, `sala.py`, `rama.py`, `telefon.py` | altarul cu 5, 6 sau 7 nișe; sala; rama cărții; rama telefonului |
+| `predela.py` | soclul sălii și al altarului, cu locurile săpate pentru butoanele gazdei |
+| `sul.py` | sulul de pergament al mesajelor, panglica, pecetea regelui și pana care scrie |
+| `logo/` | logo-urile: `forme.py` (contururile), `sigla.py` (sculptura), `desen.py` (desenele simple și setul întreg), `sculpteaza.sh` |
 | `imprejur.py` | ce se vede în jurul altarului pe monitoarele late ori înalte: aripile cu vitralii, coama și poala |
 | `butoane.py` | plăcile, dalele și medalioanele pe care se apasă |
 | `piese.py`, `vitraliu.py` | vitraliile, sfeșnicul, lumânarea și chenarul |
@@ -85,5 +102,5 @@ zsh atelier/cadre.sh
 - `incercari/`: desene plătite care n-au fost alese și originalele de dinainte de retuș (`-neretusat`) ori de reparație (`-nereparat`, `-raspuns`). Uneltele le citesc; se întreabă înainte să fie șterse.
 - `model/` și `poze/`: decupajele după care se ia stilul și imaginile întregi din care sunt tăiate. Nu sunt ale noastre: nu ajung în GitHub, pe site sau pe vreo pagină.
 - `cheltuieli.csv`: cât s-a cheltuit, desen cu desen.
-- sculpturile (`altar-5.png`, `sala.png` …): se refac cu `cadre.sh`.
+- sculpturile (`altar-5.png`, `sala.png` …): se refac cu `cadre.sh`, iar cele din `logo/` cu `logo/sculpteaza.sh`.
 - `gata/` și `semne/gata/`: copiile netezite. `duce.js` le face singur când are nevoie, deci se pot șterge oricând.

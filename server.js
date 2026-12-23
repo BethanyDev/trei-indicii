@@ -34,6 +34,7 @@ const FISIERE = {
   '/stil.css': ['public/stil.css', 'text/css; charset=utf-8'],
   '/comun.js': ['public/comun.js', JS],
   '/scena.js': ['public/scena.js', JS],
+  '/pana.js': ['public/pana.js', JS],
   '/lista-sunete.js': ['public/lista-sunete.js', JS],
   '/sunet.js': ['public/sunet.js', JS],
   '/jucator.js': ['public/jucator.js', JS],
@@ -95,10 +96,10 @@ function citesteCorp(req) {
     req.setEncoding('utf8');
     req.on('data', bucata => {
       corp += bucata;
-      if (corp.length > 8192) { esec(new EroareJoc('Cerere prea mare.')); req.destroy(); }
+      if (corp.length > 8192) { esec(new EroareJoc('Cerere prea mare.', 'The request is too big.')); req.destroy(); }
     });
     req.on('end', () => {
-      try { gata(corp ? JSON.parse(corp) : {}); } catch (e) { esec(new EroareJoc('Cerere stricată.')); }
+      try { gata(corp ? JSON.parse(corp) : {}); } catch (e) { esec(new EroareJoc('Cerere stricată.', 'The request is broken.')); }
     });
     req.on('error', esec);
   });
@@ -114,14 +115,15 @@ function pagina(res, cod, text) {
   res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:20px Georgia,serif;background:#17121c;color:#f4eddd;padding:2em">${text}</body>`);
 }
 
-let qrSvg = null;
-async function qr() {
-  if (!qrSvg) qrSvg = await QRCode.toString(URL_JOC, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17121c', light: '#f4eddd' } });
-  return qrSvg;
+const coduriQr = {}; // câte unul de fiecare limbă: telefonul care îl scanează începe în limba ecranului
+async function qr(limba) {
+  const l = limba === 'en' ? '?l=en' : '';
+  if (!coduriQr[l]) coduriQr[l] = await QRCode.toString(URL_JOC + l, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#17121c', light: '#f4eddd' } });
+  return coduriQr[l];
 }
 
 // Ce poate cere gazda de pe ecranul mare; restul îl judecă motorul, în `comanda`.
-const COMENZI = new Set(['porneste', 'continua', 'pauza', 'timp', 'boti', 'faraboti', 'cate', 'ture', 'scoate', 'nou']);
+const COMENZI = new Set(['porneste', 'continua', 'pauza', 'timp', 'boti', 'faraboti', 'cate', 'ture', 'scoate', 'nou', 'limba']);
 
 async function trateaza(req, res) {
   const url = new URL(req.url, 'http://local');
@@ -129,7 +131,7 @@ async function trateaza(req, res) {
 
   if (req.method === 'GET' && FISIERE[cale]) {
     if (cale === '/ecran' && !eLocal(req) && !cheieBuna(url.searchParams.get('cheie'))) {
-      return pagina(res, 403, 'Ecranul mare se deschide doar de pe calculatorul care ține jocul.<br><br>Ca să joci, deschide <b>' + URL_JOC + '</b>');
+      return pagina(res, 403, 'Ecranul mare se deschide doar de pe calculatorul care ține jocul.<br>Ca să joci, deschide <b>' + URL_JOC + '</b><br><br>The big screen only opens on the computer that runs the game.<br>To play, open <b>' + URL_JOC + '</b>');
     }
     const [fisier, tip] = FISIERE[cale];
     res.writeHead(200, { 'Content-Type': tip, 'Cache-Control': 'no-cache' });
@@ -144,15 +146,15 @@ async function trateaza(req, res) {
   }
   if (req.method === 'GET' && cale === '/qr.svg') {
     res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-cache' });
-    return res.end(await qr());
+    return res.end(await qr(url.searchParams.get('l')));
   }
   if (req.method === 'GET' && cale === '/api/info') return json(res, 200, { url: URL_JOC, adresa: URL_JOC.replace(/^http:\/\/|\/$/g, ''), viteza: VITEZA });
   if (req.method === 'GET' && cale === '/api/gazda/cheie') {
-    return eLocal(req) ? json(res, 200, { cheie: CHEIE_GAZDA }) : json(res, 403, { eroare: 'Doar de pe calculatorul gazdei.' });
+    return eLocal(req) ? json(res, 200, { cheie: CHEIE_GAZDA }) : json(res, 403, { eroare: 'Doar de pe calculatorul gazdei.', error: 'Only from the host’s computer.' });
   }
 
   if (req.method === 'GET' && cale === '/api/flux/ecran') {
-    if (!cheieBuna(url.searchParams.get('cheie'))) return json(res, 403, { eroare: 'Cheie greșită.' });
+    if (!cheieBuna(url.searchParams.get('cheie'))) return json(res, 403, { eroare: 'Cheie greșită.', error: 'Wrong key.' });
     deschideFlux(req, res);
     ecrane.add(res);
     trimite(res, 'stare', joc.vedereEcran());
@@ -186,24 +188,24 @@ async function trateaza(req, res) {
   if (req.method === 'POST' && cale === '/api/actiune') {
     const c = await citesteCorp(req);
     const p = joc.autentifica(c.id, c.token);
-    if (!p) return json(res, 403, { eroare: 'Nu te mai recunosc. Reîncarcă pagina.' });
+    if (!p) return json(res, 403, { eroare: 'Nu te mai recunosc. Reîncarcă pagina.', error: 'I don’t recognize you any more. Reload the page.' });
     return json(res, 200, joc.actiune(p.id, String(c.tip || ''), c.date));
   }
   const ruta = cale.match(/^\/api\/gazda\/([a-z]+)$/);
   if (req.method === 'POST' && ruta && COMENZI.has(ruta[1])) {
     const c = await citesteCorp(req);
-    if (!cheieBuna(req.headers['x-cheie'])) return json(res, 403, { eroare: 'Doar gazda poate face asta.' });
+    if (!cheieBuna(req.headers['x-cheie'])) return json(res, 403, { eroare: 'Doar gazda poate face asta.', error: 'Only the host can do that.' });
     joc.comanda(ruta[1], c);
     return json(res, 200, { ok: true });
   }
-  return json(res, 404, { eroare: 'Nu există.' });
+  return json(res, 404, { eroare: 'Nu există.', error: 'Not found.' });
 }
 
 const server = http.createServer((req, res) => {
   trateaza(req, res).catch(e => {
-    if (e instanceof EroareJoc) return json(res, 400, { eroare: e.message });
+    if (e instanceof EroareJoc) return json(res, 400, { eroare: e.message, error: e.en });
     console.error(e);
-    return json(res, 500, { eroare: 'Ceva n-a mers. Încearcă din nou.' });
+    return json(res, 500, { eroare: 'Ceva n-a mers. Încearcă din nou.', error: 'Something went wrong. Try again.' });
   });
 });
 

@@ -41,7 +41,7 @@ const fisiere = {
     "const svg = require('qrcode/lib/renderer/svg-tag');\n" +
     'globalThis.QR_SVG = function (text, optiuni) { return svg.render(nucleu.create(text, optiuni), optiuni); };\n'),
 };
-for (const f of ['comun.js', 'scena.js', 'lista-sunete.js', 'sunet.js', 'ecran.js', 'jucator.js']) fisiere[f] = citeste('public', f);
+for (const f of ['comun.js', 'scena.js', 'pana.js', 'lista-sunete.js', 'sunet.js', 'ecran.js', 'jucator.js']) fisiere[f] = citeste('public', f);
 for (const f of ['continut.js', 'carti.js', 'surori.js', 'istoric.js', 'joc.js']) fisiere[f] = citeste(f);
 
 // Versiunea intră în adresele fișierelor, ca browserele să nu amestece fișiere vechi cu noi după o publicare.

@@ -4,7 +4,7 @@
 const { Joc, EroareJoc, TIMP, RAGAZ, TREBURI, asemanare } = require('../joc');
 const { CARTI } = require('../carti');
 const { SURORI } = require('../surori');
-const { TOANE, PILDE, MIME, MOTIV_MIMA, INCALZIRI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, SUNETE, CULORI } = require('../continut');
+const continut = require('../continut'), { TOANE, PILDE, MIME, MOTIV_MIMA, INCALZIRI, TUTORIAL, PAS, PUNCTE_LA, SPUNE, SUNETE, CULORI } = continut;
 const { Istoric } = require('../istoric');
 const { zar, CeasInventat } = require('../unelte/ceas');
 
@@ -32,7 +32,7 @@ class Om {
     const v = this.joc.vedereJucator(this.id), r = this.r, nr = v.nr, una = a => a[Math.floor(r() * a.length)];
     if (v.faza !== 'tabara' && !v.echipa) return;
     const am = t => v.rol && v.rol.includes(t), toana = v.scena && v.scena.toana;
-    const cuvant = () => (toana && toana.maxLitere ? 'Dor' : toana && toana.litera ? toana.t.match(/litera (.)/)[1] + 'ama' : una(CUVINTE));
+    const cuvant = () => (toana && toana.maxLitere ? 'Dor' : toana && toana.litera ? toana.litera + 'ama' : una(CUVINTE));
     switch (v.faza) {
       case 'tabara': if (r() < 0.2) this.incearca('salut', {}); if (v.bresle && r() < 0.1) this.incearca('muta', { breasla: Math.floor(r() * v.bresle) }); break;
       case 'tutorial': this.incearca('vot', { nr, k: Math.floor(r() * 4) }); break;
@@ -104,8 +104,8 @@ function verificaStarea(joc) {
 
 // Nimeni din celelalte echipe nu are voie să afle înainte de vreme care e cartea adevărată ori ce indicii vin.
 const are = (t, carte) => new RegExp(`"${carte}"(?!:)`).test(t); // ca valoare, nu ca nume de câmp
-// unele animale și toane au același id cu o carte
-const curat = v => JSON.stringify(v, (k, x) => (['animal', 'toana', 'titluri', 'gata', 'rol'].includes(k) ? undefined : x));
+// unele animale, toane și mime au același id cu o carte
+const curat = v => JSON.stringify(v, (k, x) => (['animal', 'toana', 'proba', 'titluri', 'gata', 'rol'].includes(k) ? undefined : x));
 function verificaSecretele(joc) {
   const s = joc.s, sc = s.scena, pana = ['culise', 'indicii', 'mima', 'momeala'].includes(s.faza);
   for (const p of s.jucatori) {
@@ -441,6 +441,59 @@ for (const [n, ture] of [[3, 2], [5, 2], [7, 2], [12, 3], [20, 1], [20, 2], [20,
     for (const x of joc.s.masa.carti) if (!x.real) { cate++; if (asemanare(joc.s.scena.carte, x.carte) > 0.55) bune++; }
   }
   verifica(bune / cate > 0.7, `doar ${bune} din ${cate} momeli seamănă`);
+}
+
+// 10. engleza: orice text are pereche, iar în varianta engleză nu scapă nimic românesc
+{
+  const RO = /[ăâîșțşţĂÂÎȘȚŞŢ„]/, fs = require('fs'), path = require('path');
+  const toate = (x, unde, f, vazute = new Set()) => { // toate textele dintr-o listă, oricât de adânc; „culoare” și „culori” sunt chei, nu texte
+    if (typeof x === 'string') f(x, unde);
+    else if (x && typeof x === 'object' && !vazute.has(x)) { vazute.add(x); for (const k of Object.keys(x)) if (!['ro', 'culoare', 'culori'].includes(k)) toate(x[k], unde + '.' + k, f, vazute); }
+  };
+  const { LIMBI, ...restul } = continut;
+  for (const [nume, x] of [['continut', restul], ['carti', { CARTI }]]) {
+    const ro = [], en = [];
+    continut.inLimba('ro', () => toate(x, nume, (t, unde) => ro.push(unde)));
+    continut.inLimba('en', () => toate(x, nume, (t, unde) => { en.push(unde); verifica(t.trim() !== '' && !RO.test(t), `text românesc ori gol în engleză, la ${unde}: ${t}`); }));
+    verifica(ro.length > 100, 'n-am găsit textele din ' + nume);
+  }
+  verifica(CARTI.every(c => continut.inLimba('ro', () => c.titlu + c.poveste) !== continut.inLimba('en', () => c.titlu + c.poveste)), 'o carte are același text în ambele limbi');
+  // în cod: fiecare L(…), D(…) și EroareJoc(…) are două părți, iar a doua nu e în română
+  const parti = (t, i) => { // părțile dintre parantezele care se deschid la i
+    const out = []; let de = i + 1, adanc = 0;
+    const sir = (j, g) => { for (j++; t[j] !== g; j++) { if (t[j] === '\\') j++; else if (g === '`' && t[j] === '$' && t[j + 1] === '{') j = acolada(j + 2); } return j; };
+    const acolada = j => { for (let n = 1; ; j++) { if (t[j] === '{') n++; else if (t[j] === '}' && !--n) return j; else if ('\'"`'.includes(t[j])) j = sir(j, t[j]); } };
+    for (let j = i + 1; j < t.length; j++) {
+      const c = t[j];
+      if ('\'"`'.includes(c)) j = sir(j, c);
+      else if ('([{'.includes(c)) adanc++;
+      else if (c === ')' && !adanc) { out.push(t.slice(de, j).trim()); return out.filter(Boolean); } else if (')]}'.includes(c)) adanc--;
+      else if (c === ',' && !adanc) { out.push(t.slice(de, j).trim()); de = j + 1; }
+    }
+    throw new Error('paranteză fără pereche');
+  };
+  const acasa = path.join(__dirname, '..'); let perechi = 0;
+  for (const f of ['continut.js', 'joc.js', ...['comun', 'pana', 'scena', 'ecran', 'jucator', 'legatura-locala', 'legatura-online'].map(x => `public/${x}.js`)]) {
+    const t = fs.readFileSync(path.join(acasa, f), 'utf8'), re = /(?:(?<![\w.$])[LD]|new EroareJoc|\beroarea)\(/g; let m;
+    while ((m = re.exec(t))) {
+      const inceputul = t.lastIndexOf('\n', m.index) + 1, rand = t.slice(0, m.index).split('\n').length;
+      if (/\/\//.test(t.slice(inceputul, m.index).replace(/(['"`]).*?\1/g, ''))) continue; // în comentarii
+      const p = parti(t, m.index + m[0].length - 1);
+      if (p.length === 2) perechi++;
+      verifica(p.length === 2 || /^[a-z.]+$/i.test(p[0]), `${f}:${rand} are un text fără pereche: ${p[0]}`);
+      verifica(!p[1] || !RO.test(p[1].replace(/\$\{[^}]*\}/g, '')), `${f}:${rand} are română în partea engleză: ${p[1]}`);
+    }
+  }
+  verifica(perechi > 600, `doar ${perechi} de texte în două limbi`);
+  // un joc întreg în engleză
+  continut.inLimba('en', () => {
+    const ceas = new CeasInventat(), joc = new Joc({ ceas, aleator: zar(4242) });
+    joc.comanda('limba', { l: 'en' }); joc.adaugaBoti(8); joc.adaugaBoti(8); joc.comanda('porneste');
+    while (joc.s.faza !== 'final') {
+      ceas.urmatorul();
+      for (const v of [joc.vedereEcran(), joc.vedereJucator(joc.s.jucatori[0].id)]) { const t = JSON.stringify(v); verifica(v.limba === 'en' && !RO.test(t), 'română într-un joc în engleză: ' + (t.match(/.{60}[ăâîșțĂÂÎȘȚ„].{40}/) || [t.slice(0, 80)])[0]); }
+    }
+  });
 }
 
 // ——— câteva numere, ca să se vadă dacă jocul arată bine ———

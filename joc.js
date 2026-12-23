@@ -10,12 +10,12 @@
 // singur loc (`programeaza`): fiecare fază are un sfârșit (`pana`), iar jucătorii de probă au o listă de fapte.
 (function () {
 const NODE = typeof module === 'object' && !!module.exports;
-const { ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MIME, MOTIV_MIMA, TOANE, STRIGARI, TUTORIAL, PAS, PILDE, INCALZIRI, NUME_BOTI, NUME_PROPRII } = NODE ? require('./continut') : TREI.continut;
+const { LIMBI, inLimba, ANIMALE, BRESLE, CULORI_SINGUR, CULORI, CUVINTE, SUNETE, MOTIV_SUNET, MOTIV_MIMA, TOANE, STRIGARI, TUTORIAL, PAS, PILDE, INCALZIRI, NUME_BOTI, NUME_PROPRII } = NODE ? require('./continut') : TREI.continut;
 const { CARTI } = NODE ? require('./carti') : TREI.carti;
 const { SURORI } = NODE ? require('./surori') : TREI.surori;
 
 const CARTE = new Map(CARTI.map(k => [k.id, k]));
-const NUME_CULORI = Object.keys(CULORI);
+const CHEI_CULORI = Object.keys(CULORI); // așa cum sunt scrise în carti.js
 const MAX_JUCATORI = 36;
 
 // Cât ține fiecare fază, în milisecunde. Gazda, la calculator, le poate scurta (Spațiu) ori lungi (+15 s). Unde se alege
@@ -56,7 +56,10 @@ const roluriPentru = n => ROLURI[Math.min(4, n)].concat(Array.from({ length: Mat
 // Desene la care e greu de găsit ce să mimezi: cel mult unul din cele trei cărți oferite celui care mimează.
 const GRELE = new Set('roti cetatemunte straja randunica picaturagaleata harpesalcii curcubeu norul steaua zeunecunoscut'.split(' '));
 
-class EroareJoc extends Error {}
+// Ce nu se poate, spus omului: în română și în engleză. Fiecare telefon o arată în limba lui.
+class EroareJoc extends Error {
+  constructor(ro, en) { super(ro); this.en = en; }
+}
 
 // Un emițător de evenimente mic, același pe calculator și în browser.
 class Emitator {
@@ -76,6 +79,7 @@ function egaleSigur(a, b) {
   return d === 0;
 }
 
+const numeBreasla = (l, b) => inLimba(l, () => BRESLE[b].nume);
 const suma = a => a.reduce((x, y) => x + y, 0);
 const faraSemne = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const cos = (a, b) => {
@@ -110,6 +114,7 @@ class Joc extends Emitator {
     this.timer = null;
     this.s = {
       versiune: 3, faza: 'tabara', nr: 1, la: ceas.acum(), pana: null, pauza: null,
+      limba: 'ro', // a ecranului mare: în ea vorbesc jucătorii de probă, iar telefoanele o iau de aici până își aleg alta
       jucatori: [], cate: 0, ture: 2, jocuri: 0, // la „cate”, 0 = câte echipe trebuie
       tura: 0, ordine: [], pas: 0, echipe: [], pachet: [], vazute: [], arse: [], cine: {},
       tutorial: null, scena: null, momeli: null, masa: null, rezultat: null, chemare: null, titluri: null,
@@ -180,10 +185,10 @@ class Joc extends Emitator {
 
   adaugaJucator({ nume, animal, bot = false }) {
     nume = String(nume || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
-    if (!nume) throw new EroareJoc('Scrie-ți numele.');
-    if (this.s.jucatori.length >= MAX_JUCATORI) throw new EroareJoc('Tabăra e plină.');
+    if (!nume) throw new EroareJoc('Scrie-ți numele.', 'Write your name.');
+    if (this.s.jucatori.length >= MAX_JUCATORI) throw new EroareJoc('Tabăra e plină.', 'The camp is full.');
     const mic = faraSemne(nume);
-    if (this.s.jucatori.some(p => faraSemne(p.nume) === mic)) throw new EroareJoc('Numele e deja luat. Adaugă și inițiala.');
+    if (this.s.jucatori.some(p => faraSemne(p.nume) === mic)) throw new EroareJoc('Numele e deja luat. Adaugă și inițiala.', 'That name is taken. Add an initial.');
     const luate = this.s.jucatori.map(p => p.animal);
     const a = ANIMALE.find(x => x.id === animal) || this.unul(ANIMALE.filter(x => !luate.includes(x.id)).concat(luate.length >= ANIMALE.length ? ANIMALE : []));
     const p = {
@@ -199,14 +204,14 @@ class Joc extends Emitator {
   adaugaBoti(cati = 4) {
     for (let i = 0; i < cati; i++) {
       const luate = new Set(this.s.jucatori.map(p => faraSemne(p.nume)));
-      const liber = NUME_BOTI.find(n => !luate.has(faraSemne(n)));
+      const liber = NUME_BOTI[this.s.limba].find(n => !luate.has(faraSemne(n)));
       if (!liber || this.s.jucatori.length >= MAX_JUCATORI) break;
       this.adaugaJucator({ nume: liber, bot: true });
     }
   }
 
   scoateJucator(id) {
-    if (!this.inTabara() && this.s.faza !== 'final') throw new EroareJoc('Pe cineva îl poți scoate doar înainte de joc.');
+    if (!this.inTabara() && this.s.faza !== 'final') throw new EroareJoc('Pe cineva îl poți scoate doar înainte de joc.', 'You can only remove someone before the game.');
     this.s.jucatori = this.s.jucatori.filter(p => p.id !== id);
     this.legaturi.delete(id);
     if (this.inTabara()) this.aseaza();
@@ -269,12 +274,12 @@ class Joc extends Emitator {
   muta(p, b) {
     const n = this.cateBresle();
     b = Number(b);
-    if (!this.inTabara() || !n) throw new EroareJoc('Acum nu se poate schimba echipa.');
+    if (!this.inTabara() || !n) throw new EroareJoc('Acum nu se poate schimba echipa.', 'You can’t switch teams right now.');
     if (!(Number.isInteger(b) && b >= 0 && b < n) || b === p.breasla) return;
     const acolo = this.s.jucatori.filter(x => x.breasla === b);
     if (acolo.length >= Math.ceil(this.s.jucatori.length / n)) {
       const pleaca = acolo.filter(x => x.bot).pop() || acolo.filter(x => !x.ales).pop();
-      if (!pleaca) throw new EroareJoc(`${BRESLE[b].nume} sunt deja destui. Roagă pe cineva de acolo să facă schimb cu tine.`);
+      if (!pleaca) throw new EroareJoc(`${numeBreasla('ro', b)} sunt deja destui. Roagă pe cineva de acolo să facă schimb cu tine.`, `There are enough ${numeBreasla('en', b)} already. Ask one of them to swap with you.`);
       pleaca.breasla = p.breasla;
     }
     p.breasla = b;
@@ -296,6 +301,7 @@ class Joc extends Emitator {
       case 'cate': if (this.inTabara()) { s.cate = [0, 1, 3, 4, 5, 6].includes(Number(d.n)) ? Number(d.n) : 0; for (const p of s.jucatori) p.ales = false; this.aseaza(); } break;
       case 'ture': if (this.inTabara()) s.ture = [1, 2, 3].includes(Number(d.n)) ? Number(d.n) : 2; break;
       case 'scoate': this.scoateJucator(String(d.id || '')); break;
+      case 'limba': if (Object.prototype.hasOwnProperty.call(LIMBI, d.l)) s.limba = d.l; break;
       case 'nou': this.inapoiInTabara(); break;
       default: return;
     }
@@ -329,15 +335,15 @@ class Joc extends Emitator {
   // ——— începutul ———
   porneste() {
     const s = this.s;
-    if (!this.inTabara()) throw new EroareJoc('Jocul a început deja.');
+    if (!this.inTabara()) throw new EroareJoc('Jocul a început deja.', 'The game has already started.');
     // Cine a plecat de mai mult de două minute nu e pus în echipe; dacă revine, intră în cea mai mică.
     const aici = s.jucatori.filter(p => this.prezent(p) || (p.plecat && this.ceas.acum() - p.plecat < 120000));
-    if (aici.length < 3) throw new EroareJoc('E nevoie de cel puțin trei jucători. Pentru o probă, adaugă jucători de probă.');
+    if (aici.length < 3) throw new EroareJoc('E nevoie de cel puțin trei jucători. Pentru o probă, adaugă jucători de probă.', 'You need at least three players. To try it out, add trial players.');
     const n = this.cateBresle();
     const echipa = (nr, breasla, nume, culoare, membri) => ({ nr, breasla, nume, culoare, membri: membri.map(p => p.id), puncte: 0, gasite: 0, randChemare: 0 });
-    const grupe = n ? BRESLE.slice(0, n).map((b, i) => ({ b: i, nume: b.nume, culoare: b.culoare, oameni: aici.filter(p => p.breasla === i) })).filter(g => g.oameni.length)
+    const grupe = n ? BRESLE.slice(0, n).map((b, i) => ({ b: i, nume: numeBreasla(s.limba, i), culoare: b.culoare, oameni: aici.filter(p => p.breasla === i) })).filter(g => g.oameni.length)
       : aici.map((p, i) => ({ b: null, nume: p.nume, culoare: CULORI_SINGUR[i % CULORI_SINGUR.length], oameni: [p] }));
-    if (grupe.length < 3) throw new EroareJoc('E nevoie de cel puțin trei echipe cu oameni în ele.');
+    if (grupe.length < 3) throw new EroareJoc('E nevoie de cel puțin trei echipe cu oameni în ele.', 'You need at least three teams with people in them.');
     s.echipe = grupe.map((g, i) => echipa(i, g.b, g.nume, g.culoare, g.oameni));
     for (const p of s.jucatori) Object.assign(p, { echipa: null, gasite: 0, voturi: 0 });
     for (const e of s.echipe) for (const id of e.membri) this.jucator(id).echipa = e.nr;
@@ -411,8 +417,8 @@ class Joc extends Emitator {
   }
   votProba(p, k) {
     const s = this.s, t = s.tutorial, de = s.la + this.ms(suma(TUTORIAL.slice(0, PAS.vot))), pana = de + this.ms(TUTORIAL[PAS.vot]);
-    if (this.acum() < de || this.acum() > pana) throw new EroareJoc('Votul de probă nu e deschis acum.');
-    if (!Number.isInteger(k) || !t.carti[k]) throw new EroareJoc('Alege una dintre cărți.');
+    if (this.acum() < de || this.acum() > pana) throw new EroareJoc('Votul de probă nu e deschis acum.', 'The trial vote isn’t open right now.');
+    if (!Number.isInteger(k) || !t.carti[k]) throw new EroareJoc('Alege una dintre cărți.', 'Pick one of the cards.');
     t.voturi[p.id] = k;
     // Au votat toți: tutorialul sare la răspuns.
     if (s.jucatori.every(x => t.voturi[x.id] !== undefined || !this.prezent(x))) this.mutaTimpul(-Math.max(0, pana - this.acum() - this.ms(1500)));
@@ -512,7 +518,7 @@ class Joc extends Emitator {
     if (!sc.carte) sc.carte = this.unul(sc.oferta);
     const k = CARTE.get(sc.carte);
     // Culoarea și cuvântul sunt mereu: ce n-a apucat să dea echipa pune jocul.
-    if (!sc.dat.culoare) sc.dat.culoare = { v: NUME_CULORI.indexOf(this.unul(k.culori)), de: null };
+    if (!sc.dat.culoare) sc.dat.culoare = { v: CHEI_CULORI.indexOf(this.unul(k.culori)), de: null };
     if (!sc.dat.cuvant) sc.dat.cuvant = { v: this.cuvantPentru(k), de: null };
     s.cuvinte = s.cuvinte.concat(sc.dat.cuvant.v).slice(-60);
     for (const t of TREBURI) for (const id of sc[t]) this.jucator(id).roluri[t]++;
@@ -523,10 +529,10 @@ class Joc extends Emitator {
   }
   incepeMima() {
     const s = this.s, sc = s.scena, k = CARTE.get(sc.carte);
-    // Un jucător de probă n-are cum să iasă în față: ce ar face un om în locul lui scrie pe ecran.
+    // Un jucător de probă n-are cum să iasă în față: ce ar face un om în locul lui scrie pe ecran (cheile din MIME).
     if (sc.mima.every(id => this.jucator(id).bot)) {
       const motiv = Object.keys(k.m).sort((a, b) => k.m[b] - k.m[a]).map(m => MOTIV_MIMA[m]).find(x => x !== k.mima);
-      sc.proba = MIME[k.mima] + (motiv ? ', apoi ' + MIME[motiv] : '');
+      sc.proba = [k.mima].concat(motiv || []);
     }
     this.trece('mima', TIMP.start + TIMP.mima);
     sc.start = this.ms(TIMP.start);
@@ -675,7 +681,7 @@ class Joc extends Emitator {
   cheama(id) {
     const c = this.s.chemare;
     const p = this.jucator(id);
-    if (!p || p.echipa === null || p.echipa === c.echipa) throw new EroareJoc('Alege pe cineva din altă echipă.');
+    if (!p || p.echipa === null || p.echipa === c.echipa) throw new EroareJoc('Alege pe cineva din altă echipă.', 'Pick someone from another team.');
     c.chemat = p.id;
     c.la = p.echipa;
     c.pas = 'oferta';
@@ -735,10 +741,10 @@ class Joc extends Emitator {
   // ——— ce poate face un telefon ———
   actiune(id, tip, d) {
     const p = this.jucator(id);
-    if (!p) throw new EroareJoc('Nu te mai recunosc. Reîncarcă pagina.');
+    if (!p) throw new EroareJoc('Nu te mai recunosc. Reîncarcă pagina.', 'I don’t recognize you anymore. Reload the page.');
     d = d && typeof d === 'object' ? d : {};
-    if (!Object.prototype.hasOwnProperty.call(ACTIUNI, tip)) throw new EroareJoc('Nu știu ce vrei să faci.');
-    if (d.nr !== undefined && d.nr !== this.s.nr) throw new EroareJoc('Prea târziu: jocul a mers mai departe.');
+    if (!Object.prototype.hasOwnProperty.call(ACTIUNI, tip)) throw new EroareJoc('Nu știu ce vrei să faci.', 'I don’t know what you’re trying to do.');
+    if (d.nr !== undefined && d.nr !== this.s.nr) throw new EroareJoc('Prea târziu: jocul a mers mai departe.', 'Too late: the game has moved on.');
     const r = ACTIUNI[tip].call(this, p, d) || {};
     if (RAPIDE.has(tip)) return r; // sunetele și saluturile pleacă pe drumul lor scurt, fără să trimită iar toată starea
     this.programeaza();
@@ -747,27 +753,27 @@ class Joc extends Emitator {
   }
   echipaLui(p) {
     const e = p.echipa === null ? null : this.s.echipe[p.echipa];
-    if (!e) throw new EroareJoc('Intri în joc de la runda următoare.');
+    if (!e) throw new EroareJoc('Intri în joc de la runda următoare.', 'You’ll join the game from the next round.');
     return e;
   }
-  inFaza(f) { if (f !== this.s.faza) throw new EroareJoc('Prea târziu: jocul a mers mai departe.'); }
+  inFaza(f) { if (f !== this.s.faza) throw new EroareJoc('Prea târziu: jocul a mers mai departe.', 'Too late: the game has moved on.'); }
   culise(p, ce) { // are voie telefonul acesta să dea indiciul?
     this.inFaza('culise');
-    if (!this.s.scena.carte) throw new EroareJoc('Întâi se alege cartea.');
-    if (!this.treburile(p.id).includes(ce)) throw new EroareJoc('Indiciul acesta îl dă altcineva.');
+    if (!this.s.scena.carte) throw new EroareJoc('Întâi se alege cartea.', 'The card has to be picked first.');
+    if (!this.treburile(p.id).includes(ce)) throw new EroareJoc('Indiciul acesta îl dă altcineva.', 'Someone else gives this clue.');
   }
 
   curataCuvant(text) {
     let t = String(text || '').normalize('NFC').replace(/ş/g, 'ș').replace(/ţ/g, 'ț').replace(/Ş/g, 'Ș').replace(/Ţ/g, 'Ț')
       .replace(/[\u0000-\u001f\u007f.!?,;:„”"“…()]/g, '').trim();
-    if (!t) throw new EroareJoc('Scrie un cuvânt.');
-    if (/\s/.test(t)) throw new EroareJoc('Un singur cuvânt, fără spații.');
-    if (!/^\p{L}[\p{L}'’-]*$/u.test(t)) throw new EroareJoc('Cuvântul are doar litere.');
-    if (t.length > 16) throw new EroareJoc('Cuvântul e prea lung: cel mult 16 litere.');
-    if (NUME_PROPRII.includes(faraSemne(t))) throw new EroareJoc('Fără nume proprii: nu toți știu povestea.');
+    if (!t) throw new EroareJoc('Scrie un cuvânt.', 'Write a word.');
+    if (/\s/.test(t)) throw new EroareJoc('Un singur cuvânt, fără spații.', 'Just one word, no spaces.');
+    if (!/^\p{L}[\p{L}'’-]*$/u.test(t)) throw new EroareJoc('Cuvântul are doar litere.', 'The word can only have letters.');
+    if (t.length > 16) throw new EroareJoc('Cuvântul e prea lung: cel mult 16 litere.', 'The word is too long: 16 letters at most.');
+    if (NUME_PROPRII.includes(faraSemne(t))) throw new EroareJoc('Fără nume proprii: nu toți știu povestea.', 'No proper names: not everyone knows the story.');
     const toana = this.toana();
-    if (toana && toana.maxLitere && t.length > toana.maxLitere) throw new EroareJoc('Porunca regelui: cel mult trei litere.');
-    if (toana && toana.litera && faraSemne(t)[0] !== faraSemne(this.s.scena.toana.litera)) throw new EroareJoc(`Porunca regelui: cuvântul începe cu ${this.s.scena.toana.litera}.`);
+    if (toana && toana.maxLitere && t.length > toana.maxLitere) throw new EroareJoc('Porunca regelui: cel mult trei litere.', 'The king’s order: three letters at most.');
+    if (toana && toana.litera && faraSemne(t)[0] !== faraSemne(this.s.scena.toana.litera)) throw new EroareJoc(`Porunca regelui: cuvântul începe cu ${this.s.scena.toana.litera}.`, `The king’s order: the word starts with ${this.s.scena.toana.litera}.`);
     t = t.toLocaleLowerCase('ro');
     return t[0].toLocaleUpperCase('ro') + t.slice(1);
   }
@@ -775,15 +781,15 @@ class Joc extends Emitator {
   // ——— jucătorii de probă ———
   // Ei nu văd mima, așa că se prefac: știu cât de mult seamănă cărțile și greșesc cam ca oamenii.
   cuvantPentru(k) {
-    const t = this.toana();
-    const noi = l => { const r = l.filter(c => !this.s.cuvinte.includes(c)); return r.length ? r : l; };
-    if (t && t.ex) return this.unul(noi(t.ex));
-    let toate = noi(Object.keys(CUVINTE));
+    const t = this.toana(), l = this.s.limba;
+    const noi = (a, scris) => { const r = a.filter(c => !this.s.cuvinte.includes(scris(c))); return r.length ? r : a; };
+    if (t && t.ex) return this.unul(noi(inLimba(l, () => t.ex), c => c));
+    let toate = noi(CUVINTE, c => c[l]);
     if (t && t.litera) {
-      const cu = toate.filter(c => faraSemne(c)[0] === faraSemne(this.s.scena.toana.litera));
+      const cu = toate.filter(c => faraSemne(c[l])[0] === faraSemne(this.s.scena.toana.litera));
       if (cu.length) toate = cu;
     }
-    return this.unul(toate.map(c => [c, cos(CUVINTE[c], k.m)]).sort((a, b) => b[1] - a[1]).slice(0, 5))[0];
+    return this.unul(toate.map(c => [c[l], cos(c.m, k.m)]).sort((a, b) => b[1] - a[1]).slice(0, 5))[0];
   }
   sunetPentru(k) {
     const id = this.unul([].concat(...Object.keys(k.m).map(m => [].concat(...Array(k.m[m]).fill(MOTIV_SUNET[m])))));
@@ -798,7 +804,7 @@ class Joc extends Emitator {
       case 'culoare': case 'cuvant': case 'sunet': { // cei mai mulți se gândesc la cartea lor; unii o iau pe departe
         if (sc.dat[ce]) break;
         const k = CARTE.get(this.rnd() < 0.8 ? sc.carte : this.unul(SURORI[sc.carte].slice(0, 6)));
-        this.da(ce, ce === 'culoare' ? NUME_CULORI.indexOf(this.unul(k.culori)) : ce === 'cuvant' ? this.cuvantPentru(k) : this.sunetPentru(k), id);
+        this.da(ce, ce === 'culoare' ? CHEI_CULORI.indexOf(this.unul(k.culori)) : ce === 'cuvant' ? this.cuvantPentru(k) : this.sunetPentru(k), id);
         break;
       }
       case 'suna': this.emit('sunet', sc.dat.sunet.v); break;
@@ -828,16 +834,17 @@ class Joc extends Emitator {
   echipePublic() {
     return this.s.echipe.map(e => ({ nr: e.nr, nume: e.nume, breasla: e.breasla, culoare: e.culoare, membri: e.membri, puncte: e.puncte, gasite: e.gasite }));
   }
-  textToana(t) {
+  // Porunca regelui pleacă fără text: fiecare telefon o scrie în limba lui (`porunca`, în comun.js).
+  toanaPublica(t) {
     if (!t) return null;
     const x = TOANE.find(y => y.id === t.id);
-    return { ...x, ex: undefined, t: x.t.replace('{L}', t.litera || '') };
+    return { id: x.id, la: x.la, litera: t.litera, maxLitere: x.maxLitere, coleg: x.coleg };
   }
   tutorialPublic() { const t = this.s.tutorial; return { pilda: t.pilda, carti: t.carti, incalzire: t.incalzire, pasi: TUTORIAL.map(x => this.ms(x)) }; }
   // Ce poate vedea oricine din scenă. Cartea nu e aici niciodată, iar indiciile abia când e rândul lor.
   scenaPublica() {
     const s = this.s, sc = s.scena;
-    const v = { echipa: sc.echipa, mima: sc.mima, culoare: sc.culoare, cuvant: sc.cuvant, sunet: sc.sunet, toana: this.textToana(sc.toana), sorti: this.ms(TIMP.sorti), ales: sc.ales, apar: sc.apar, start: sc.start, proba: sc.proba };
+    const v = { echipa: sc.echipa, mima: sc.mima, culoare: sc.culoare, cuvant: sc.cuvant, sunet: sc.sunet, toana: this.toanaPublica(sc.toana), sorti: this.ms(TIMP.sorti), ales: sc.ales, apar: sc.apar, start: sc.start, proba: sc.proba };
     if (s.faza === 'culise') v.gata = INDICII.filter(t => sc.dat[t]); else v.dat = sc.dat;
     return v;
   }
@@ -845,7 +852,7 @@ class Joc extends Emitator {
   vedereEcran() {
     const s = this.s, sc = s.scena, m = s.masa;
     const v = {
-      ...this.timpi(), ture: s.ture, tura: s.tura, cate: s.cate, bresle: this.cateBresle(),
+      ...this.timpi(), limba: s.limba, ture: s.ture, tura: s.tura, cate: s.cate, bresle: this.cateBresle(),
       jucatori: s.jucatori.map(p => ({ id: p.id, nume: p.nume, animal: p.animal, bot: p.bot, breasla: p.breasla, echipa: p.echipa, aici: this.prezent(p) })),
       echipe: this.echipePublic(), ordine: s.ordine, pas: s.pas,
     };
@@ -872,7 +879,7 @@ class Joc extends Emitator {
     const p = this.jucator(id);
     if (!p) return null;
     const om = x => { const o = this.jucator(x); return o ? { id: o.id, nume: o.nume, animal: o.animal, echipa: o.echipa, bot: o.bot || undefined, lipsa: this.prezent(o) ? undefined : true } : null; };
-    const v = { ...this.timpi(), eu: { id: p.id, nume: p.nume, animal: p.animal, echipa: p.echipa, breasla: p.breasla }, ture: s.ture, tura: s.tura };
+    const v = { ...this.timpi(), eu: { id: p.id, nume: p.nume, animal: p.animal, echipa: p.echipa, breasla: p.breasla }, limba: s.limba, ture: s.ture, tura: s.tura };
     if (this.inTabara()) {
       const n = this.cateBresle();
       v.total = s.jucatori.length;
@@ -955,7 +962,10 @@ class Joc extends Emitator {
     const s = JSON.parse(JSON.stringify(salvat.s));
     const inJoc = [...(s.scena ? s.scena.oferta : []), ...(s.momeli ? [...s.momeli.casa, ...Object.values(s.momeli.echipe).flatMap(m => m.carti)] : []), ...(s.masa ? s.masa.carti.map(x => x.carte) : [])];
     if ([...s.pachet, ...(s.vazute || []), ...s.arse, ...inJoc].some(id => !CARTE.has(id))) throw new Error('Cărțile s-au schimbat între timp.');
-    if (!s.vazute) Object.assign(s, { vazute: [], cine: {}, pachet: s.pachet.filter(id => !inJoc.includes(id)) }); // un joc salvat înainte de 22 decembrie 2026
+    // jocuri salvate înainte de 23 decembrie 2026
+    if (!s.vazute) Object.assign(s, { vazute: [], cine: {}, pachet: s.pachet.filter(id => !inJoc.includes(id)) });
+    if (!LIMBI[s.limba]) s.limba = 'ro';
+    if (s.scena && typeof s.scena.proba === 'string') s.scena.proba = null;
     this.s = s;
     const acum = this.ceas.acum();
     for (const p of s.jucatori) if (!p.bot && !p.plecat) p.plecat = acum;
@@ -979,15 +989,15 @@ const ACTIUNI = {
   alege(p, d) {
     this.inFaza('culise');
     const sc = this.s.scena;
-    if (!sc.mima.includes(p.id)) throw new EroareJoc('Cartea o alege cine mimează.');
-    if (sc.carte) throw new EroareJoc('Cartea e aleasă deja.');
-    if (!sc.oferta.includes(d.carte)) throw new EroareJoc('Alege una dintre cele trei cărți.');
+    if (!sc.mima.includes(p.id)) throw new EroareJoc('Cartea o alege cine mimează.', 'Whoever mimes picks the card.');
+    if (sc.carte) throw new EroareJoc('Cartea e aleasă deja.', 'The card has already been picked.');
+    if (!sc.oferta.includes(d.carte)) throw new EroareJoc('Alege una dintre cele trei cărți.', 'Pick one of the three cards.');
     this.alegeCartea(d.carte);
   },
   culoare(p, d) {
     const c = Number(d.c);
     this.culise(p, 'culoare');
-    if (!NUME_CULORI[c]) throw new EroareJoc('Alege una dintre culori.');
+    if (!CHEI_CULORI[c]) throw new EroareJoc('Alege una dintre culori.', 'Pick one of the colors.');
     this.da('culoare', c, p.id);
   },
   cuvant(p, d) {
@@ -997,13 +1007,13 @@ const ACTIUNI = {
   sunet(p, d) {
     const k = Number(d.k);
     this.culise(p, 'sunet');
-    if (!SUNETE[k]) throw new EroareJoc('Alege unul dintre sunete.');
+    if (!SUNETE[k]) throw new EroareJoc('Alege unul dintre sunete.', 'Pick one of the sounds.');
     this.da('sunet', k, p.id);
   },
   suna(p) { // în timpul mimei, sunetul echipei se poate repeta
     this.inFaza('mima');
     const s = this.s, sc = s.scena, t = this.ceas.acum();
-    if (!sc.dat.sunet || !sc.sunet.includes(p.id)) throw new EroareJoc('Sunetul îl are altcineva.');
+    if (!sc.dat.sunet || !sc.sunet.includes(p.id)) throw new EroareJoc('Sunetul îl are altcineva.', 'Someone else has the sound.');
     if (this.acum() < s.la + sc.start || t - (this.saluturi.get(p.id) || 0) < 350) return;
     this.saluturi.set(p.id, t);
     this.emit('sunet', sc.dat.sunet.v);
@@ -1011,7 +1021,7 @@ const ACTIUNI = {
   momeala(p, d) {
     this.inFaza('momeala');
     const m = this.s.momeli.echipe[this.echipaLui(p).nr];
-    if (!m) throw new EroareJoc('Cine e pe scenă nu pune carte falsă.');
+    if (!m) throw new EroareJoc('Cine e pe scenă nu pune carte falsă.', 'The team on stage doesn’t add a false card.');
     m.alese[p.id] = [...new Set((Array.isArray(d.carti) ? d.carti : []).filter(c => m.carti.includes(c)))].slice(0, this.s.momeli.cate);
     this.verificaMomelile();
   },
@@ -1020,9 +1030,9 @@ const ACTIUNI = {
     if (this.s.faza === 'tutorial') { this.votProba(p, k); return; }
     this.inFaza('vot');
     const m = this.s.masa, e = this.echipaLui(p);
-    if (!Number.isInteger(k) || !m.carti[k]) throw new EroareJoc('Alege una dintre cărți.');
-    if (e.nr === this.s.scena.echipa) throw new EroareJoc('Echipa de pe scenă știe cartea, deci nu votează.');
-    if (!m.carti[k].real && m.carti[k].echipa === e.nr) throw new EroareJoc('Cartea aceasta ați pus-o voi.');
+    if (!Number.isInteger(k) || !m.carti[k]) throw new EroareJoc('Alege una dintre cărți.', 'Pick one of the cards.');
+    if (e.nr === this.s.scena.echipa) throw new EroareJoc('Echipa de pe scenă știe cartea, deci nu votează.', 'The team on stage knows the card, so it doesn’t vote.');
+    if (!m.carti[k].real && m.carti[k].echipa === e.nr) throw new EroareJoc('Cartea aceasta ați pus-o voi.', 'That one is your own card.');
     if (m.voturi[p.id] === k) return;
     delete m.voturi[p.id]; // votul schimbat trece la coadă: la egalitate contează ordinea
     m.voturi[p.id] = k;
@@ -1046,14 +1056,14 @@ const ACTIUNI = {
   cheama(p, d) {
     this.inFaza('chemare');
     const c = this.s.chemare;
-    if (c.pas !== 'alege' || p.echipa !== c.echipa) throw new EroareJoc('Acum nu chemi tu.');
-    if (!this.poateChemaEl(p.id)) throw new EroareJoc(`Acum cheamă ${this.jucator(c.cine).nume}.`);
+    if (c.pas !== 'alege' || p.echipa !== c.echipa) throw new EroareJoc('Acum nu chemi tu.', 'It’s not your turn to call someone.');
+    if (!this.poateChemaEl(p.id)) throw new EroareJoc(`Acum cheamă ${this.jucator(c.cine).nume}.`, `Right now ${this.jucator(c.cine).nume} is calling.`);
     this.cheama(d.jucator);
   },
   merg(p) {
     this.inFaza('chemare');
     const c = this.s.chemare;
-    if (c.pas !== 'oferta' || p.echipa !== c.echipa) throw new EroareJoc('A plecat deja altcineva.');
+    if (c.pas !== 'oferta' || p.echipa !== c.echipa) throw new EroareJoc('A plecat deja altcineva.', 'Someone else has already gone.');
     this.pleaca(p);
   },
 };

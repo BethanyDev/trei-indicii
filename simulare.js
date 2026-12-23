@@ -1,5 +1,5 @@
 'use strict';
-// Calculele din spatele punctelor („Trei indicii”, titlu de lucru).
+// Calculele din spatele punctelor (Arcana Ecclesiae).
 //
 //   node simulare.js            toate calculele (sub un minut)
 //   node simulare.js indicii    doar unul: indicii, intoarcere, iscusinta, marimi, false

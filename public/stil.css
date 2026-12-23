@@ -1,4 +1,4 @@
-/* Trei indicii: ecranul mare și telefonul. Imaginile din arta/ le face atelier/duce.js.
+/* Arcana Ecclesiae: ecranul mare și telefonul. Imaginile din arta/ le face atelier/duce.js.
    Pe ecranul mare, 1rem e o sutime din lățimea planșei (100 × 56,25 rem), pusă din ecran.js.
    Fără trucuri CSS noi pe ecranul mare: browserele televizoarelor sunt adesea vechi de câțiva ani. */
 :root {
@@ -8,7 +8,8 @@
   --sters: #cbbf9d;
   --aur: #f3cc6d;
   --rosu: #8e2217;
-  --cerneala: #2a1c12;
+  --cerneala: #2a1a10;
+  --rubru: #8c1d12; /* roșul cu care scribii începeau rândurile */
   --gotic: "Grenze", "Iowan Old Style", Palatino, Georgia, serif;
   --text: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
 }
@@ -44,7 +45,7 @@ i, em { font-style: normal; }
 .vitraliu { position: relative; width: 100%; padding-top: 150%; }
 .vitraliu img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .vitraliu .lumina { animation: apare .6s; }
-.mesaj { position: fixed; z-index: 50; left: calc(50% - var(--dock, 0px) / 2); bottom: calc(12% + var(--jos, 0px)); transform: translateX(-50%); width: max-content; max-width: 86vw; padding: .7em 1.2em; border-radius: .5em; background: var(--rosu); color: #fff; font-weight: 700; box-shadow: 0 0 0 .12em #d9a441, 0 .4em 1.6em rgba(0,0,0,.6); text-align: center; }
+.mesaj { position: fixed; z-index: 50; left: calc(50% - var(--dock, 0px) / 2); bottom: 12%; transform: translateX(-50%); width: max-content; max-width: 92vw; font-weight: 700; text-align: center; }
 @keyframes apare { from { opacity: 0; } }
 @keyframes urca { from { opacity: 0; transform: translateY(1.2em); } }
 @keyframes cade { 0% { opacity: 0; transform: translateY(-2.4em); } 60% { opacity: 1; transform: translateY(.15em); } 100% { transform: none; } }
@@ -63,6 +64,41 @@ i, em { font-style: normal; }
 .mare:disabled, .dala:disabled { filter: grayscale(.85) brightness(.62); transform: none; }
 .mare.trimis:disabled { filter: none; border-image-source: url(arta/butoane/placa-albastru.webp); }
 
+/* ——— sulul de pergament, banda de nume și pana (atelier/sul.py, pana.js) ———
+   Totul se măsoară cu --u, o unitate din sculptură. Foaia are sus și jos câte 2 unități de margine ruptă; mijlocul se întinde cât
+   trebuie, iar în lat foaia se repetă fără să se vadă unde. Capetele sunt vergele pe care e răsucit pergamentul: ies cu 3 unități
+   deasupra și dedesubt. Umbrele sunt desenate ieftin, ca să meargă și pe un televizor. */
+.sul { --u: .8rem; position: relative; padding: calc(var(--u) * 1.7) calc(var(--u) * 5.2); color: var(--cerneala); }
+.sul > .pergament, .sul > .capat { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.sul > .pergament { left: calc(var(--u) * 2); right: calc(var(--u) * 2); }
+.pergament::before, .pergament::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.pergament::before { top: calc(var(--u) * .9); bottom: calc(var(--u) * .9); box-shadow: 0 calc(var(--u) * .7) calc(var(--u) * 2) calc(var(--u) * .3) rgba(4,5,14,.6); }
+.pergament::after { border: 1px solid transparent; border-image: url(arta/sul/foaie.webp) 20% 0 fill / calc(var(--u) * 2) 0 repeat stretch; }
+.sul > .capat { left: 0; right: 0; }
+.capat::before { content: ""; position: absolute; top: calc(var(--u) * -3.1); bottom: calc(var(--u) * -3.1); width: calc(var(--u) * 4); border: 1px solid transparent; border-image: url(arta/sul/capat-stanga.webp) 33.333% 0 fill / calc(var(--u) * 6) 0 stretch; }
+.capat::after { content: ""; position: absolute; top: calc(var(--u) * .7); bottom: calc(var(--u) * .7); width: calc(var(--u) * 3.4); }
+.capat.st::before { left: 0; }
+.capat.st::after { left: calc(var(--u) * 3.24); background: linear-gradient(90deg, rgba(52,26,8,.62), rgba(70,36,12,.2) 45%, rgba(70,36,12,0)); }
+.capat.dr::before { right: 0; border-image-source: url(arta/sul/capat-dreapta.webp); }
+.capat.dr::after { right: calc(var(--u) * 3.24); background: linear-gradient(270deg, rgba(52,26,8,.5), rgba(70,36,12,.16) 45%, rgba(70,36,12,0)); }
+.sul > .scris { position: relative; }
+/* se desface din mijloc spre margini */
+.sul > .pergament, .sul > .scris { animation: sul-desface .7s cubic-bezier(.35, 0, .2, 1) both; }
+.sul > .st { animation: sul-stanga .7s cubic-bezier(.35, 0, .2, 1) both; }
+.sul > .dr { animation: sul-dreapta .7s cubic-bezier(.35, 0, .2, 1) both; }
+@keyframes sul-desface { from { -webkit-clip-path: inset(-4rem 50%); clip-path: inset(-4rem 50%); } to { -webkit-clip-path: inset(-4rem -4rem); clip-path: inset(-4rem -4rem); } }
+@keyframes sul-stanga { from { transform: translateX(46%); } }
+@keyframes sul-dreapta { from { transform: translateX(-46%); } }
+.sul.gata > * { animation: none; }
+.banda { --h: 3.4rem; display: table; height: var(--h); padding: 0 calc(var(--h) * .82) calc(var(--h) * .09); border: 1px solid transparent; border-image: url(arta/sul/panglica.webp) 0 24% fill / 0 calc(var(--h) * 1.152) stretch; color: var(--cerneala); font: 700 calc(var(--h) * .43)/calc(var(--h) * .9) var(--gotic); text-align: center; white-space: nowrap; }
+.pecete { display: block; }
+.pana { position: fixed; z-index: 45; left: 0; top: 0; opacity: 0; pointer-events: none; transform-origin: 10% 95%; will-change: transform; filter: drop-shadow(-.3em .5em .35em rgba(30,14,4,.45)); }
+.nescris, .scr { visibility: hidden; }
+.scr.da { visibility: visible; }
+.se-trage, .se-trage::first-letter { color: transparent !important; text-shadow: none !important; }
+.condei { position: absolute; pointer-events: none; }
+.linia-de-scris { display: inline-block; width: 0; height: 0; }
+
 /* ═════════ ECRANUL MARE ═════════ */
 body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 /* altarul de împrejur, când fereastra e mai lată ori mai înaltă decât planșa; rămâne în umbră cât sala e în culoarea echipei */
@@ -77,24 +113,44 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .imprejur.umbrit i { opacity: .5; }
 .ecran #aplicatie { box-shadow: 0 0 2.6rem .5rem rgba(8,4,2,.75); }
 .ecran #aplicatie { position: absolute; left: calc(50% - var(--dock, 0px) / 2); top: calc(50% - var(--jos, 0px) / 2); width: 100rem; height: 56.25rem; margin: -28.125rem 0 0 -50rem; font-size: 1.8rem; }
-/* sala: coloane la 6 % de margini, arcul sus (la colțuri până la 11,6 rem, în mijloc până la 7), friza de la 52,3 rem */
+/* sala: coloane la 6 % de margini, arcul sus (la colțuri până la 11,6 rem, în mijloc până la 7), iar soclul cu firidele
+   butoanelor de la 51,7 rem în jos (firidele urcă până la 50, placa din mijloc până la 50,4) */
 .fundal { position: absolute; left: 0; top: 0; width: 100rem; height: 56.25rem; background: #150a06 0 0/100% 100% no-repeat; }
-.fundal::after { content: ""; position: absolute; left: 5.8rem; right: 5.8rem; top: 6.6rem; bottom: 4.1rem; background: radial-gradient(62% 80% at 50% 42%, var(--aura, transparent), rgba(11,18,38,0) 100%); }
+.fundal::after { content: ""; position: absolute; left: 5.8rem; right: 5.8rem; top: 6.6rem; bottom: 4.6rem; background: radial-gradient(62% 80% at 50% 42%, var(--aura, transparent), rgba(11,18,38,0) 100%); }
 .ecran .faza { position: absolute; left: 0; top: 0; width: 100rem; height: 56.25rem; }
 .ecran h2 { font-size: 4.4rem; }
-.ecran .mesaj { font-size: 2rem; }
 .ecran .mare { --h: 4.4rem; padding: 0 calc(var(--h) * 1.18) .2rem; font-size: 2.1rem; }
 .ecran .mare:hover, .ecran .dala:hover, .ecran .nastur:hover { filter: brightness(1.22); }
 .ecran .mare:active, .ecran .dala:active, .ecran .nastur:active { filter: brightness(.88); }
 .ecran .mare:disabled { filter: grayscale(.85) brightness(.62); }
 .ecran .dala { padding: 0 1.05rem .12rem; height: 3.2rem; border-image-width: .95rem; font-size: 1.55rem; font-weight: 800; line-height: 1; white-space: nowrap; }
 .ecran .dala:disabled { filter: brightness(.6); }
-.ecran .nastur { width: 4.3rem; border-radius: 0; font-size: 1.1rem; line-height: 1.15; font-weight: 700; color: var(--crem); text-shadow: 0 .06rem .25rem #000, 0 0 .5rem #000; }
+.ecran .nastur { width: 4.3rem; border-radius: 0; font-size: 1.1rem; line-height: 1.15; font-weight: 700; color: var(--crem); }
 .ecran .nastur img { filter: drop-shadow(0 .25rem .4rem rgba(0,0,0,.6)); }
-.ecran .nastur span { display: block; margin: .15rem -1.5rem 0; white-space: nowrap; }
 .ecran button:focus-visible { outline: .16rem solid #fff3cf; outline-offset: .2rem; }
-.chenar { position: relative; padding: 1.1rem 1.5rem; background: var(--panou); background-clip: padding-box; border: .5rem solid transparent; -webkit-border-image: url(arta/chenar.webp) 120 / 2.1rem stretch; border-image: url(arta/chenar.webp) 120 / 2.1rem stretch; }
-.chenar-gol { position: absolute; left: -.5rem; top: -.5rem; right: -.5rem; bottom: -.5rem; border: .5rem solid transparent; border-image: url(arta/chenar.webp) 120 / 2.4rem stretch; }
+
+/* butoanele gazdei, în firidele soclului: mereu la vedere, dar stinse puțin cât nu se mișcă mausul */
+.soclu .nastur { position: absolute; top: 50.72rem; width: 3.76rem; margin-left: -1.88rem; }
+.soclu .l1 { left: 27.6rem; }
+.soclu .l2 { left: 34rem; }
+.soclu .l3 { left: 66rem; }
+.soclu .l4 { left: 72.4rem; }
+.soclu .nastur span, .reglaje .grup > span { position: absolute; left: -2rem; right: -2rem; top: 3.92rem; font-size: .96rem; line-height: 1; font-weight: 700; color: #f0cf83; text-align: center; white-space: nowrap; text-shadow: 0 .08rem .12rem #1c0c04, 0 0 .3rem #1c0c04; }
+.soclu .mare { position: absolute; left: 37.6rem; width: 24.8rem; top: 50.75rem; --h: 4.4rem; padding: 0 0 .22rem; font-size: 2.1rem; }
+.b-limba b { position: absolute; left: 0; right: 0; top: .98rem; font: 700 1.62rem/1.1 var(--gotic); text-align: center; color: #ffe7ae; text-shadow: 0 .08rem .1rem #0b1226; }
+.soclu .nastur, .soclu .mare { transition: transform .12s, filter .3s; }
+.ecran:not(.in-tabara):not(.miscat):not(.pe-pauza) .soclu .nastur, .ecran:not(.in-tabara):not(.miscat):not(.pe-pauza) .soclu .mare { filter: brightness(.74) saturate(.9); }
+.ecran:not(.cu-sunet) .b-sunet img, .pe-pauza .b-pauza img { animation: chemarea 1.3s ease-in-out infinite; }
+@keyframes chemarea { 50% { transform: scale(1.12); } }
+.soclu .pornire:not(:disabled) { animation: cheama 2.6s ease-in-out infinite; }
+@keyframes cheama { 50% { filter: brightness(1.28); } }
+/* alegerile dinaintea jocului, pe friza soclului: echipele în stânga, turele în dreapta */
+.reglaje .grup { position: absolute; top: 51.5rem; width: 23.4rem; }
+.g-echipe { left: .9rem; }
+.g-ture { right: .9rem; }
+.reglaje .grup > div { display: flex; justify-content: center; }
+.ecran .reglaje .dala { flex: none; min-width: 2.75rem; height: 2.85rem; margin: 0 .16rem; padding: 0 .55rem .1rem; border-image-width: .8rem; font-size: 1.4rem; }
+.reglaje .grup > span { top: 3.14rem; }
 
 /* lumânarea: ceara și flacăra coboară în sfeșnic, tăiate la gura lui. Desenele sunt de 1 × 3. */
 .lumanare { position: relative; width: 4.4rem; height: 13.2rem; }
@@ -102,14 +158,17 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .lumanare .arde { position: absolute; left: 40%; width: 20%; top: 31.65%; height: 79.11%; }
 .lumanare img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .raza { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,206,120,.5) 0, rgba(255,190,90,.2) 34%, rgba(255,180,80,0) 70%); }
+.lumina-ei { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .lumanare .raza { left: -150%; width: 400%; top: -56%; height: 133%; }
 .lumanare .flacara, .fus .flacara { transform-origin: 50% 15.4%; animation: palpaie 1.3s infinite; }
-.lumanare b { position: absolute; left: 96%; bottom: 1.4rem; font: 700 4.2rem/1 var(--gotic); color: var(--aur); text-shadow: 0 .05em .3em #000; }
+/* ultimele secunde stau deasupra flăcării, în locul lăsat de ceara arsă */
+.lumanare b { position: absolute; left: -100%; right: -100%; top: -.2rem; font: 700 4rem/1 var(--gotic); color: #ffe3a0; text-align: center; text-shadow: 0 0 .1em #1a0d05, 0 0 .1em #1a0d05, 0 .05em .3em #000; }
 .lumanare.gata .flacara, .lumanare.gata .raza { opacity: 0; }
+.lumanare.de-jos { position: absolute; right: 8rem; bottom: 4.45rem; width: 4rem; height: 12rem; } /* stă pe soclu, în dreapta sulului */
 
-.ecran .panglica { display: inline-block; padding: .5rem 1.8rem .65rem; background: var(--rosu); color: #fff; font-size: 1.8rem; line-height: 1.15; font-weight: 500; box-shadow: 0 0 0 .14rem #d9a441, 0 .3rem 1rem rgba(0,0,0,.5); }
 .odaia { position: relative; }
 .odaia img { width: 100%; height: auto; }
+.chenar-gol { position: absolute; left: -.5rem; top: -.5rem; right: -.5rem; bottom: -.5rem; border: .5rem solid transparent; border-image: url(arta/chenar.webp) 120 / 2.4rem stretch; }
 .mana-jos { flex: none; width: 6.4rem; height: 6.4rem; animation: arata 1.15s ease-in-out infinite; }
 @keyframes arata { 0%, 100% { transform: none; } 50% { transform: translateY(.9rem); } }
 /* ce ar mima un om: scris doar în tutorial și în locul jucătorilor de probă */
@@ -119,34 +178,57 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 /* lumina din sală: peretele, în culoarea aleasă de echipă, cel mai tare lângă vitraliu; aurul stă deasupra ei */
 .reflector { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .reflector > i { position: absolute; left: 4rem; right: 4rem; top: 0; bottom: 3.6rem; opacity: 0; transition: background-color .2s linear, opacity .5s; }
-.reflector > i::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 46%, rgba(255,255,255,.3) 0, rgba(255,255,255,.08) 36%, rgba(6,8,22,.2) 66%, rgba(6,8,22,.62) 100%); }
+.reflector > i::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 46%, rgba(255,255,255,.3) 0, rgba(255,255,255,.08) 36%, rgba(var(--umbra),.2) 66%, rgba(var(--umbra),.62) 100%); }
+.reflector { --umbra: 6,8,22; }
+.reflector.cald { --umbra: 46,16,2; } /* lângă roșu, portocaliu și galben: o umbră rece le-ar face verzui */
 .reflector.aprins > i { opacity: .9; }
-.scena-vie .reflector > i::after { background: radial-gradient(ellipse 50% 84% at 16% 50%, rgba(255,255,255,.42) 0, rgba(255,255,255,.1) 48%, rgba(6,8,22,.24) 80%, rgba(6,8,22,.62) 100%); }
+.scena-vie .reflector > i::after { background: radial-gradient(ellipse 92% 135% at 17% 46%, rgba(255,255,255,.42) 0, rgba(255,255,255,.1) 28%, rgba(var(--umbra),.14) 54%, rgba(var(--umbra),.36) 78%, rgba(var(--umbra),.5) 100%); }
 .reflector.bezna > i::after { opacity: .25; }
 /* cât se mimează, lumina cade jos, spre locul din fața ecranului */
-.in-mima .reflector > i::after { background: radial-gradient(ellipse 60% 80% at 50% 104%, rgba(255,255,255,.55) 0, rgba(255,255,255,.18) 42%, rgba(6,8,22,.2) 74%, rgba(6,8,22,.64) 100%); }
+.in-mima .reflector > i::after { background: radial-gradient(ellipse 60% 80% at 50% 104%, rgba(255,255,255,.55) 0, rgba(255,255,255,.18) 42%, rgba(var(--umbra),.2) 74%, rgba(var(--umbra),.6) 100%); }
 .arcada { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 
+/* sulul pe care vorbește jocul, așezat pe soclu; panglica de sub cheia bolții */
+.spusul { position: absolute !important; --u: .58rem; left: 7.4rem; right: 7.4rem; bottom: 6.35rem; height: 7.7rem; display: flex; align-items: center; justify-content: center; text-align: center; }
+.spusul.cu-lumanare { right: 14.4rem; }
+.mare-spus { font-size: 2.7rem; line-height: 1.12; font-weight: 700; }
+.titlul { position: absolute; z-index: 2; left: 0; right: 0; top: 8.3rem; margin: 0 auto; --h: 4.2rem; animation: urca .5s both; }
+.scris > .pecete, .cu-pecete > .pecete { flex: none; width: 5.2rem; height: 5.2rem; margin-right: 1.1rem; }
+.porunca { font-weight: 500; }
+.porunca b { color: var(--rubru); }
+.scris h2, .scris h3 { color: var(--rubru); }
+.spusul p, .chemat p, .cine-pune .scris > p, .spusa { text-wrap: balance; } /* unde nu e știut, rândurile se rup ca de obicei */
+.scris .cuvant { color: var(--cerneala); }
+.scris .cuvant::first-letter { color: var(--rubru); }
+
 /* indiciile echipei: vitraliul, cuvântul și sunetul */
-.geam em { display: block; text-align: center; font-weight: 700; }
-.medalion { display: inline-flex; align-items: center; color: var(--aur); font-family: var(--gotic); font-weight: 700; white-space: nowrap; }
+.medalion { display: inline-flex; align-items: center; font-family: var(--gotic); font-weight: 700; white-space: nowrap; }
 .medalion .sunetul { width: 1.7em; height: 1.7em; margin-right: .4em; }
 .medalion.bate .sunetul { animation: bate .5s; }
 @keyframes bate { 25% { transform: scale(1.7) rotate(-14deg); } 55% { transform: scale(1.3) rotate(10deg); } }
 
+/* poarta: numele jocului și limba */
+.poarta .sigla { position: absolute; left: 0; right: 0; top: 8rem; animation: apare 1.1s .15s both; }
+.poarta .sigla img { width: 32.4rem; }
+.intrebarea { position: absolute !important; --u: .5rem; left: 27rem; right: 27rem; top: 34.4rem; text-align: center; font-size: 2rem; font-weight: 700; }
+.limbi { position: absolute; left: 0; right: 0; top: 41.4rem; display: flex; justify-content: center; animation: urca .6s .7s both; }
+.limbi .mare { --h: 5.4rem; width: 26rem; margin: 0 1.2rem; padding: 0 0 .25rem; font-size: 2.7rem; }
+.limbi .mare[lang="en"] { border-image-source: url(arta/butoane/placa-albastru.webp); }
+
 /* tabăra */
-.tabara h1 { position: absolute; left: 0; right: 0; top: 7.2rem; text-align: center; font-size: 5.4rem; line-height: 1; color: var(--aur); text-shadow: 0 .25rem .9rem #000; }
-.tabara .sub-titlu { position: absolute; left: 0; right: 0; top: 12.5rem; text-align: center; font-size: 1.75rem; color: var(--crem); }
-.intrare { position: absolute; left: 7rem; top: 15.4rem; width: 25rem; height: 29.9rem; padding: .8rem .6rem 0; text-align: center; }
-.qr { width: 18.6rem; margin: 0 auto .5rem; padding: .7rem; background: #f4eddd; }
-.qr img { width: 100%; }
-.scaneaza { font-size: 1.8rem; font-weight: 800; }
-.adresa { font-size: 1.35rem; line-height: 1.3; color: var(--sters); }
-.adresa b { color: var(--crem); }
-.adresa .cod { display: block; font-size: 2.3rem; line-height: 1.1; letter-spacing: .08em; color: var(--aur); white-space: nowrap; }
-.dreapta { position: absolute; left: 34.4rem; right: 6.8rem; top: 15.9rem; }
-.ecran .cati { font-weight: 700; }
-.dreapta .cati { margin-bottom: .6rem; min-height: 2.4rem; font-size: 1.8rem; text-align: center; }
+.sigla img { display: block; margin: 0 auto; }
+.tabara .sigla { position: absolute; left: 0; right: 0; top: 7.3rem; }
+.tabara .sigla img { width: 37rem; }
+.tabara .sub-titlu { position: absolute; left: 0; right: 0; top: 13.1rem; text-align: center; font-size: 1.65rem; color: var(--crem); text-shadow: 0 .1rem .4rem #000; }
+.intrare { position: absolute !important; --u: .72rem; left: 7.2rem; top: 17rem; width: 26.6rem; height: 31.6rem; padding: 0 3.4rem !important; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.qr { width: 18.4rem; margin: 0 auto .5rem; }
+.qr img { width: 100%; border-radius: .2rem; }
+.scaneaza { margin: 0 -1rem; font-size: 1.8rem; font-weight: 800; white-space: nowrap; }
+.adresa { margin: .1rem -1rem 0; font-size: 1.3rem; line-height: 1.3; }
+.adresa b { color: var(--rubru); }
+.adresa .cod { display: block; font-size: 2.3rem; line-height: 1.1; letter-spacing: .08em; white-space: nowrap; }
+.dreapta { position: absolute; left: 35.6rem; right: 6.8rem; top: 16rem; }
+.ecran .dreapta .cati { --h: 3.6rem; margin: -.3rem auto 1rem; }
 .bresle { display: grid; grid-gap: .9rem; }
 .n3 .bresle { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .n4 .bresle { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -171,26 +253,22 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .oameni .scot > span:last-child { color: #ff9a8f; }
 .oameni .sare .om { animation: sare .75s cubic-bezier(.3, 0, .4, 1); position: relative; z-index: 2; }
 @keyframes sare { 0% { transform: none; } 14% { transform: scale(1.2, .8); } 44% { transform: translateY(-4.6rem) scale(1.75) rotate(-14deg); } 74% { transform: translateY(0) scale(1.3, .8); } 100% { transform: none; } }
-.trei-odata { display: flex; align-items: center; justify-content: center; }
+.trei-odata { display: flex; align-items: center; justify-content: space-between; padding: 0 .6rem; }
 .trei-odata .vitraliu { flex: none; width: 9.6rem; padding-top: 14.4rem; }
-.trei-odata .loc-odaie { flex: none; width: 21rem; }
-.trei-odata b { width: 18rem; margin: 0 1.4rem; font: 700 4.2rem/1 var(--gotic); text-align: center; animation: urca .6s both; }
-.vitrina ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 1rem; margin-top: 1.1rem; padding: .3rem 1rem .5rem; }
-.vitrina li { text-align: center; font-size: 1.4rem; line-height: 1.1; font-weight: 700; }
-.vitrina .semn { display: block; width: 4.4rem; height: 4.4rem; margin: 0 auto .2rem; }
+.trei-odata .loc-odaie { flex: none; width: 19.4rem; }
+.cuvantel { --u: .52rem; width: 24.6rem; height: 8.4rem; display: flex; align-items: center; justify-content: center; }
+.ecran .cuvantel h2 { font-size: calc(33rem / var(--n)); line-height: 1.05; white-space: nowrap; }
+.pasii { --u: .56rem; margin-top: 2.4rem; }
+.pasii ol { display: grid; grid-template-columns: 1fr 1.42fr 1.08fr 1fr; grid-gap: .9rem; padding: .3rem 0; }
+.pasii li { text-align: center; font-size: 1.4rem; line-height: 1.1; font-weight: 700; }
+.pasii .semn { display: block; width: 4.4rem; height: 4.4rem; margin: 0 auto .2rem; }
 .ecran .n0 .oameni { margin-top: 1rem; }
 .ecran .n0 .oameni .nume { font-size: 2.5rem; font-size: min(2.5rem, calc(var(--pas) * .5)); }
-.ecran .reglaje { position: absolute; left: 7rem; right: 7rem; top: 46rem; height: 6.2rem; display: flex; justify-content: space-between; align-items: center; padding: 0 1rem 0 1.4rem; }
-.reglaje .grup { display: flex; align-items: center; }
-.reglaje .grup h3 { margin-right: .9rem; font-size: 1.9rem; color: var(--aur); }
-.reglaje .grup .dala { margin-right: .35rem; min-width: 3.4rem; }
-.ecran .reglaje .mare { --h: 5rem; flex: none; width: 28.5rem; padding: 0 0 .25rem; font-size: 2.35rem; }
-.ecran .reglaje .mare:not(:disabled) { animation: cheama 2.6s ease-in-out infinite; }
-@keyframes cheama { 50% { filter: brightness(1.28); } }
-.meniu-proba { position: absolute !important; z-index: 8; right: 7rem; top: 17rem; width: 27rem; padding: 1rem 1.2rem 1.3rem !important; background: #0a1024 !important; background-clip: padding-box !important; box-shadow: 0 .8rem 3rem rgba(0,0,0,.7); }
-.meniu-proba h3 { font-size: 2rem; color: var(--aur); }
+.meniu-proba { position: absolute; z-index: 8; left: 51.4rem; width: 29.2rem; bottom: 7.4rem; }
+.meniu-proba .sul { --u: .66rem; padding-top: 1.6rem; padding-bottom: 1.9rem; }
+.meniu-proba h3 { font-size: 2rem; }
 .meniu-proba p { margin: .3rem 0 .7rem; font-size: 1.35rem; line-height: 1.2; }
-.meniu-proba .dala { display: block; width: 100%; margin-top: .4rem; }
+.meniu-proba .dala { display: block; width: 100%; margin-top: .4rem; color: var(--crem); }
 /* animalul care salută: sare, își face glasul și îl scrie într-o bulă */
 .vorba-lui { position: absolute; z-index: 7; margin-top: -.9rem; padding: .3rem 1.1rem .5rem; border-radius: 1.3rem; background: #f4e8c8; box-shadow: 0 0 0 .16rem #d9a441, 0 .4rem 1.2rem rgba(0,0,0,.6); color: var(--cerneala); font: 700 2.4rem/1.05 var(--gotic); white-space: nowrap; pointer-events: none; --x: -2.4rem; transform: translate(var(--x), -100%); animation: vorbeste .75s cubic-bezier(.3, 0, .4, 1); }
 .vorba-lui.spre-stanga { --x: calc(2.4rem - 100%); }
@@ -199,62 +277,67 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 /* urcă și coboară odată cu el, ca să se vadă al cui e glasul */
 @keyframes vorbeste { 0% { opacity: 0; transform: translate(var(--x), -60%) scale(.3); } 44% { opacity: 1; transform: translate(var(--x), -100%) translateY(-5.2rem) rotate(-4deg); } 74% { transform: translate(var(--x), -100%) scale(1.06, .88); } 100% { transform: translate(var(--x), -100%); } }
 
-/* tutorialul */
-.ecran .tutorial .cum { position: absolute; z-index: 2; left: 0; right: 0; top: 7.7rem; text-align: center; font: 700 2rem/1 var(--gotic); color: var(--aur); text-shadow: 0 .1rem .4rem #000; }
-.desen { position: absolute; left: 6rem; right: 6rem; top: 10.8rem; height: 29rem; animation: apare .5s; }
-.vorbe { position: absolute; left: 7.4rem; right: 7.4rem; top: 40.4rem; text-align: center; animation: urca .5s; }
-.vorbe p { font-size: 3rem; line-height: 1.12; font-weight: 700; text-wrap: balance; text-shadow: 0 .1rem .5rem #000; }
-.vorbe .mic { font-size: 1.95rem; font-weight: 500; margin-top: .5rem; }
-.reflector.aprins ~ .vorbe p { display: table; max-width: 78rem; margin-left: auto; margin-right: auto; padding: .1rem 2rem .5rem; border-radius: 1.2rem; background: var(--panou); }
-.puncte-pasi { position: absolute; left: 0; right: 0; bottom: 4.5rem; width: max-content; margin: 0 auto; }
-.puncte-pasi i { display: inline-block; width: .8rem; height: .8rem; margin: 0 .4rem; border-radius: 50%; background: rgba(255,255,255,.25); box-shadow: 0 0 0 .12rem rgba(8,13,30,.7); }
-.puncte-pasi .da { background: var(--aur); }
-.sari { position: absolute; right: 7rem; bottom: 4.4rem; font-size: 1.3rem; color: var(--sters); }
+/* tutorialul: titlul și pașii sus, desenul la mijloc, vorbele pe sulul de jos */
+.tutorial .titlul { top: 7.8rem; --h: 3.7rem; }
+/* câte o boabă de fiecare pas, jumătate în stânga titlului, jumătate în dreapta */
+.puncte-pasi { position: absolute; z-index: 2; left: 0; right: 0; top: 9.1rem; display: flex; justify-content: center; }
+.puncte-pasi i { width: .95rem; height: .95rem; margin: 0 .5rem; border-radius: 50%; background: rgba(8,13,30,.55); box-shadow: 0 0 0 .13rem #a67a34; transition: background .4s; }
+.puncte-pasi i:nth-child(4) { margin-right: 8.4rem; }
+.puncte-pasi i:nth-child(5) { margin-left: 8.4rem; }
+.puncte-pasi .da { background: radial-gradient(circle at 38% 32%, #fff3c4, #eab23a 45%, #a86d16 100%); }
+.desen { position: absolute; left: 6rem; right: 6rem; top: 12rem; height: 28.4rem; animation: apare .5s; }
+.vorbe p { font-size: 2.7rem; line-height: 1.12; font-weight: 700; }
+.vorbe .mic { font-size: 1.9rem; font-weight: 500; margin-top: .35rem; }
+.strigare p { font-size: 1.9rem; font-weight: 500; }
+.strigare .mic { margin-top: .1rem; font: 700 3.4rem/1 var(--gotic); color: var(--rubru); }
 /* o echipă vede cartea, celelalte nu */
 .d-vad > div { position: absolute; }
 .d-vad .oamenii { display: flex; flex-wrap: wrap; justify-content: center; }
-.d-vad p { position: absolute; left: 0; right: 0; top: 22.4rem; font-size: 2.1rem; font-weight: 700; text-align: center; white-space: nowrap; }
-.vad { left: 1.5rem; top: 2.6rem; width: 30rem; }
+.d-vad p { position: absolute; left: 0; right: 0; top: 21.6rem; font-size: 2.1rem; font-weight: 700; text-align: center; white-space: nowrap; text-shadow: 0 .1rem .4rem #000; }
+.vad { left: 1.5rem; top: 1.4rem; width: 30rem; }
 .vad .om { margin: 0 .6rem; font-size: 3.3rem; animation: urca .5s both; }
-.vad .oamenii { margin-top: 1.4rem; }
+.vad .oamenii { margin-top: 1.2rem; }
 .vad > span { position: relative; display: table; margin: 0 auto; animation: urca .5s both; }
 .vad > span .pavaza { font-size: 5rem; }
 .vad > span .om { margin: 2rem 0 0; font-size: 6rem; }
 .vad p { color: var(--aur); }
-.desen .carte-mare { left: 35.2rem; top: .8rem; width: 17.6rem; animation: cade .7s both; }
-.nu-vad { left: 56.4rem; top: 4.6rem; width: 30rem; }
-.nu-vad p { top: 20.4rem; }
+.desen .carte-mare { left: 35.6rem; top: .4rem; width: 16.8rem; animation: cade .7s both; }
+.nu-vad { left: 56.4rem; top: 3.2rem; width: 30rem; }
+.nu-vad p { top: 19.8rem; }
 .nu-vad span { position: relative; display: block; margin: .2rem 1.6rem 1.2rem; animation: urca .5s both; }
 .nu-vad span span { margin: 0; animation: none; }
 .nu-vad .pavaza { font-size: 3.3rem; }
 .nu-vad .ochii, .vad .ochii { position: absolute; right: -2.2rem; bottom: -1rem; width: 4.6rem; height: 4.6rem; }
 .vad .ochii { right: -4rem; bottom: -.8rem; width: 6.4rem; height: 6.4rem; }
 /* cele trei indicii */
-.cartea-lor { position: absolute; left: .6rem; top: 3.6rem; width: 13rem; }
-.trei { position: absolute; left: 15.4rem; right: 0; top: 0; height: 29rem; display: flex; }
-.col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; opacity: .22; transition: opacity .4s; }
-.col.da { opacity: 1; }
-.col .ce { display: flex; align-items: center; justify-content: center; height: 23.4rem; width: 100%; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); transform: scale(.82); }
-.col.da .ce { transform: none; }
-.col .vitraliu { width: 15.2rem; padding-top: 22.8rem; }
-.c3 { flex: 1.36; }
-.col .odaia { width: 27.6rem; }
-.bula { padding: 1.4rem 2rem 2rem; border-radius: .5rem; background: #f0e2c0; box-shadow: inset 0 0 1.6rem rgba(150,100,40,.5), 0 .4rem 1.4rem rgba(0,0,0,.55); color: var(--cerneala); transform: rotate(-2deg); }
-.bula b { font: 700 4.4rem/1 var(--gotic); }
-.col:not(.da) .bula b { visibility: hidden; }
-.col p { display: flex; align-items: center; margin-top: 1rem; padding: .3rem 1.4rem .4rem .5rem; border-radius: 3rem; background: var(--panou); box-shadow: 0 0 0 .12rem rgba(217,164,65,.7); font-size: 1.95rem; font-weight: 800; white-space: nowrap; }
-.col p .om { font-size: 1.7rem; }
-.col p .semn { margin: 0 .5rem 0 .8rem; }
+.cartea-lor { position: absolute; left: .8rem; top: 3.2rem; width: 12rem; }
+.trei { position: absolute; left: 14.4rem; right: 0; top: 0; height: 27.4rem; display: flex; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.col .banda { opacity: .45; transition: opacity .4s; }
+.col.da .banda { opacity: 1; }
+.col .ce { display: flex; align-items: center; justify-content: center; height: 22.4rem; width: 100%; opacity: 0; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; transform: scale(.82); }
+.col.da .ce { opacity: 1; transform: none; }
+.col .vitraliu { width: 14.2rem; padding-top: 21.3rem; }
+.c3 { flex: 1.3; }
+.col .odaia { width: 26.6rem; }
+.bula .sul { --u: .56rem; min-width: 22rem; height: 10rem; display: flex; align-items: center; justify-content: center; }
+.ecran .bula h2 { font-size: calc(33rem / var(--n)); line-height: 1.05; white-space: nowrap; }
+.col .banda { --h: 3.7rem; margin-top: 1.1rem; }
+.col .banda .om { font-size: 1.36rem; margin: -.3rem .5rem 0 0; }
+.col .banda .semn { width: 2.5rem; height: 2.5rem; margin-right: .4rem; vertical-align: -.72rem; }
 /* cărțile false vin lângă cea adevărată; apoi se votează */
-.fasie { position: absolute; left: 0; right: 0; top: -.6rem; height: 6.4rem; display: flex; align-items: center; justify-content: center; }
-.fasie .vitraliu { flex: none; width: 4.2rem; padding-top: 6.3rem; }
-.fasie b { margin: 0 2.4rem; font: 700 3.6rem/1 var(--gotic); }
-.fasie .mima-spusa { font-size: 2.2rem; }
-.fasie .mima-spusa .semn { width: 4.4rem; height: 4.4rem; }
-.masa-mica { position: absolute; left: 9.2rem; top: 6.6rem; }
-.masa-mica .loc { position: absolute; left: 0; top: 0; width: 13.8rem; text-align: center; transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .4s; opacity: 0; }
+.fasie { position: absolute; left: 0; right: 0; top: -.2rem; height: 6.2rem; display: flex; align-items: center; justify-content: center; }
+.fasie .vitraliu { flex: none; width: 4.2rem; padding-top: 6.3rem; margin-right: 1.2rem; }
+.fasie .sul { --u: .42rem; height: 5rem; display: flex; align-items: center; }
+.fasie .scris { display: flex; align-items: center; }
+.ecran .fasie h2 { font-size: 3.2rem; margin-right: 1.8rem; }
+.fasie .mima-spusa { font-size: 1.9rem; white-space: nowrap; }
+.fasie .mima-spusa .semn { width: 3.4rem; height: 3.4rem; }
+.masa-mica { position: absolute; left: 10.4rem; top: 7rem; }
+.masa-mica .loc { position: absolute; left: 0; top: 0; width: 12rem; text-align: center; transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .4s; opacity: 0; }
 .masa-mica .loc.da { opacity: 1; }
-.masa-mica .carte { font-size: 1.7rem; }
+.masa-mica .loc:not(.fata) .lit { visibility: hidden; } /* litera vine odată cu fața cărții */
+.masa-mica .carte { font-size: 1.6rem; }
 .ecran .lit { left: 50%; margin-left: -.85em; bottom: -.7em; }
 .fete { position: relative; }
 .falsa .fete { transform: translateY(-6rem); transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
@@ -265,19 +348,19 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .fata .fete > :last-child { animation: piere .4s both; }
 @keyframes intoarce { 50% { transform: scaleX(0); } }
 @keyframes piere { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-.masa-mica p { position: absolute; left: -3rem; right: -3rem; top: 21.2rem; display: flex; align-items: center; justify-content: center; font-size: 1.55rem; font-weight: 700; white-space: nowrap; transition: opacity .3s; }
-.masa-mica p .pavaza { font-size: 1.15rem; margin-right: .5rem; }
+.masa-mica p { position: absolute; left: -3rem; right: -3rem; top: 18.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; white-space: nowrap; transition: opacity .3s; text-shadow: 0 .1rem .4rem #000; }
+.masa-mica p .pavaza { font-size: 1.1rem; margin-right: .5rem; }
 .masa-mica .adevarata p { color: var(--aur); }
 .masa-mica .fara-nume p { opacity: 0; }
-.masa-mica .jetoane { position: absolute; left: -1.6rem; right: -1.6rem; bottom: 2rem; font-size: 1.4rem; max-height: 9.4rem; overflow: hidden; }
+.masa-mica .jetoane { position: absolute; left: -1.6rem; right: -1.6rem; bottom: 1.8rem; font-size: 1.4rem; max-height: 9.4rem; overflow: hidden; }
 .stiut .masa-mica .poza { opacity: .4; }
 .stiut .real .poza { opacity: 1; }
 .stiut .real .carte::before { box-shadow: 0 0 0 .3rem #ffe9a8, 0 0 3.4rem 1.2rem rgba(255,217,138,.8); }
-.ceas { position: absolute; right: -.4rem; top: 12rem; width: 6rem; height: 6rem; border-radius: 50%; background: var(--rosu); box-shadow: 0 0 0 .25rem #d9a441; text-align: center; font: 700 3.8rem/5.6rem var(--gotic); }
+.ceas { position: absolute; right: .6rem; top: 11.4rem; width: 6rem; height: 6rem; border-radius: 50%; background: url(arta/butoane/gol-rosu.webp) 0 0/100% 100%; text-align: center; font: 700 3.4rem/5.7rem var(--gotic); color: #fff1d2; text-shadow: 0 .06em .12em #2c0302; }
 .ceas:empty { display: none; }
-.au-votat { position: absolute; left: 0; right: 0; top: 34.6rem; text-align: center; font-size: 1.9rem; color: var(--aur); }
+.au-votat { position: absolute; left: 0; right: 0; top: 26.2rem; text-align: center; font-size: 1.8rem; font-weight: 700; color: var(--aur); text-shadow: 0 .1rem .4rem #000; }
 /* punctele */
-.tabel { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; height: 28.4rem; animation: urca .4s; }
+.tabel { display: flex; align-items: flex-end; align-content: center; justify-content: center; flex-wrap: wrap; height: 27.4rem; animation: urca .4s; }
 .ec { display: flex; flex-direction: column; align-items: center; margin: 0 1.3rem; }
 .ec .pavaza { font-size: 3.7rem; }
 .ec i { height: 4rem; margin-top: .6rem; font: 700 3.6rem/4rem var(--text); }
@@ -287,16 +370,14 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .ec.scena .pavaza { font-size: 5rem; opacity: 1; }
 .ec.scena i { font-size: 2rem; color: var(--aur); }
 .ec p { margin-top: .8rem; font-size: 1.8rem; font-weight: 700; }
-.celelalte { display: flex; margin-left: 4rem; padding: 1.4rem 1.2rem 1rem; border-radius: 1rem; background: var(--panou); box-shadow: 0 0 0 .12rem rgba(217,164,65,.5); }
-/* morala vine abia după ce s-a văzut și „toate”, și „niciuna” */
-.d-puncte ~ .vorbe .mic { animation: apare .5s 4s both; }
-.tabel .zis { flex: 0 0 100%; text-align: center; font-size: 2.4rem; font-weight: 700; color: var(--aur); }
+.celelalte { display: flex; margin-left: 2.6rem; padding-left: 2.2rem; border-left: .14rem solid rgba(217,164,65,.65); }
+.tabel .zis { flex: 0 0 100%; margin-top: 1.4rem; text-align: center; font-size: 2.4rem; font-weight: 700; color: var(--aur); }
 .plus { display: block; font: 700 4.8rem/1.1 var(--gotic); color: var(--aur); }
 .plus.zero { color: var(--sters); }
-.pacaleala { display: flex; align-items: center; justify-content: center; height: 28.4rem; animation: urca .4s; }
+.pacaleala { display: flex; align-items: center; justify-content: center; height: 27rem; animation: urca .4s; }
 .pacaleala .ec { width: 19rem; height: 20rem; margin: 0; white-space: nowrap; }
 .pacaleala .ec .pavaza { font-size: 4.2rem; }
-.pacaleala .cu-carte { width: 15rem; margin: 0 2rem; text-align: center; font-size: 1.8rem; font-weight: 700; }
+.pacaleala .cu-carte { width: 14rem; margin: 0 2rem; text-align: center; font-size: 1.8rem; font-weight: 700; }
 .pacaleala .cu-carte p { margin-top: .6rem; }
 .pacaleala .semn { flex: none; width: 5rem; height: 5rem; color: var(--aur); }
 .pacaleala .plus { margin-top: .4rem; font-size: 6rem; }
@@ -304,139 +385,169 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .pacaleala > :nth-child(3) { animation: urca .4s .5s both; }
 .pacaleala > :nth-child(n+4) { animation: apare .4s 1.3s both; }
 /* încălzirea */
-.toti { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; width: 72rem; height: 25rem; margin: 0 auto; padding-top: 1rem; }
-.toti span { display: block; margin: .8rem 1rem; }
+.toti { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; width: 78rem; height: 27.4rem; margin: 0 auto; padding-top: 1.4rem; }
+.toti span { display: block; margin: 1rem 1.2rem; }
 .toti > span { animation: salt .8s cubic-bezier(.3, 0, .5, 1) infinite; }
-.toti .om { font-size: 5.6rem; margin: 0; }
-.toti.doua .om { font-size: 4.2rem; }
-@keyframes salt { 0%, 100% { transform: scale(1.06, .94); } 45% { transform: translateY(-2.6rem) rotate(-5deg); } }
-.strigat { position: absolute; left: 0; right: 0; bottom: -9.4rem; text-align: center; color: #fff; }
-.ecran .strigat { font-size: 5rem; text-shadow: 0 0 .2em #0b1226, 0 0 .2em #0b1226, 0 .05em .1em #0b1226; }
-.d-incalzire ~ .vorbe { top: 37rem; }
-.d-incalzire ~ .vorbe p { font-size: 2.3rem; }
+.toti .om { font-size: 6rem; margin: 0; }
+.toti.doua .om { font-size: 5rem; }
+@keyframes salt { 0%, 100% { transform: scale(1.06, .94); } 45% { transform: translateY(-2.2rem) rotate(-5deg); } }
 
 /* culisele: cine urcă pe scenă și cine ce face */
-.culise .loc-odaie { position: absolute; left: 7.6rem; top: 12.9rem; width: 42.6rem; }
-.cine-iese { position: absolute; left: -1rem; right: -1rem; bottom: -1.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; white-space: nowrap; }
-.cine-iese > p:first-child { padding-left: .5rem; border-radius: 3rem 0 0 3rem; }
-.cine-iese > * { height: 3.6rem; line-height: 3.4rem; padding-right: 1rem; background: rgba(8,13,30,.94); animation: apare .4s; }
-.cine-iese > b { padding-right: 1.6rem; border-radius: 0 3rem 3rem 0; }
-.cu-om .om { font-size: 1.55rem; margin-right: .6rem; }
-.cu-om .om + .om { margin-left: -.2rem; }
-.cu-om b { color: var(--aur); }
-.culise .strigare { position: absolute; left: 7.6rem; top: 44.4rem; width: 42.6rem; text-align: center; font-size: 1.85rem; font-style: italic; color: var(--sters); }
-.strigare b { font-style: normal; color: var(--aur); }
-.culise .cine { position: absolute; left: 53.4rem; right: 6.8rem; top: 9.6rem; }
-.culise .cine .mic { font-size: 1.6rem; color: var(--sters); }
-.culise .cap { display: flex; align-items: center; margin: .3rem 0 1rem; }
-.culise .cap .pavaza { flex: none; font-size: 3.7rem; margin-right: 1.6rem; }
-.culise .cine h2 { font-size: 5rem; font-size: calc(50rem / var(--n)); white-space: nowrap; color: var(--aur); }
-.culise .urca { font-size: 2.2rem; font-weight: 700; }
-.culise .cine li { display: flex; align-items: center; height: 3.75rem; margin-bottom: .45rem; padding: 0 1.2rem 0 .4rem; border-radius: 2.2rem; background: var(--panou); box-shadow: 0 0 0 .1rem rgba(217,164,65,.45); font-size: 1.95rem; animation: urca .5s both; }
-.culise .cine li .om { flex: none; margin-right: .9rem; font-size: 1.75rem; }
-.culise .cine li b { white-space: nowrap; }
-.culise .cine .ce { display: flex; align-items: center; margin-left: auto; font-weight: 700; color: var(--aur); white-space: nowrap; }
-.culise .cine .ce .semn { flex: none; width: 3.2rem; height: 3.2rem; margin-right: .6rem; }
-.culise .cine .trage .semn { opacity: .55; margin-right: 1.6rem; }
-.culise .cine li.mima:not(.trage) { background: rgba(172,120,28,.62); box-shadow: 0 0 0 .18rem var(--aur), 0 0 1.4rem rgba(255,205,100,.35); }
-.culise .cine li.mima .ce { color: #fff; }
-.culise .cine .ce:first-child { margin-left: .8rem; color: var(--crem); }
-.culise .bifa { flex: none; width: 2rem; margin-left: .8rem; text-align: right; opacity: 0; transition: opacity .3s; color: #8fe0a0; font-weight: 700; }
-.culise .gata .bifa { opacity: 1; }
-.culise .cine .multi li { height: 3.35rem; margin-bottom: .4rem; font-size: 1.65rem; }
-.culise .cine .multi li .om { font-size: 1.45rem; }
-.culise .cine .multi .ce .semn { width: 2.6rem; height: 2.6rem; }
-.culise .cine .gloata { display: flex; flex-wrap: wrap; justify-content: space-between; }
-.culise .cine .gloata li { width: 49%; height: 3.2rem; font-size: 1.4rem; }
-.culise .cine .gloata .ce span { display: none; }
-.culise > .panglica { position: absolute; left: 8.4rem; top: 44.6rem; width: 41rem; text-align: center; font-size: 2.1rem; }
-.asteapta { position: absolute; left: 53.4rem; right: 6.8rem; bottom: 4.6rem; height: 7.6rem; display: flex; align-items: center; }
-.asteapta .lumanare { position: absolute; right: 3.8rem; bottom: .2rem; width: 3.1rem; height: 9.3rem; }
-.asteapta .lumanare b { left: 88%; bottom: .6rem; font-size: 3rem; }
-.asteapta .stare { padding-right: 9rem; font-size: 1.95rem; line-height: 1.15; font-weight: 700; }
+.culise .loc-odaie { position: absolute; left: 7.7rem; top: 12.6rem; width: 41rem; }
+.cine-iese { position: absolute; left: -2rem; right: -2rem; bottom: -1.7rem; }
+.cine-iese .banda { --h: 4rem; margin: 0 auto; font-weight: 500; animation: apare .4s; }
+.cine-iese .om { margin: -.35rem .45rem 0 0; font-size: 1.45rem; }
+.cine-iese b { margin-right: .35em; color: var(--rubru); }
+.culise .cine { position: absolute; left: 53rem; right: 6.8rem; top: 9.1rem; }
+.culise .cine .mic { font-size: 1.5rem; color: var(--sters); }
+.culise .cap { display: flex; align-items: center; margin: 0 0 1.8rem; text-shadow: 0 .1rem .4rem #000; }
+.culise .cap .pavaza { flex: none; font-size: 3.9rem; margin-right: 1.6rem; }
+.culise .cine h2 { font-size: calc(44rem / var(--n)); white-space: nowrap; color: var(--aur); }
+.culise .urca { font-size: 2.1rem; font-weight: 700; }
+/* cinci ori șase oameni: antetul se strânge, ca sulul cu roluri să nu atingă sulul de jos */
+.culise .cine.strans { top: 8.5rem; }
+.culise .strans .cap { margin-bottom: 1.3rem; }
+.culise .strans .cap .pavaza { font-size: 3.3rem; }
+.culise .strans h2 { font-size: calc(37rem / var(--n)); }
+.culise .strans .urca { font-size: 1.9rem; }
+.lista-lor { --u: .6rem; padding-top: 1.1rem !important; padding-bottom: 1.2rem !important; }
+.lista-lor h3 { margin-bottom: .2rem; font-size: 1.9rem; }
+.lista-lor li { display: flex; align-items: center; height: 3.35rem; border-top: .08rem solid rgba(96,58,24,.42); font-size: 1.85rem; animation: apare .5s both; }
+.lista-lor li .om { flex: none; margin-right: .8rem; font-size: 1.44rem; }
+.lista-lor li b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lista-lor .ce { flex: none; margin-left: auto; padding-left: .6rem; font-weight: 500; white-space: nowrap; }
+.lista-lor .ce > span { display: flex; align-items: center; }
+.lista-lor .ce:first-child { margin-left: 0; padding-left: 0; }
+.lista-lor .ce .semn { flex: none; width: 2.7rem; height: 2.7rem; margin-right: .5rem; }
+.lista-lor .trage .semn { opacity: .55; margin-right: 1.6rem; }
+.lista-lor li.mima:not(.trage) .ce { font-weight: 800; color: var(--rubru); }
+.lista-lor .bifa { flex: none; width: 1.9rem; margin-left: .5rem; text-align: right; opacity: 0; transition: opacity .3s; color: #2f7a35; font-weight: 800; }
+.lista-lor .gata .bifa { opacity: 1; }
+.lista-lor.cinci li { height: 3.05rem; font-size: 1.75rem; }
+.lista-lor.cinci li .om { font-size: 1.36rem; }
+.lista-lor.cinci .ce .semn { width: 2.5rem; height: 2.5rem; }
+.lista-lor.putini li { height: 3.6rem; font-size: 2rem; }
+.lista-lor.putini li .om { font-size: 1.6rem; }
+.lista-lor.n2 li { height: 6.3rem; }
+.lista-lor.n1 li { height: 9rem; }
+.lista-lor.multi li { height: 2.7rem; font-size: 1.6rem; }
+.lista-lor.multi li .om { font-size: 1.24rem; }
+.lista-lor.multi .ce .semn { width: 2.3rem; height: 2.3rem; }
+.lista-lor.gloata ul { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.lista-lor.gloata li { width: 48%; font-size: 1.4rem; }
+.lista-lor.gloata .ce > span { font-size: 0; }
+.spusul.cu-pecete { justify-content: flex-start; text-align: left; }
+.spusul.cu-pecete .scris, .sub-cuvant .cu-pecete .scris { display: flex; align-items: center; }
+.spusul .porunca { font-size: 2.3rem; line-height: 1.12; }
+.spusul .porunca + .mare-spus { margin-top: .3rem; font-size: 1.8rem; font-weight: 500; }
 
-/* scena: cele trei indicii, apoi mima pe viu */
-.scena-vie .loc-geam, .scena-vie .spuse > div { opacity: 0; }
-.scena-vie .loc-geam.da, .scena-vie .spuse > .da { opacity: 1; }
-.scena-vie .loc-geam.nou { animation: apare .5s; }
-.scena-vie .spuse > .nou { animation: izbucneste .6s cubic-bezier(.3, 1.5, .5, 1); }
+/* scena: cele trei indicii, apoi mima pe viu. În stânga vitraliul, în dreapta cuvântul pe sulul lui, sub el sunetul și
+   porunca regelui, iar jos cine mimează */
+.scena-vie .loc-geam, .loc-cuvant, .scena-vie .loc-sunet, .loc-mima { visibility: hidden; }
+.scena-vie .da, .in-mima .loc-mima { visibility: visible; }
+.loc-geam.nou { animation: apare .5s; }
+.loc-sunet.nou { animation: izbucneste .6s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes izbucneste { from { opacity: 0; transform: scale(.4); } }
-.loc-geam { position: absolute; left: 7.6rem; top: 11.6rem; width: 22.6rem; }
+.loc-geam { position: absolute; left: 7.9rem; top: 11rem; width: 23rem; }
 .loc-geam > .raza { left: -30%; width: 160%; top: -18%; height: 120%; opacity: .7; }
-.sub { position: relative; display: flex; align-items: center; justify-content: center; margin: .5rem -6rem 0; }
-.sub em { font: 700 2.8rem/1 var(--gotic); color: #fff; text-shadow: 0 0 .1em #0b1226, 0 0 .1em #0b1226, 0 0 .1em #0b1226, 0 0 .4em #0b1226; }
-.spuse { position: absolute; left: 33.4rem; right: 6.8rem; top: 11.8rem; height: 27.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.loc-cuvant { display: flex; flex-direction: column; align-items: center; }
-.loc-cuvant .chenar { padding: 0 3.2rem 1.2rem; }
-.scena-vie .loc-cuvant h2 { font-size: 10rem; font-size: calc(80rem / var(--n)); line-height: 1.05; white-space: nowrap; }
-.scena-vie .placa { margin-top: .7rem; }
-.loc-sunet { display: flex; align-items: center; margin-top: 1rem; padding: .3rem 1.4rem .4rem .8rem; border-radius: 3rem; background: var(--panou); }
-.loc-sunet .medalion { font-size: 2.9rem; }
-.scena-vie .loc-sunet .placa { margin-top: 0; background: none; box-shadow: none; }
-.placa { display: inline-flex; align-items: center; padding: .35rem 1.2rem .45rem .6rem; margin: 0 .5rem; border-radius: 3rem; background: var(--panou); box-shadow: 0 0 0 .1rem rgba(217,164,65,.5); color: var(--crem); font-size: 1.7rem; white-space: nowrap; }
-.placa .semn { margin-right: .5rem; }
-.placa .pavaza { font-size: 1.35rem; margin-right: .8rem; }
-.placa.mare-placa { margin-top: 0; font-size: 2.1rem; }
-.placa.mare-placa b { margin-left: .3em; color: var(--aur); }
-.scena-vie .sus { position: absolute; left: 0; right: 0; top: 7.5rem; text-align: center; white-space: nowrap; }
-/* porunca regelui, deasupra anunțului de jos */
-.scena-vie > .panglica { position: absolute; left: 33.2rem; width: 45.6rem; bottom: 14.7rem; text-align: center; font-size: 1.75rem; }
-.cu-toana .spuse { height: 25.4rem; }
-.scena-vie.cu-toana .loc-cuvant h2 { font-size: calc(64rem / var(--n)); }
-.scena-vie .lumanare { position: absolute; right: 8.2rem; bottom: 4.6rem; }
-.scena-vie .lumanare b { left: auto; right: 104%; bottom: .6rem; }
+.loc-geam .banda { position: relative; --h: 4.3rem; margin: -1.5rem auto 0; }
+.scena-vie small { font: 500 .8em/1 var(--text); }
+.ale-cui { position: absolute; left: 32.4rem; right: 6.6rem; top: 9.3rem; margin: 0 auto; --h: 4rem; }
+.ale-cui .pavaza { font-size: 1.36rem; margin: -.3rem .6rem 0 0; }
+.loc-cuvant { position: absolute; left: 32.4rem; right: 6.6rem; top: 15.4rem; height: 16.4rem; }
+.loc-cuvant .sul { --u: .86rem; height: 100%; display: flex; }
+.loc-cuvant .scris { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.doar-doua .loc-cuvant { top: 17rem; height: 18.4rem; }
+.ecran .loc-cuvant h2 { position: relative; font-size: calc(108rem / (var(--n) + 2.4)); line-height: 1.08; text-align: center; white-space: nowrap; }
+.loc-cuvant h2:not(:last-child) { margin-bottom: 1.5rem; }
+.semnatura { position: absolute; right: .8rem; bottom: .3rem; display: flex; align-items: center; font: 700 1.8rem/1 var(--gotic); }
+.semnatura .om { margin-right: .6rem; font-size: 1.3rem; }
+.sub-cuvant { position: absolute; left: 36.6rem; right: 10.8rem; top: 33.2rem; height: 5.4rem; display: flex; align-items: center; justify-content: center; }
+.loc-sunet { flex: none; display: flex; align-items: center; }
+.loc-sunet .medalion { position: relative; z-index: 1; width: 5.6rem; height: 5.6rem; margin-right: -1.9rem; }
+.loc-sunet .rotund { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.loc-sunet .sunetul { position: relative; width: 3.6rem; height: 3.6rem; margin: 0 auto; }
+.loc-sunet .banda { --h: 4rem; padding-left: 3.6rem; }
+.sub-cuvant .sul { --u: .42rem; flex: 0 1 auto; padding-top: .5rem; padding-bottom: .5rem; }
+.sub-cuvant .loc-sunet + .sul { margin-left: 1rem; }
+.sub-cuvant .pecete { width: 3.6rem; height: 3.6rem; margin-right: .8rem; }
+.sub-cuvant .porunca { font-size: 1.65rem; line-height: 1.12; }
+/* porunca regelui poate ține trei rânduri: îi face loc cuvântul */
+.cu-porunca .loc-cuvant { top: 14.8rem; height: 15rem; }
+.cu-porunca .loc-cuvant .sul { --u: .8rem; }
+.cu-porunca .sub-cuvant { left: 33.2rem; right: 10.4rem; top: 32.1rem; height: 6.8rem; }
+.sub-cuvant .loc-sunet + .sul .porunca { font-size: 1.5rem; }
 /* cine mimează și unde să se uite sala */
-.in-fata { position: absolute; left: 33.2rem; width: 45.6rem; bottom: 4.7rem; display: flex; align-items: center; min-height: 9.6rem; padding: .3rem 1.4rem .4rem 1rem; opacity: 0; }
-.in-fata.da { opacity: 1; animation: urca .5s; }
-.in-mima .in-fata.da { animation: none; }
-.in-fata > div { flex: 1; margin-left: 1.2rem; }
-.in-fata h3 { font-size: 3.8rem; font-weight: 500; }
-.in-fata h3 b { font-weight: 700; color: var(--aur); }
-.in-fata p { margin-top: .4rem; font-size: 2rem; line-height: 1.15; font-weight: 700; }
-.in-fata.multi h3 { font-size: 2.7rem; }
-.in-fata.multi p, .in-fata.proba p { font-size: 1.75rem; }
-.numar { position: absolute; z-index: 4; left: 0; right: 0; top: 13rem; text-align: center; font: 700 27rem/1 var(--gotic); color: #fff; text-shadow: 0 0 .03em #0b1226, 0 0 .03em #0b1226, 0 0 .03em #0b1226, 0 .02em .14em rgba(8,13,30,.8); opacity: 0; pointer-events: none; }
+.loc-mima { position: absolute; left: 32.4rem; right: 14.4rem; bottom: 6.35rem; height: 9.2rem; }
+.in-fata { --u: .6rem; height: 100%; display: flex; align-items: center; }
+.in-fata .scris { flex: 1; display: flex; align-items: center; }
+.in-fata .scris > div { flex: 1; margin-left: 1.1rem; }
+.in-fata h3 { font-size: 3.5rem; font-weight: 500; color: var(--cerneala); }
+.in-fata h3 b { font-weight: 700; color: var(--rubru); }
+.in-fata p { margin-top: .4rem; font-size: 1.95rem; line-height: 1.12; font-weight: 700; }
+.in-fata.multi h3 { font-size: 2.5rem; }
+.in-fata.multi p, .in-fata.proba p { font-size: 1.65rem; }
+.in-fata.proba h3 { font-size: 2.9rem; }
+.in-fata.multi.proba h3 { font-size: 2.2rem; }
+.in-fata.multi.proba p { font-size: 1.5rem; }
+.in-fata.proba p { margin-top: .15rem; }
+/* 3, 2, 1: pe locul lumânării, care vine imediat după ele */
+.numar { position: absolute; right: 6.3rem; bottom: 6.6rem; width: 7.6rem; height: 7.6rem; background: url(arta/butoane/gol-rosu.webp) 0 0/100% 100%; font: 700 5.2rem/7.1rem var(--gotic); text-align: center; color: #fff1d2; text-shadow: 0 .06em .12em #2c0302; opacity: 0; pointer-events: none; }
 .numar.da { animation: numara .95s both; }
-.numar.vorba { font-size: 11rem; padding-top: 7rem; }
-@keyframes numara { 0% { opacity: 0; transform: scale(1.9); } 22% { opacity: 1; transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: scale(.86); } }
+@keyframes numara { 0% { opacity: 0; transform: scale(2.6); } 22% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(.86); } }
+.scena-vie .lumanare { opacity: 0; transition: opacity .4s; }
+.scena-vie.inceput .lumanare { opacity: 1; }
 
 /* indiciile, cât se pun cărțile false și cât se votează */
 .indicii { display: flex; align-items: center; }
 .indicii h2 { white-space: nowrap; }
 .indicii .geam { flex: none; }
-.loc-indicii { position: absolute; left: 6.8rem; top: 11.8rem; width: 28rem; }
-.indicii.mari { flex-direction: column; text-align: center; }
-.indicii.mari .geam { width: 15.6rem; font-size: 1.8rem; }
-.ecran .indicii.mari h2 { font-size: calc(36rem / var(--n)); margin: .3rem 0 .5rem; color: var(--aur); }
-.indicii.mari .medalion { font-size: 1.9rem; color: var(--crem); }
+.loc-indicii { position: absolute; left: 7.4rem; top: 11.2rem; width: 28.4rem; height: 38.6rem; display: flex; align-items: center; }
+.indicii.mari { flex-direction: column; width: 100%; text-align: center; }
+.indicii.mari .geam { width: 17.6rem; }
+.indicii.mari.cu-sunetul .geam, .indicii.mari.cu-mima .geam { width: 15.4rem; }
+.indicii.mari.cu-sunetul.cu-mima .geam { width: 12.6rem; }
+.indicii.mari > div:last-child { width: 100%; margin-top: 2rem; }
+.indicii.mari .sul { --u: .5rem; height: 7rem; display: flex; align-items: center; justify-content: center; }
+.ecran .indicii.mari h2 { font-size: calc(38rem / var(--n)); line-height: 1.05; }
+.indicii.mari .medalion { margin-top: 1.7rem; font-size: 1.9rem; color: var(--aur); text-shadow: 0 .1rem .4rem #000; }
 .indicii .mima-spusa { margin-top: .4rem; font-size: 1.45rem; line-height: 1.1; }
-/* pupitrul altarului, sub cărți */
-.pupitru { position: absolute; left: 4.6rem; right: 4.6rem; top: 43.4rem; height: 10.5rem; }
-.pupitru .indicii { position: absolute; left: .8rem; top: 0; width: 41.5rem; height: 10.5rem; }
+.indicii.mari .mima-spusa { margin-top: 1.7rem; }
+.indicii.mari .medalion + .mima-spusa { margin-top: .3rem; }
+/* pupitrul altarului, sub cărți: indiciile și ce e de făcut, pe același sul */
+.pupitru { position: absolute !important; --u: .42rem; left: 3.5rem; right: 3.5rem; top: 41.5rem; height: 8.3rem; padding-top: 0 !important; padding-bottom: 0 !important; }
+.pupitru.cu-lumanare { right: 11.6rem; }
+.pupitru > .scris { display: flex; align-items: center; height: 100%; }
+.pupitru .indicii { flex: 0 0 48%; min-width: 0; padding-right: 1rem; }
 .pupitru .indicii > div:last-child { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; } /* cuvântul și sunetul alături, mima dedesubt */
-.pupitru .geam { width: 6.7rem; margin-right: 1.7rem; }
-.pupitru .geam em { display: none; }
-.ecran .pupitru .indicii h2 { margin-right: 1.8rem; font-size: calc(33rem / var(--n)); line-height: 1.05; text-shadow: 0 .15rem .5rem #000; }
-.pupitru .medalion { margin-top: .5rem; font-size: 2rem; }
-.pupitru .mima-spusa { justify-content: flex-start; width: 100%; margin-top: .2rem; font-size: 1.4rem; }
+.pupitru .geam { width: 4.7rem; margin-right: 1.5rem; }
+.ecran .pupitru .indicii h2 { margin-right: 1.6rem; font-size: calc(31rem / var(--n)); line-height: 1.05; }
+.pupitru .medalion { font-size: 1.8rem; }
+.pupitru .mima-spusa { justify-content: flex-start; width: 100%; margin-top: 0; font-size: 1.22rem; line-height: 1.04; }
+.ecran .pupitru .cu-mima h2 { font-size: calc(28rem / var(--n)); }
+.pupitru aside { flex: 1; min-width: 0; padding-left: 1.6rem; border-left: .1rem solid rgba(96,58,24,.5); }
+.pupitru aside h3 { font-size: 2.5rem; line-height: 1; }
+.pupitru aside p { margin-top: .15rem; font-size: 1.4rem; line-height: 1.12; font-weight: 500; }
+.dezvaluire .pupitru aside p { margin-top: .3rem; font-size: 1.75rem; font-weight: 700; }
+.verdictul.pupitru aside h3 { font-size: 3.1rem; }
+.vot .lumanare.de-jos { right: 4.9rem; bottom: 6.1rem; width: 3.5rem; height: 10.5rem; }
 
 /* cărțile false */
-.momeala aside { position: absolute; left: 37rem; right: 16.4rem; top: 12.2rem; }
-.ecran .momeala aside h2 { font-size: 3.4rem; white-space: nowrap; color: var(--aur); }
-.momeala aside > p:not(.panglica) { font-size: 1.95rem; line-height: 1.22; margin: .6rem 0 1.2rem; }
-.momeala aside ul { padding: .6rem 1.4rem; }
-.momeala aside li { display: flex; align-items: center; padding: .55rem 0; font-size: 2.1rem; border-top: .08rem solid rgba(217,164,65,.35); }
-.momeala aside li:first-child { border-top: 0; }
-.momeala li .pavaza { font-size: 1.65rem; margin-right: 1.2rem; }
-.momeala aside .n5 li, .momeala aside .n6 li { padding: .3rem 0; font-size: 1.9rem; }
-.momeala aside .n5 .pavaza, .momeala aside .n6 .pavaza { font-size: 1.4rem; }
-.momeala aside .panglica { margin-top: 1.2rem; }
+.cine-pune { position: absolute !important; --u: .68rem; left: 38.4rem; right: 14.2rem; top: 12.6rem; padding-top: 1.5rem !important; padding-bottom: 1.7rem !important; }
+.ecran .cine-pune h2 { font-size: 3.1rem; white-space: nowrap; }
+.cine-pune p { font-size: 1.85rem; line-height: 1.2; margin: .5rem 0 .8rem; font-weight: 500; }
+.cine-pune li { display: flex; align-items: center; padding: .5rem 0; font-size: 2rem; border-top: .08rem solid rgba(96,58,24,.42); }
+.cine-pune li .pavaza { font-size: 1.6rem; margin-right: 1.2rem; }
+.cine-pune .n5 li, .cine-pune .n6 li { padding: .22rem 0; font-size: 1.8rem; }
+.cine-pune .n5 .pavaza, .cine-pune .n6 .pavaza { font-size: 1.34rem; }
+.cine-pune .cu-pecete { display: flex; align-items: center; padding-top: .7rem; border-top: .08rem solid rgba(96,58,24,.42); }
+.cine-pune .cu-pecete .pecete { width: 3.8rem; height: 3.8rem; }
+.cine-pune .porunca { margin: 0; font-size: 1.65rem; line-height: 1.15; }
 .boabe { display: inline-flex; flex-wrap: wrap; }
 .momeala .boabe { margin-left: auto; }
-.boabe i { width: 1.35rem; height: 1.35rem; margin: .16rem; border-radius: 50%; background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 .13rem #b98d3e; transition: background .3s, box-shadow .3s; }
-.boabe .da { background: radial-gradient(circle at 40% 34%, #fff0b8, #f0b93f 70%); box-shadow: 0 0 1rem .15rem rgba(255,205,100,.55); }
+.boabe i { width: 1.35rem; height: 1.35rem; margin: .16rem; border-radius: 50%; background: rgba(70,36,12,.2); box-shadow: inset 0 0 0 .13rem #7d5320; transition: background .3s, box-shadow .3s; }
+.boabe .da { background: radial-gradient(circle at 38% 32%, #fff3c4, #eab23a 45%, #a86d16 100%); box-shadow: 0 .1rem .3rem rgba(60,30,8,.6), 0 0 .8rem .1rem rgba(255,190,60,.5); }
 .momeala .boabe i { width: 1.6rem; height: 1.6rem; margin: 0 0 0 .6rem; }
-.timp-jos { position: absolute; right: 9.6rem; bottom: 4.7rem; }
 
 /* altarul: o nișă de fiecare carte (vezi NISE din ecran.js) */
 .nise .loc { position: absolute; }
@@ -444,17 +555,14 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 @keyframes asaza { from { opacity: 0; transform: translateY(-1.6rem) scale(.95); } }
 .nise .carte::before { box-shadow: 0 .5rem 1.4rem rgba(0,0,0,.55); transition: box-shadow .5s; }
 .litera { position: absolute; left: 0; right: 0; margin-top: -1.7rem; text-align: center; font: 700 2.9rem/3.2rem var(--gotic); color: var(--crem); text-shadow: 0 .1rem .3rem #000; }
-.pupitru .lumanare { position: absolute; left: 43.5rem; bottom: -.7rem; width: 3.8rem; height: 11.4rem; }
-.pupitru .lumanare b { left: 92%; bottom: 1.1rem; font-size: 3.6rem; }
-.vot aside { position: absolute; left: 53rem; right: 0; top: .1rem; }
-.vot aside h3 { font-size: 2.9rem; white-space: nowrap; text-shadow: 0 .15rem .5rem #000; }
-.vot aside .cati { font-size: 1.5rem; line-height: 1.2; font-weight: 500; color: var(--sters); margin: .15rem 0 .5rem; }
-.votanti { display: flex; }
-.votanti li { display: flex; align-items: center; margin-right: 1.7rem; }
-.votanti .pavaza { font-size: 1.75rem; margin-right: .6rem; }
-.votanti.n5 li, .votanti.n6 li { margin-right: .9rem; }
-.votanti.n5 .pavaza, .votanti.n6 .pavaza { font-size: 1.55rem; margin-right: .4rem; }
-.votanti .gata .pavaza { filter: drop-shadow(0 0 .5rem rgba(255,215,120,.9)); }
+.votanti { display: flex; margin-top: .45rem; }
+.votanti li { display: flex; align-items: center; margin-right: 1rem; }
+.votanti .pavaza { flex: none; font-size: 1.25rem; margin-right: .4rem; }
+.votanti.multe li { margin-right: .7rem; }
+.votanti.multe .pavaza { font-size: 1rem; margin-right: .3rem; }
+.votanti .boabe { flex-wrap: nowrap; }
+.votanti .boabe i { width: var(--b); height: var(--b); margin: 0 calc(var(--b) * .13); }
+.votanti .gata .pavaza { filter: drop-shadow(0 0 .4rem rgba(255,180,40,.95)); }
 .jetoane { line-height: 1; }
 .jetoane .om { margin: .15rem; }
 
@@ -464,12 +572,6 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .nise.n6 .scuturi .pavaza { font-size: 1.95rem; }
 .nise.n7 .scuturi .pavaza { font-size: 1.8rem; }
 .scuturi .pavaza { filter: drop-shadow(0 .25rem .5rem rgba(0,0,0,.7)); }
-.titlu-act { position: absolute; left: 40.4rem; right: .6rem; top: 0; height: 10.5rem; display: flex; flex-direction: column; justify-content: center; border-left: .1rem solid rgba(217,164,65,.5); padding-left: 2.6rem; }
-.ecran .titlu-act h2 { font-size: 3.4rem; text-shadow: 0 .15rem .5rem #000; }
-.titlu-act p { margin-top: .5rem; font-size: 1.85rem; line-height: 1.2; font-weight: 700; color: var(--sters); }
-.verdictul { animation: urca .5s; }
-.ecran .verdictul h2 { font-size: 3.7rem; color: var(--aur); }
-.verdictul p { color: var(--crem); }
 .verdict { position: absolute; z-index: 3; left: 7%; right: 7%; top: 5%; bottom: 5%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 1.65rem; line-height: 1.1; font-weight: 700; text-shadow: 0 .1rem .4rem #000, 0 0 .3rem #000; }
 .verdict .pavaza { font-size: 2.7rem; margin-bottom: .5rem; }
 .verdict b { display: block; font: 700 1.25em/1.05 var(--gotic); color: var(--aur); }
@@ -486,118 +588,119 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 .real .verdict { padding: 5rem .2rem .7rem; top: auto; background: linear-gradient(rgba(8,13,30,0), rgba(8,13,30,.94) 62%); }
 .nise.n7 .real .verdict { font-size: 1.5rem; }
 
-/* povestea */
+/* povestea: cartea în stânga, povestea ei pe un sul mare, punctele pe altul */
 .poveste { animation: apare .7s; }
-.poveste .carte-mare { position: absolute; left: 7.2rem; top: 11.9rem; width: 25.6rem; }
+.poveste .carte-mare { position: absolute; left: 7.4rem; top: 12rem; width: 24.6rem; }
 .poveste .carte-mare .carte::before { box-shadow: 0 .6rem 2rem rgba(0,0,0,.6), 0 0 5rem 1rem rgba(255,217,138,.35); }
-.poveste .text { position: absolute; left: 35.6rem; top: 11.6rem; width: 30.4rem; }
-.poveste .text h2 { font-size: 3.8rem; color: var(--aur); }
-.poveste .text p { font-size: 1.95rem; line-height: 1.27; margin-top: 1rem; }
-.poveste .text .loc { margin-top: .5rem; font-size: 1.6rem; color: var(--sters); }
-.credite { margin-top: 1.5rem; }
-.credite b { display: block; margin-bottom: .5rem; font-size: 1.7rem; color: var(--aur); }
-.poveste .credite p { display: inline-flex; align-items: center; margin: 0 .5rem .5rem 0; padding: .15rem 1rem .25rem .4rem; border-radius: 2rem; background: var(--panou); box-shadow: 0 0 0 .1rem rgba(217,164,65,.45); font-size: 1.55rem; font-weight: 700; }
-.credite .semn { margin-right: .3rem; }
-.ecran .cat { position: absolute; right: 6.9rem; top: 12rem; width: 24.4rem; padding: .3rem .6rem .4rem; text-align: center; }
+.istoria { position: absolute !important; --u: .74rem; left: 34rem; right: 6.6rem; top: 12rem; height: 23.6rem; display: flex; }
+.istoria > .scris { flex: 1; display: flex; }
+.istoria .text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 1.6rem; }
+.ecran .istoria h2 { font-size: 3.5rem; }
+.istoria .spusa { margin-top: .7rem; font-size: 1.95rem; line-height: 1.22; font-weight: 500; }
+.istoria .scurta { font-size: 2.3rem; }
+.istoria .loc { margin-top: .5rem; font-size: 1.5rem; font-style: italic; color: #6b431d; }
+.credite { margin-top: 1rem; font-size: 1.5rem; font-weight: 700; }
+.credite > b { display: block; font: 700 1.7rem/1.1 var(--gotic); color: var(--rubru); }
+.credite span { display: inline-flex; align-items: center; margin-right: 1.1rem; white-space: nowrap; }
+.credite .semn { width: 2.1rem; height: 2.1rem; margin-right: .2rem; }
+.istoria .cat { flex: 0 0 16.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-left: 1.4rem; border-left: .1rem solid rgba(96,58,24,.5); text-align: center; }
 .cat .indicii { flex-direction: column; }
-.cat .geam { width: 8.2rem; font-size: 1.4rem; }
-.ecran .cat .indicii h2 { font-size: calc(23rem / var(--n)); margin: 0; }
+.cat .geam { width: 7.4rem; }
+.ecran .cat .indicii h2 { margin: .5rem 0 .2rem; font-size: calc(20rem / var(--n)); }
 .cat .medalion { font-size: 1.5rem; }
-.au-gasit { margin-top: .1rem; font-size: 1.9rem; }
-.au-gasit b { font: 700 3.4rem/1 var(--gotic); color: var(--aur); vertical-align: -.08em; }
-.ecran .puncte { position: absolute; left: 35.2rem; right: 6.8rem; bottom: 4.7rem; display: flex; justify-content: center; }
-.ecran .puncte li { flex: 1; max-width: 14rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 0 .3rem; padding: .5rem .3rem .4rem; background: var(--panou); box-shadow: 0 0 0 .1rem rgba(217,164,65,.45); border-radius: .5rem; animation: urca .5s both; }
-.ecran .puncte li.pe-scena { background: rgba(120,40,24,.88); }
-.ecran .puncte p { flex: 0 0 100%; margin-top: .1rem; font-size: 1.4rem; line-height: 1.15; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ecran .puncte .pavaza { flex: none; font-size: 1.75rem; margin-right: .7rem; }
-.ecran .puncte b { display: block; font: 700 3rem/1 var(--gotic); color: var(--aur); }
-.ecran .puncte em { display: block; font-size: 1.2rem; line-height: 1.1; color: var(--sters); }
-.ecran .puncte em::before { content: "total "; }
-.puncte.n6 .pavaza, .puncte.n7 .pavaza { font-size: 1.4rem !important; margin-right: .4rem !important; }
-.puncte.n6 b, .puncte.n7 b { font-size: 2.4rem; }
-.ecran .puncte.n6 p, .ecran .puncte.n7 p { font-size: 1.2rem; }
+.au-gasit { margin-top: .3rem; font-size: 1.7rem; font-weight: 500; }
+.au-gasit b { font: 700 2.7rem/1 var(--gotic); color: var(--rubru); vertical-align: -.06em; }
+.ecran .puncte { position: absolute; --u: .52rem; left: 34rem; right: 6.6rem; bottom: 6.35rem; height: 9.4rem; padding-top: 0; padding-bottom: 0; display: flex; align-items: center; }
+.puncte > .scris { flex: 1; }
+.puncte ul { display: flex; justify-content: center; }
+.puncte li { flex: 1; max-width: 13rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 0 .2rem; animation: urca .5s both; }
+.puncte p { flex: 0 0 100%; margin-top: .25rem; font-size: 1.35rem; line-height: 1.1; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.puncte .pe-scena p { color: var(--rubru); }
+.ecran .puncte .pavaza { flex: none; font-size: 1.75rem; margin-right: .6rem; }
+.puncte li b { display: block; font: 700 3rem/.95 var(--gotic); color: var(--rubru); }
+.puncte em { display: block; font-size: 1.15rem; line-height: 1.1; }
+.ecran .puncte.n6 .pavaza, .ecran .puncte.n7 .pavaza { font-size: 1.3rem; margin-right: .4rem; }
+.puncte.n6 li b, .puncte.n7 li b { font-size: 2.4rem; }
+.puncte.n6 p, .puncte.n7 p { font-size: 1.15rem; }
 .palme-zbor span { position: absolute; bottom: 4rem; width: 5rem; animation: zboara 2s ease-out both; pointer-events: none; }
 .palme-zbor img { width: 100%; }
 @keyframes zboara { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26rem) scale(1.15); } }
 
 /* clasamentul: lumânări cât punctele */
-.ecran .clasament { text-align: center; }
-.clasament h2 { position: absolute; left: 0; right: 0; top: 8rem; font-size: 4.2rem; color: var(--aur); text-shadow: 0 .2rem .8rem #000; }
-.lumanari { position: absolute; left: 8rem; right: 8rem; bottom: 8.4rem; display: flex; justify-content: center; align-items: flex-end; }
-.coloana { flex: 1; max-width: 14.6rem; display: flex; flex-direction: column; align-items: center; font-size: 1.9rem; font-weight: 700; }
-.coloana > b { font: 700 3.8rem/1 var(--gotic); text-shadow: 0 .1rem .5rem #000; }
-.fus { position: relative; width: 7.6rem; height: calc(3.7rem + 16.2rem * var(--p)); animation: creste 1.3s var(--d) cubic-bezier(.3, 0, .2, 1) both; }
+.lumanari { position: absolute; left: 8rem; right: 8rem; bottom: 16.4rem; display: flex; justify-content: center; align-items: flex-end; }
+.coloana { flex: 1; max-width: 14.6rem; display: flex; flex-direction: column; align-items: center; font-size: 1.9rem; font-weight: 700; text-shadow: 0 .1rem .4rem #000; }
+.coloana > b { font: 700 3.8rem/1 var(--gotic); }
+.fus { position: relative; width: 6.6rem; height: calc(3.3rem + 8.4rem * var(--p)); animation: creste 1.3s var(--d) cubic-bezier(.3, 0, .2, 1) both; }
 .fus > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.fus .raza { left: -70%; width: 240%; top: -6.4rem; height: 17rem; }
+.fus .raza { left: -70%; width: 240%; top: -5.6rem; height: 15rem; }
 .fus .flacara { height: auto; }
-.picior { position: relative; width: 7.6rem; height: 3.4rem; margin-top: -.35rem; overflow: hidden; }
+.picior { position: relative; width: 6.6rem; height: 3rem; margin-top: -.3rem; overflow: hidden; }
 .picior img { position: absolute; left: 0; bottom: 0; width: 100%; }
-@keyframes creste { from { height: 3.7rem; } }
-.coloana .pavaza { font-size: 2.3rem; margin: .5rem 0 .2rem; }
+@keyframes creste { from { height: 3.3rem; } }
+.coloana .pavaza { font-size: 2.2rem; margin: .4rem 0 .1rem; }
 .coloana.prima > b { color: var(--aur); }
-.clasament .sfat { position: absolute; left: 0; right: 0; bottom: 4.7rem; font-size: 1.9rem; }
 
 /* chemarea */
-.chemare h2 { position: absolute; left: 0; right: 0; top: 8rem; text-align: center; font-size: 4.6rem; color: var(--aur); text-shadow: 0 .2rem .8rem #000; }
-.chemare > .chenar { position: absolute; left: 14rem; right: 14rem; top: 14.6rem; min-height: 22rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.chemare .mijloc { max-width: 66rem; margin-top: 1rem; }
-.chemare p { font-size: 2.1rem; }
-.chemare .vorba { font-size: 3rem; font-weight: 500; line-height: 1.2; margin-bottom: .8rem; }
-.chemare > .lumanare { position: absolute; left: 47.8rem; bottom: 4.7rem; width: 3.9rem; height: 11.7rem; }
+.chemat { position: absolute !important; --u: .9rem; left: 12rem; right: 12rem; top: 17rem; height: 22rem; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 2.1rem; }
+.chemat .vorba { margin: .6rem 0 .6rem; font-size: 3rem; font-weight: 500; line-height: 1.14; }
+.chemat b { color: var(--rubru); }
 .uriasa { font-size: 3.6rem; }
-.urias { font-size: 4.4rem; animation: cade .6s both; }
-.schimb { margin-bottom: 1rem; }
-.schimb i { font-size: 5rem; margin: 0 2.4rem; vertical-align: middle; color: var(--aur); }
+.urias { font-size: 4.2rem; animation: cade .6s both; }
+.schimb i { font-size: 5rem; line-height: 1; margin: 0 2.4rem; vertical-align: middle; color: var(--rubru); }
 
-/* încheierea */
-.slava { position: absolute; left: 6.6rem; top: 9.4rem; width: 30rem; height: 29rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.raze { position: absolute; left: 0; top: -1.4rem; width: 30rem; height: 30rem; fill: #ffd98a; opacity: .2; animation: roteste 60s linear infinite; }
+/* încheierea: învingătorii, clasamentul cu titlurile serii și vitraliile */
+.slava { position: absolute; left: 6.4rem; top: 11.4rem; width: 32rem; height: 26rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.raze { position: absolute; left: 1rem; top: -1.6rem; width: 30rem; height: 30rem; fill: #ffd98a; opacity: .2; animation: roteste 60s linear infinite; }
 @keyframes roteste { to { transform: rotate(360deg); } }
+.slava .spune { position: relative; font-size: 1.9rem; font-weight: 700; text-align: center; text-shadow: 0 .1rem .4rem #000; animation: apare .8s .4s both; }
 .steme { position: relative; display: flex; animation: cade .8s .7s both; }
-.steme .pavaza { font-size: 8rem; margin: 0 .05em; filter: drop-shadow(0 .5rem 1.2rem rgba(0,0,0,.7)); }
-.slava.n2 .pavaza { font-size: 6rem; }
-.slava.n3 .pavaza { font-size: 4.4rem; }
-.ei { position: relative; display: flex; flex-wrap: wrap; justify-content: center; margin-top: 1rem; animation: apare .8s 1.5s both; }
-.ei > span { display: inline-flex; align-items: center; margin: .25rem .6rem; font-size: 1.55rem; }
+.steme .pavaza { font-size: 6rem; margin: .1em .05em 0; filter: drop-shadow(0 .5rem 1.2rem rgba(0,0,0,.7)); }
+.slava.n2 .steme .pavaza { font-size: 5.2rem; }
+.slava.n3 .steme .pavaza { font-size: 4.4rem; }
+.slava .banda { position: relative; margin-top: -1.9rem; animation: urca .7s 1.1s both; }
+.slava.n0 .banda { margin-top: 1rem; }
+.ei { position: relative; max-width: 26rem; display: flex; flex-wrap: wrap; justify-content: center; margin-top: .7rem; animation: apare .8s 1.6s both; }
+.ei > span { display: inline-flex; align-items: center; margin: .2rem .6rem; font-size: 1.5rem; text-shadow: 0 .1rem .4rem #000; }
 .ei .om { margin-right: .4rem; }
-.biruitori { position: absolute; left: 38rem; width: 25rem; top: 10.8rem; animation: urca .8s 1s both; }
-.biruitori > p { font-size: 1.8rem; font-weight: 700; }
-.biruitori h2 { font-size: calc(41rem / var(--n)); white-space: nowrap; color: var(--aur); margin-bottom: .5rem; }
-.biruitori h2.mai-multi { white-space: normal; line-height: 1.05; }
-.biruitori li { display: flex; align-items: center; padding: .2rem 0; font-size: 1.65rem; font-weight: 700; }
-.biruitori li .pavaza { font-size: 1.2rem; margin-right: .8rem; }
-.biruitori li b { margin-left: auto; font: 700 2.2rem/1 var(--gotic); color: var(--aur); }
-.biruitori .multe li { padding: 0; font-size: 1.5rem; line-height: 1.95rem; }
-.biruitori .multe li b { font-size: 1.8rem; }
-.biruitori .multe li .pavaza { font-size: .98rem; }
-.ecran .titluri { position: absolute; left: 66rem; right: 6.8rem; top: 11.4rem; }
-.ecran .titluri li { display: flex; margin-bottom: .9rem; animation: urca .7s both; }
-.ecran .titluri .semn { flex: none; width: 4rem; height: 4rem; margin: .2rem .9rem 0 0; }
-.titluri h3 { font-size: 1.5rem; color: var(--aur); }
-.titluri .cine { font: 700 2.2rem/1.05 var(--gotic); }
-.titluri p { font-size: 1.35rem; line-height: 1.15; }
-.galerie { position: absolute; left: 7rem; right: 7rem; bottom: 4.7rem; display: flex; justify-content: center; padding-top: 2.4rem; }
-.galerie > p { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 1.4rem; color: var(--sters); animation: apare .5s 4.4s both; }
-.galerie figure { flex: 1; max-width: 5.7rem; min-width: 0; margin: 0 .5rem; text-align: center; animation: urca .5s both; }
-.galerie figcaption { margin: .2rem -.5rem 0; font-size: 1.15rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: .22rem solid var(--b); }
-.iar { position: absolute; left: 38rem; top: 33.6rem; width: 25rem; }
-.ecran .iar .mare { --h: 5rem; width: 100%; font-size: 2.3rem; }
+.diploma { position: absolute !important; --u: .74rem; left: 39.4rem; right: 6.6rem; top: 11rem; height: 25.4rem; display: flex; align-items: center; }
+.diploma > .scris { flex: 1; display: flex; align-items: center; }
+.diploma ol { flex: 0 0 18.6rem; padding-right: 1.6rem; border-right: .1rem solid rgba(96,58,24,.5); }
+.diploma.fara-titluri ol { flex: 1; padding-right: 0; border-right: 0; }
+.diploma ol li { display: flex; align-items: center; height: 3.9rem; font-size: 1.75rem; font-weight: 700; }
+.diploma ol span:not(.pavaza) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diploma ol .pavaza { flex: none; font-size: 1.4rem; margin-right: .7rem; }
+.diploma ol b { margin-left: auto; padding-left: .6rem; font: 700 2.3rem/1 var(--gotic); color: var(--rubru); }
+.diploma .multe li { height: 2.8rem; font-size: 1.45rem; }
+.diploma .multe .pavaza { font-size: 1.05rem; }
+.diploma ul { flex: 1; min-width: 0; padding-left: 1.6rem; font-size: 1rem; }
+.diploma ul li { display: flex; align-items: center; padding: .62em 0; }
+.diploma .semn { flex: none; width: 4.4em; height: 4.4em; margin-right: 1rem; }
+.diploma h3 { font-size: 1.55em; }
+.diploma .cine { font: 700 2.3em/1.05 var(--gotic); }
+.diploma ul p:last-child { font-size: 1.45em; line-height: 1.12; }
+.diploma .n4 li { padding: .3em 0; }
+.diploma .n4 .semn { width: 3.8em; height: 3.8em; }
+.diploma .n4 h3 { font-size: 1.36em; }
+.diploma .n4 .cine { font-size: 1.95em; }
+.diploma .n4 p:last-child { font-size: 1.3em; }
+.galerie { position: absolute; left: 7rem; right: 7rem; top: 39rem; display: flex; justify-content: center; padding-top: 2.1rem; }
+.galerie > p { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 1.4rem; color: var(--crem); text-shadow: 0 .1rem .4rem #000; animation: apare .5s 4.4s both; }
+.galerie figure { flex: 1; max-width: 4.8rem; min-width: 0; margin: 0 .72rem; text-align: center; animation: urca .5s both; }
+.galerie figcaption { margin: .2rem -.7rem 0; font-size: 1.1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: .22rem solid var(--b); }
 
-/* medalioanele gazdei: în tabără stau sus, la vedere; în joc apar când se mișcă mausul */
-.bara { position: absolute; right: 1.2rem; bottom: .7rem; z-index: 9; display: flex; align-items: flex-start; }
-.bara .nastur { margin: 0 .85rem; }
-.ecran:not(.in-tabara) .bara { padding: .9rem 1.2rem .6rem; border-radius: 1rem; background: rgba(8,10,22,.88); box-shadow: 0 0 0 .14rem #b98d3e, 0 .5rem 2rem rgba(0,0,0,.6); opacity: 0; transition: opacity .35s; }
-.ecran.miscat .bara, .ecran.pe-pauza .bara { opacity: 1; }
-.bara .mare { margin: .1rem 0 0 .6rem; }
-.ecran:not(.cu-sunet) .b-sunet span { margin: .15rem -.8rem 0; white-space: normal; }
-.in-tabara .bara { bottom: auto; top: 10.2rem; right: 7.6rem; }
-.in-tabara .bara .nastur { width: 4rem; margin: 0 .95rem; }
-.ecran:not(.cu-sunet) .b-sunet img, .pe-pauza .b-pauza img { animation: chemarea 1.3s ease-in-out infinite; }
-@keyframes chemarea { 50% { transform: scale(1.14); } }
+/* anunțurile peste joc și mesajele scurte: pe suluri, ca tot restul */
+.ecran .anunt { position: fixed; z-index: 6; }
+.ecran .anunt .sul { --u: .46rem; }
+.ecran .anunt p { font-size: 1.5rem; font-weight: 700; white-space: nowrap; }
+.ecran .a-sunet { right: calc(1.6rem + var(--dock, 0px)); top: 2.2rem; }
+.ecran .a-legatura { left: 1.6rem; top: 2.2rem; }
+.ecran .a-pauza { z-index: 5; left: calc(50% - var(--dock, 0px) / 2); top: calc(50% - var(--jos, 0px) / 2 - 4rem); transform: translate(-50%, -50%); }
+.ecran .a-pauza .sul { --u: 1rem; padding: 1.4rem 7.6rem 2rem; }
+.ecran .a-pauza p { font: 700 9rem/1 var(--gotic); color: var(--rubru); }
 .pe-pauza .faza { opacity: .3; }
-.pe-pauza.ecran #aplicatie::after { content: "Pauză"; position: absolute; left: 0; right: 0; top: 21rem; text-align: center; font: 700 12rem/1 var(--gotic); text-shadow: 0 .3rem 2rem #000; }
-.ecran:not(.cu-sunet):not(.in-tabara)::after { content: "Apasă o dată pe ecran, ca să pornească sunetul."; position: fixed; right: calc(.8rem + var(--dock, 0px)); top: .5rem; padding: .25rem 1rem; border-radius: .3rem; background: #0b1226; color: var(--sters); font-size: 1.35rem; }
-.ecran.deconectat::after, .ecran.deconectat:not(.cu-sunet):not(.in-tabara)::after { content: "Fără legătură cu telefoanele. Reîncerc…"; position: fixed; left: 1.6rem; right: auto; top: auto; bottom: calc(1.2rem + var(--jos, 0px)); padding: .5rem 1.1rem; border-radius: .3rem; background: var(--rosu); color: #fff; font-size: 1.6rem; z-index: 6; }
+.ecran .mesaj { font-size: 1.9rem; bottom: calc(11.5rem + var(--jos, 0px)); }
+.ecran .mesaj .sul { --u: .56rem; }
+.mutat { position: absolute !important; left: 22rem; right: 22rem; top: 22rem; text-align: center; font-size: 2.2rem; font-weight: 700; }
 
 /* telefoanele de probă, lipite în dreapta ori jos */
 .telefoane { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; display: flex; }
@@ -611,7 +714,7 @@ body.ecran { overflow: hidden; height: 100vh; background: #150a06; }
 /* ═════════ TELEFONUL ═════════ */
 /* Rama sculptată (tel-sus, tel-mijloc, tel-jos) stă pe loc, iar pagina curge pe sub arc. 1u e o sutime din lățimea ramei.
    --in e culoarea dinăuntru: albastru închis ori, cât se dau indiciile, culoarea aleasă de echipă. */
-body.telefon { --u: 1vw; --sus: 34; --urca: 0; --in: #111c38; --linie: rgba(217,164,65,.4); min-height: 100vh; font-size: 17px; background: var(--in); transition: background-color .3s linear; }
+body.telefon { --u: 1vw; --sus: 34; --urca: 0; --in: #111c38; --linie: rgba(217,164,65,.4); min-height: 100vh; font-size: 17px; font-variant-numeric: lining-nums; background: var(--in); transition: background-color .3s linear; }
 @media (min-width: 521px) { body.telefon { --u: 5.2px; } }
 @media (max-height: 680px) { body.telefon { --urca: 8.5; --sus: 24.500; } } /* pe ecrane scunde, arcul iese puțin în sus */
 .telefon.privesc { --in: #070c1b; }
@@ -622,7 +725,10 @@ body.telefon { --u: 1vw; --sus: 34; --urca: 0; --in: #111c38; --linie: rgba(217,
 body:not(.in-joc) .umbra { display: none; }
 .telefon.privesc:not(.lampa) .rama-tel { opacity: .42; }
 .telefon #aplicatie { max-width: 520px; margin: 0 auto; }
-.telefon h1 { font-size: 44px; text-align: center; color: var(--aur); }
+/* la intrare, biserica stă în vârful arcului, unde vine apoi blazonul echipei, iar numele e sub ea */
+.telefon .sigla { padding-top: calc(var(--u) * 10.5); }
+.telefon .sigla img:first-child { position: fixed; z-index: 11; left: 0; right: 0; top: calc(var(--u) * (4.6 - var(--urca) * .55)); height: calc(var(--u) * (24.5 - var(--urca) * .5)); pointer-events: none; }
+.telefon .sigla img:last-child { width: 270px; max-width: 100%; }
 .telefon h2 { font-size: 30px; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
 .telefon h3 { font-size: 22px; }
 .telefon .faza, .formular { padding: calc(var(--u) * var(--sus)) calc(var(--u) * 6.8 + 10px) calc(var(--u) * 9.4 + 54px); }
@@ -630,7 +736,30 @@ body:not(.in-joc) .umbra { display: none; }
 .telefon .sus { min-height: 88vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 19px; }
 .telefon .sus > * { flex: none; }
 .telefon .sus h2 { font-size: 36px; }
-.telefon .bine { color: var(--aur); }
+/* sulurile și panglicile, mai mici decât pe ecranul mare; ce scrie pe ele e cu cerneală */
+.telefon .sul { --u: 5px; --linie: rgba(96,60,22,.38); margin: 18px -9px 20px; padding: 11px 27px 15px; line-height: 1.28; }
+.telefon .pergament::after { border-image-source: url(arta/sul/mici/foaie.webp); }
+.telefon .capat::before { border-image-source: url(arta/sul/mici/capat-stanga.webp); }
+.telefon .capat.dr::before { border-image-source: url(arta/sul/mici/capat-dreapta.webp); }
+.telefon .banda { --h: 34px; border-image-source: url(arta/sul/mici/panglica.webp); }
+.telefon .sul h2 { color: var(--rubru); text-shadow: none; }
+.telefon .sul .bine { color: #2b652f; }
+.telefon .sul .nota { color: #6b5232; }
+.telefon .sul h2 + p, .telefon .sul p + p, .telefon .sul p + h2 { margin-top: 7px; }
+.telefon.privesc:not(.lampa) .sul { filter: brightness(.86); }
+.telefon .cu-pecete { --u: 4px; margin: 13px -9px 15px; padding: 7px 24px 10px; font-size: 16px; line-height: 1.22; text-align: left; }
+.telefon .cu-pecete > .scris { display: flex; align-items: center; }
+.telefon .pecete { flex: none; width: 40px; margin: 0 10px 0 -4px; }
+.telefon .mesaj .sul { --u: 4px; margin: 0; padding: 8px 25px 11px; font-size: 17px; }
+.telefon .anunt { position: fixed; z-index: 30; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; }
+.telefon .anunt .sul { margin: 0; }
+.telefon .a-legatura { top: 12px; font-size: 16.5px; font-weight: 700; }
+.telefon .a-legatura .sul { --u: 4px; padding: 7px 25px 10px; }
+.telefon .a-pauza { z-index: 12; top: 40%; }
+.telefon .a-pauza .sul { --u: 7px; padding: 10px 46px 18px; }
+.telefon .a-pauza p { font: 700 58px/1 var(--gotic); color: var(--rubru); }
+.limbi-tel { display: flex; justify-content: center; margin-top: 14px; }
+.telefon .limbi-tel .dala { min-width: 106px; height: 44px; margin: 0 5px; padding: 0 12px 2px; font-size: 16px; font-weight: 700; }
 .telefon a { color: var(--aur); font-weight: 700; }
 .nota { font-size: 15.5px; color: var(--sters); }
 .eticheta { font-weight: 700; margin-top: 16px; }
@@ -647,6 +776,7 @@ body:not(.in-joc) .umbra { display: none; }
 @media (max-height: 680px) { .animal img { width: 44px; } }
 .formular label { display: block; margin-top: 14px; font-weight: 700; }
 .formular .nota { margin-top: 12px; text-align: center; }
+.telefon .avizul { font-weight: 700; text-align: center; }
 .animale { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 7px; margin-top: 8px; }
 .animal { padding: 7px 1px 8px; font-size: 13px; line-height: 1.15; font-weight: 700; }
 .animal img { width: 56px; max-width: 78%; margin: 0 auto 2px; }
@@ -663,7 +793,9 @@ body:not(.in-joc) .umbra { display: none; }
 .cine-sunt { position: absolute; left: calc(var(--u) * 8); right: calc(var(--u) * 8); top: calc(var(--u) * (var(--sus) - 7.4)); display: flex; justify-content: center; font-size: 15px; line-height: 1.2; color: var(--aur); white-space: nowrap; }
 .cine-sunt b { overflow: hidden; text-overflow: ellipsis; color: var(--crem); }
 .cine-sunt i { margin: 0 .4em; opacity: .7; }
-.telefon.lampa .cine-sunt { left: 0; right: 0; margin: -3px auto 0; width: max-content; max-width: 80%; padding: 3px 14px 4px; border-radius: 20px; background: var(--panou); }
+/* pe lumina scenei, numele stă pe o panglică */
+.telefon.lampa .cine-sunt { left: 50%; right: auto; align-items: center; height: 33px; margin-top: -8px; max-width: 88%; padding: 0 29px 3px; transform: translateX(-50%); border: 1px solid transparent; border-image: url(arta/sul/mici/panglica.webp) 0 24% fill / 0 38px stretch; color: #6d3c12; }
+.telefon.lampa .cine-sunt b { color: var(--cerneala); }
 @media (max-height: 680px) { .scutul { font-size: calc(var(--u) * 6.4); } .scutul .om { font-size: calc(var(--u) * 6.4); } }
 .timp { position: fixed; z-index: 11; left: 0; right: 0; bottom: calc(var(--u) * 9 + 9px); max-width: 520px; margin: 0 auto; padding: 0 calc(var(--u) * 6.8 + 12px); display: flex; align-items: center; pointer-events: none; }
 .timp div { flex: 1; height: 11px; border-radius: 6px; background: #050810; box-shadow: 0 0 0 1.5px #b98d3e; overflow: hidden; }
@@ -672,7 +804,6 @@ body:not(.in-joc) .umbra { display: none; }
 .timp b:empty { display: none; }
 .grabit .timp i { background: linear-gradient(#ffb49a, #d3452c); }
 .grabit .timp b { color: #ffb49a; }
-.telefon .panglica { margin-top: 10px; padding: 8px 13px 9px; background: var(--rosu); box-shadow: 0 0 0 1.5px #d9a441; color: #fff; text-align: left; line-height: 1.25; }
 
 .schimb-breasla > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; margin-top: 8px; }
 .schimb-breasla.n4 > div { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 6px; }
@@ -681,10 +812,10 @@ body:not(.in-joc) .umbra { display: none; }
 .schimb-breasla .stema { width: 46px; margin: 0 auto 4px; }
 .schimb-breasla b { display: block; font-weight: 400; color: var(--sters); }
 .schimb-breasla .ales b { color: inherit; }
-.reguli-scurt { margin-top: 18px; }
-.reguli-scurt summary { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 20px 3px; border: 1px solid transparent; border-image: url(arta/butoane/dala.webp) 96 fill / 14px stretch; font: 700 24px/1 var(--gotic); cursor: pointer; color: var(--aur); list-style: none; }
+.telefon .reguli-scurt { margin-top: 30px; padding-bottom: 20px; }
+.reguli-scurt summary { display: flex; align-items: center; justify-content: space-between; min-height: 42px; font: 700 27px/1 var(--gotic); cursor: pointer; color: var(--rubru); list-style: none; }
 .reguli-scurt summary::-webkit-details-marker { display: none; }
-.reguli-scurt summary::after { content: ""; width: 12px; height: 12px; margin: -7px 4px 0 0; border: solid var(--aur); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform .2s; }
+.reguli-scurt summary::after { content: ""; width: 12px; height: 12px; margin: -7px 4px 0 0; border: solid var(--rubru); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform .2s; }
 .reguli-scurt[open] summary::after { margin-top: 7px; transform: rotate(-135deg); }
 .reguli-scurt li { display: flex; padding-top: 12px; line-height: 1.3; }
 .reguli-scurt .semn { flex: none; width: 40px; height: 40px; margin-right: 12px; }
@@ -696,7 +827,7 @@ body:not(.in-joc) .umbra { display: none; }
 .mana { display: flex; flex-wrap: wrap; justify-content: center; margin: 10px -4px 0; }
 .mana .loc { position: relative; width: calc(33.33% - 8px); margin: 4px 4px 7px; }
 .mana .cu-litera { margin-bottom: 15px; }
-.mana.n4 { max-width: 300px; max-width: min(300px, 38vh); margin-left: auto; margin-right: auto; }
+.mana.n4 { max-width: 260px; max-width: min(300px, 33vh); margin-left: auto; margin-right: auto; }
 .mana.n4 .loc { width: calc(50% - 16px); margin-left: 8px; margin-right: 8px; }
 .alege { display: block; width: 100%; transition: transform .15s; }
 .alege:active { transform: scale(.96); }
@@ -710,10 +841,10 @@ body:not(.in-joc) .umbra { display: none; }
 .mana .cine .om { margin: 1px; }
 .anoastra .poza { opacity: .28; }
 .anoastra .lit { background: #3a3f52; color: #aaa; box-shadow: 0 0 0 .13em #77694a; }
-.eticheta-vot { display: none; position: absolute; left: 7%; right: 7%; bottom: 5%; padding: 4px 1px 5px; background: var(--rosu); color: #fff; font-size: 13.5px; line-height: 1.1; font-weight: 700; text-align: center; pointer-events: none; }
-.cu-litera .eticheta-vot { bottom: 13%; }
-.anoastra .eticheta-vot { display: block; bottom: auto; top: 40%; background: none; font-size: 15px; text-shadow: 0 1px 4px #000; }
-.votata .eticheta-vot { display: block; }
+.telefon .eticheta-vot { --h: 27px; display: none; position: absolute; left: 50%; bottom: 5%; padding: 0 16px 2px; border-image-width: 0 25px; transform: translateX(-50%); font-size: 14px; pointer-events: none; }
+.cu-litera .eticheta-vot { bottom: 14%; }
+.telefon .votata .eticheta-vot { display: table; }
+.a-cui { position: absolute; left: 7%; right: 7%; top: 40%; font-size: 15px; line-height: 1.1; font-weight: 700; text-align: center; text-shadow: 0 1px 4px #000; pointer-events: none; }
 .votata .carte::before { box-shadow: 0 0 0 3.5px #ffe9a8, 0 0 20px 7px rgba(255,205,100,.8); }
 .votata .lit { background: linear-gradient(#ffe9a8, #e0a93c); color: var(--cerneala); }
 .oferta { align-items: flex-start; }
@@ -730,7 +861,7 @@ body:not(.in-joc) .umbra { display: none; }
 .rasfoire .nastur { width: 56px; height: 56px; }
 .rasfoire b { font: 700 27px/1 var(--gotic); color: var(--aur); }
 .rasfoire + .jos .mare { margin-top: 6px; }
-.lista-foaie { width: 100%; max-width: 420px; text-align: center; }
+.telefon .lista-foaie { width: 100%; max-width: 400px; margin: 0; padding: 18px 30px 22px; font-size: 18px; text-align: center; }
 .centru { text-align: center; margin-bottom: 14px; }
 .telefon .urias { font-size: 44px; }
 
@@ -748,6 +879,7 @@ body:not(.in-joc) .umbra { display: none; }
 .indiciile .semn { flex: none; width: 32px; height: 32px; margin-right: 9px; }
 .indiciile li > span { color: var(--sters); }
 .indiciile li b { font-size: 18px; }
+.telefon .indiciile .banda { --h: 32px; max-width: calc(100% - 41px); font-size: 17px; }
 .sunetul { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -.42em; }
 .pata { display: inline-block; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #d9a441; vertical-align: -4px; }
 .cere { margin-top: 14px; font-weight: 700; line-height: 1.25; }
@@ -763,8 +895,9 @@ body:not(.in-joc) .umbra { display: none; }
 .culori .ales .vitraliu { transform: scale(1.09); filter: drop-shadow(0 0 2px #ffe9a8) drop-shadow(0 0 7px #ffcd64); }
 .culori .ales span { color: var(--aur); }
 .cuvantul .mare { margin-top: 12px; }
-.mimez .carte-mijloc { width: 62%; width: min(66%, 36vh); }
-.ce-arat { margin-top: 12px; font-size: 18px; text-align: center; }
+.mimez .carte-mijloc { width: 58%; width: min(66%, 31vh); }
+.mimez .cu-pecete ~ .carte-mijloc { width: 42%; width: min(60%, 22vh); }
+.ce-arat { margin-top: 12px; font-size: 18px; text-align: center; text-wrap: balance; }
 .ce-arat::first-letter { text-transform: uppercase; }
 .suna { display: block; margin: 22px auto 0; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .suna .rotund { width: 230px; height: 230px; background: radial-gradient(circle, rgba(255,238,196,.62) 12%, rgba(255,226,160,0) 46%), url(arta/butoane/gol-albastru.webp) 0 0/100% 100% no-repeat; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
@@ -774,27 +907,23 @@ body:not(.in-joc) .umbra { display: none; }
 .suna:active .rotund, .palme:active .rotund { transform: scale(.94); }
 .suna.bate { animation: clapa .3s; }
 @keyframes clapa { 35% { transform: scale(.88); } }
-/* telefoanele din sală țin culoarea aleasă de echipă */
-.telefon .sala-aprinsa { display: flex; flex-direction: column; justify-content: center; min-height: 88vh; min-height: 100svh; text-align: center; }
-.sala-aprinsa p { margin: 0 auto; padding: 16px 20px 18px; }
-.telefon.lampa .sala-aprinsa p { border-radius: 8px; background: var(--panou); }
-.sala-aprinsa b { display: block; font: 700 33px/1.1 var(--gotic); margin-bottom: 6px; color: var(--aur); }
 .salut { position: relative; display: block; width: 100%; min-height: 116px; margin-top: 16px; padding: 16px 14px 14px 118px; border-image-width: 16px; text-align: left; }
 .salut .rotund { position: absolute; left: 11px; top: 50%; width: 98px; height: 98px; margin-top: -49px; background-image: url(arta/butoane/gol-albastru.webp); }
 .salut b { display: block; font: 700 28px/1 var(--gotic); color: var(--aur); }
 .salut span { display: block; margin-top: 6px; font-size: 15.5px; line-height: 1.22; }
 .salut.sare .animalul { animation: sareTel .6s; }
 @keyframes sareTel { 40% { transform: translateY(-20px) scale(1.35) rotate(-13deg); } 75% { transform: scale(1.2, .82); } }
-.telefon .tutorial .spus-tel > .semn { width: 104px; height: 104px; margin: 0 auto 10px; }
+.telefon .tutorial .urias { display: block; width: 96px; height: 96px; margin: 0 auto 6px; }
 .telefon .tutorial .mana { width: 100%; }
-.spus-tel p { text-wrap: balance; }
-.telefon.lampa .spus-tel { padding: 16px 16px 14px; border-radius: 8px; background: var(--panou); }
-.telefon .tutorial h2 { font-size: 31px; }
+.telefon .sus .sul p { text-wrap: balance; }
+.telefon .tutorial h2 { font-size: 30px; }
 .telefon .tutorial > p { font-size: 17px; }
-.telefon .amintire { display: flex; align-items: center; margin: 0 0 10px; text-align: left; }
-.telefon .amintire .vitraliu { flex: none; width: 42px; padding-top: 63px; margin-right: 12px; }
-.telefon .amintire b { display: block; font: 700 27px/1.05 var(--gotic); color: var(--aur); }
-.telefon .amintire span { font-size: 15.5px; }
+/* indiciile, pe scurt: vitraliul, cuvântul scris pe sul și restul */
+.telefon .amintire { --u: 4px; margin: 12px -9px 16px; padding: 6px 25px 9px; text-align: left; }
+.amintire > .scris { display: flex; align-items: center; }
+.telefon .amintire .vitraliu { flex: none; width: 38px; padding-top: 57px; margin-right: 13px; }
+.telefon .amintire .cuvant { display: block; font: 700 30px/1 var(--gotic); }
+.telefon .amintire span { display: block; margin-top: 3px; font-size: 15.5px; line-height: 1.18; }
 .raspunsul { font: 700 1.5em/1 var(--gotic); color: var(--aur); }
 
 /* votul și răspunsul */
@@ -811,11 +940,11 @@ body:not(.in-joc) .umbra { display: none; }
 .socoteala li { display: flex; justify-content: space-between; align-items: center; padding: 9px 2px; border-top: 1px solid var(--linie); line-height: 1.2; }
 .socoteala li:last-child { border-top-width: 2.5px; font-weight: 800; font-size: 21px; }
 .socoteala b { margin-left: 14px; }
-.socoteala li:last-child b { color: var(--aur); }
+.socoteala b { color: var(--rubru); }
 .clas li, .clas li:last-child { padding: 5px 10px 5px 6px; border-top: 0; margin-top: 5px; font-size: 19px; font-weight: 500; border-radius: 7px; }
-.clas li b, .clas li:last-child b { margin-left: auto; color: var(--crem); }
+.clas li b, .clas li:last-child b { margin-left: auto; }
 .clas .pavaza { font-size: 16px; margin-right: 11px; }
-.clas li.noi { font-weight: 800; background: rgba(243,204,109,.2); box-shadow: 0 0 0 1px var(--linie); }
+.clas li.noi { font-weight: 800; background: rgba(200,140,40,.24); box-shadow: 0 0 0 1px var(--linie); }
 .socoteala.clas + p { margin-top: 16px; }
 .telefon .palme { display: block; width: 100%; margin-top: 18px; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .palme .rotund { width: 138px; height: 138px; margin: 0 auto; filter: drop-shadow(0 5px 10px rgba(0,0,0,.55)); }
@@ -828,21 +957,23 @@ body:not(.in-joc) .umbra { display: none; }
 .telefon .oameni button { position: relative; display: flex; align-items: center; width: 100%; min-height: 58px; margin-top: 7px; padding: 6px 16px 8px; }
 .telefon .oameni b { margin: 0 auto 0 11px; }
 .telefon .oameni em { margin-left: 8px; font-size: 14px; }
-.telefon .titluri li { display: inline-block; margin: 14px 5px 0; padding: 6px 17px 8px; background: var(--rosu); box-shadow: 0 0 0 1.5px #d9a441; font: 700 24px/1.1 var(--gotic); }
+.titluri { display: flex; flex-wrap: wrap; justify-content: center; }
+.telefon .titluri .banda { --h: 48px; margin: 4px 3px 8px; font-size: 21px; }
 
 .telefon.pe-pauza .faza { opacity: .25; pointer-events: none; }
-.telefon.pe-pauza::after { content: "Pauză"; position: fixed; z-index: 12; left: 0; right: 0; top: 42%; text-align: center; font: 700 64px/1 var(--gotic); color: var(--aur); }
-.telefon.deconectat::before { content: "Legătura s-a întrerupt. Reîncerc…"; position: fixed; z-index: 30; left: 0; right: 0; top: 0; padding: 9px; background: var(--rosu); color: #fff; font-weight: 700; text-align: center; }
 
 /* telefoane scunde: cărțile de la vot să încapă toate odată */
 @media (max-height: 680px) {
   .telefon h2 { font-size: 25px; }
   .telefon .sus h2 { font-size: 32px; }
+  .telefon .tutorial h2 { font-size: 26px; }
+  .telefon .sul { margin-top: 12px; margin-bottom: 14px; }
+  .telefon .cu-pecete { margin-top: 9px; margin-bottom: 10px; }
   .telefon .faza > p { margin-top: 3px; font-size: 15.5px; line-height: 1.25; }
-  .telefon .amintire { margin-bottom: 6px; }
-  .telefon .amintire .vitraliu { width: 34px; padding-top: 51px; }
-  .telefon .amintire b { font-size: 23px; }
-  .telefon .amintire span { font-size: 14.5px; }
+  .telefon .amintire { margin: 8px -9px 12px; padding: 4px 23px 6px; }
+  .telefon .amintire .vitraliu { width: 32px; padding-top: 48px; }
+  .telefon .amintire .cuvant { font-size: 25px; }
+  .telefon .amintire span { margin-top: 1px; font-size: 14.5px; }
   .telefon .culise .bloc > p { margin-top: 2px; font-size: 15.5px; line-height: 1.22; }
   .indiciile .bloc { margin-top: 6px; }
   .indiciile .mica { width: 27%; }
@@ -856,6 +987,14 @@ body:not(.in-joc) .umbra { display: none; }
   .sunete button { padding: 5px 0 5px; }
   .sunete .sunetul { width: 36px; height: 36px; }
   .mana { margin-top: 5px; }
+  .mimez .carte-mijloc { width: 42%; width: min(60%, 25vh); }
+  .mimez .cu-pecete ~ .carte-mijloc { width: 32%; width: min(50%, 18vh); }
+  .telefon .ce-arat { margin-top: 9px; font-size: 16.5px; line-height: 1.2; }
+  .socoteala { margin-top: 12px; }
+  .socoteala li { padding: 7px 2px; }
+  .telefon .palme { margin-top: 6px; }
+  .palme .rotund { width: 104px; height: 104px; }
+  .direct li { grid-template-columns: 34px 38px 1fr 34px; margin-top: 7px; }
   .mana.n5 .loc, .mana.n6 .loc { width: calc(31% - 8px); }
 }
 @media (prefers-reduced-motion: reduce) { .flacara, .cade { animation-duration: .01s; } }

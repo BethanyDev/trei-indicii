@@ -6,7 +6,7 @@
 // Intră în joc doar cărțile care au desen în lucru/carti/. Restul rămân idei, în atelier/carti/.
 // Desenele netezite (…/gata/) sunt doar un popas: se fac singure din originale când e nevoie și se pot șterge oricând.
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const { carti } = require('./carti.js');
+const { carti, engleza } = require('./carti.js');
 const { masoara } = require('./culori.js');
 const { surori } = require('./surori.js');
 const { netezeste } = require('./neted.js');
@@ -40,6 +40,11 @@ for (const c of ['rosu', 'portocaliu', 'galben', 'verde', 'albastru', 'violet', 
 }
 for (const p of ['sfesnic', 'ceara', 'flacara']) du(p + '.png', p + '.webp', lat(320));
 du('chenar.png', 'chenar.webp', lat(480, 88));
+// Sulul: 52 de puncte pe unitate (pana și pecetea, 60). Telefonul primește jumătate, ca să se încarce repede.
+for (const [n, l] of [['foaie', 2080], ['capat-stanga', 208], ['capat-dreapta', 208], ['panglica', 1248], ['pecete', 360], ['pana', 480]]) {
+  du(`sul-${n}.png`, `sul/${n}.webp`, lat(l, 84));
+  if (n !== 'pana') du(`sul-${n}.png`, `sul/mici/${n}.webp`, lat(l / 2, 82));
+}
 for (const n of ['placa-rosu', 'placa-albastru']) du(n + '.png', `butoane/${n}.webp`, lat(1584, 84));
 for (const n of ['dala', 'dala-aleasa', 'camp']) du(n + '.png', `butoane/${n}.webp`, [...(n === 'dala-aleasa' ? ['-modulate', '116,88', '-level', '0%,76%'] : []), ...lat(320, 86)]); // foița de aur, mai luminoasă: pe ea se scrie cu negru
 for (const n of ['sunet', 'fara-sunet', 'ecran', 'ecran-mic', 'pauza', 'reia', 'timp', 'inchide', 'lupa', 'stanga', 'dreapta', 'proba']) du(`nastur-${n}.png`, `butoane/${n}.webp`, lat(312, 84));
@@ -47,6 +52,18 @@ for (const n of ['rosu', 'albastru']) du(`nastur-gol-${n}.png`, `butoane/gol-${n
 for (const p of ['sus', 'mijloc', 'jos']) du(`tel-${p}.png`, `tel-${p}.webp`, lat(1170, 80));
 du('rama-mare.png', 'rama.webp', ['-resize', '960x1440!', ...WEBP(84)]);
 du('rama-mare.png', 'rama-mica.webp', ['-resize', '330x495!', ...WEBP(84)]);
+
+// ——— numele jocului (logo/sculpteaza.sh) ———
+// La poartă, biserica și panglica; în tabără, unde e loc puțin, doar numele, din litere de aur; pe telefon, biserica mică și numele.
+// Alt logo în joc: se schimbă aici din ce fișiere se fac.
+const strans = ['-trim', '+repage'], umbrit = ['(', '+clone', '-background', '#0a0402', '-shadow', '70x14+0+16', ')', '+swap', '-background', 'none', '-layers', 'merge', '+repage'];
+du('logo/taina.png', 'sigla/poarta.webp', lat(1960, 84));
+const litere = ['-gravity', 'South', '-crop', '100%x25.2%+0+0', '+repage', ...strans, ...umbrit];
+du('logo/catedrala-cuvinte.png', 'sigla/nume.webp', [...litere, ...lat(1960, 84)]);
+du('logo/catedrala-cuvinte.png', 'sigla/mici/nume.webp', [...litere, ...lat(840, 84)]);
+du('logo/catedrala.png', 'sigla/mici/biserica.webp', [...strans, ...umbrit, ...lat(300, 84)]);
+// Semnul din fila browserului și de pe ecranul telefonului.
+du('logo/icoana.png', 'icoana.png', ['-resize', '180x180', '-strip', '-define', 'png:compression-level=9', '-colors', '200']);
 
 // ——— blazoanele ———
 const NUME_BRESLE = ['pescarii', 'pastorii', 'zidarii', 'corabierii', 'semanatorii', 'olarii'];
@@ -65,8 +82,6 @@ for (const s of ['palme', 'ochi-mari', 'ochi-inchisi', 'mana']) du(`semne/taiate
 for (const n of [1, 2, 3]) du(`semne/gata/sala-${n}.png`, `odaia-${n}.webp`, ['-resize', '1200x800!', '-channel', 'RGB', '-evaluate', 'multiply', '1.10', '+channel', '-modulate', '100,108', ...WEBP(72)], `semne/sala-${n}.png`);
 du('semne/gata/dos.png', 'carti/dos.webp', poza(720, 1080, 74), 'semne/dos.png');
 du('semne/gata/dos.png', 'carti/mici/dos.webp', poza(330, 495, 70), 'semne/dos.png');
-// Semnul din fila browserului și de pe ecranul telefonului.
-du('semne/taiate/r-coroana.png', 'icoana.png', ['-resize', '156x', '-background', '#150a06', '-gravity', 'center', '-extent', '180x180', '-alpha', 'remove', '-strip', '-define', 'png:compression-level=9', '-colors', '200']);
 
 // ——— cărțile ———
 // O carte cu "afara" în reparatii.json stă deoparte până o repară repara.js.
@@ -111,17 +126,24 @@ async function deodata(l, n, f) { const r = l.slice(); await Promise.all(Array.f
     c.culoriVazute = l.slice(0, 4).sort((a, b) => iese(b) - iese(a));
   }
 
-  const rand = c => '  ' + JSON.stringify([c.id, c.titlu, c.loc, c.culoriVazute.join(' '), c.mima, Object.entries(c.m).map(([k, v]) => k + v).join(' '), c.poveste, c.alt]) + ',\n';
+  const en = engleza(), faraEngleza = cuDesen.filter(c => !en.has(c.id)).map(c => c.id);
+  if (faraEngleza.length) throw Error('Fără engleză, în atelier/carti/en/: ' + faraEngleza.join(' '));
+  const texte = x => [x.titlu, x.loc, x.poveste, x.alt];
+  const rand = c => '  ' + JSON.stringify([c.id, c.culoriVazute.join(' '), c.mima, Object.entries(c.m).map(([k, v]) => k + v).join(' '), texte(c), texte(en.get(c.id))]) + ',\n';
   fs.writeFileSync(path.join(RAD, 'carti.js'), `'use strict';
 // Cărțile jocului. Fișierul îl scrie atelier/duce.js din atelier/carti/*.txt; nu se schimbă de mână.
 // Desenele stau în public/arta/carti/<id>.webp (mari) și public/arta/carti/mici/<id>.webp (pentru telefon).
 //
-// La fiecare: id, titlul, locul din Biblie ori din istorie, culorile care se văd în desen, mima jucătorilor de probă,
-// motivele (la ce duce cu gândul), povestea într-o frază (apare abia după vot) și ce se vede.
+// La fiecare: id, culorile care se văd în desen, mima jucătorilor de probă, motivele (la ce duce cu gândul), apoi, în română și
+// în engleză: titlul, locul din Biblie ori din istorie, povestea într-o frază (apare abia după vot) și ce se vede.
 (function () {
 const NODE = typeof module === 'object' && !!module.exports;
+const { L } = NODE ? require('./continut') : TREI.continut;
 const CARTI = [
-${cuDesen.map(rand).join('')}].map(([id, titlu, loc, culori, mima, m, poveste, alt]) => ({ id, titlu, loc, culori: culori.split(' '), mima, m: Object.fromEntries(m.split(' ').map(x => [x.slice(0, -1), +x.slice(-1)])), poveste, alt }));
+${cuDesen.map(rand).join('')}].map(([id, culori, mima, m, ro, en]) => ({
+  id, culori: culori.split(' '), mima, m: Object.fromEntries(m.split(' ').map(x => [x.slice(0, -1), +x.slice(-1)])),
+  get titlu() { return L(ro[0], en[0]); }, get loc() { return L(ro[1], en[1]); }, get poveste() { return L(ro[2], en[2]); }, get alt() { return L(ro[3], en[3]); },
+}));
 
 const api = { CARTI };
 if (NODE) module.exports = api;

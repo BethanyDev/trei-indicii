@@ -9,7 +9,7 @@ o statuie cu cap de aur și picioare de lut
 On a white square stands a statue as high as a mountain: the head of shining gold, the chest silver-white, the belly bronze, the legs iron, but the feet, very far below, are of soft orange clay and already have cracks. The golden face looks proudly into the distance and has no idea. Far to the left a single small stone comes rolling down the hill, quite alone, without anyone having thrown it. Tiny details: a potter kneels at the big toe and plasters as fast as he can; a dog sniffs at the cracks and walks away quickly; admirers in the gold's shine look only upwards; a snail moves out of the heel. Dominant colours: gold, white, orange clay.
 
 roti | Roțile cu ochi | Ezechiel 1 | verde, albastru, galben | orbit | ciudat 3, cer 2, frica 1, putere 1, drum 1
-Ezechiel a văzut pe cer roți în alte roți, pline de ochi de jur împrejur.
+Ezechiel a văzut, într-o vedenie, roți în alte roți, pline de ochi de jur împrejur.
 roți în alte roți, pline de ochi
 In a stormy blue sky hang four gigantic wheels of green gemstone and gold, each with a second wheel turning crosswise inside it, and their high rims are full of hundreds of friendly eyes, which look in all directions at once, blink, wonder, look at us. Beneath them on the bank of a river a priest has fallen on his back and holds his hat in front of his face, peeping over the brim. Tiny details: one eye has just caught a grain of dust and is watering; a cartwright takes measurements with a desperate face; a spider has begun a web in one wheel and turns with it; a peacock below feels outdone. Dominant colours: sea green, storm blue, gold.
 
@@ -124,7 +124,7 @@ apă care se face vin într-un vas de piatră
 At a wedding a servant in blue pours out of a tall white stone jar, and in the middle of the stream the water changes: above it is clear and blue, below deep red wine that splashes into the cup. The cook tastes it with closed eyes, his moustache curls up by itself, the bride and groom have noticed nothing at all. The other servants look into the well, into the jar, at each other. Tiny details: a fish that had been in the water swims in small circles and hiccups; a guest who had already put on his coat takes it off again; six jars stand in a row and the last one has red cheeks; a dog dances with the grandmother. Dominant colours: white stone and linen, deep red wine, blue.
 
 fantana | Fântâna | Ioan 4 | portocaliu, albastru, verde | trage | apa 2, caldura 2, singur 2, ascuns 1, drum 1
-A venit după apă la amiază, când nu mai era nimeni. Și-a lăsat găleata și s-a dus să le spună tuturor.
+A venit după apă la amiază și L-a găsit acolo pe Isus. Și-a lăsat găleata și s-a dus să le spună tuturor.
 o femeie lângă o fântână adâncă
 Midday heat in an orange landscape. A woman in a green dress stands at a round stone well, all alone, and pulls up a bucket on a very long rope. The earth is cut open: we see the shaft go down, deep, deep, past roots, old jugs and a sleeping toad, to a round pool of dark blue water, in which the whole sky with its clouds is reflected. On the edge of the well sits a tired traveller, seen from behind, and has just asked her for a drink. Tiny details: her five old jugs with cracks stand in a row; a lizard lies in the only shade, that of the bucket; far away the women of the town whisper; from the well comes a small light. Dominant colours: orange heat, deep blue water, green dress.
 
@@ -145,7 +145,7 @@ Violet morning over a ploughed orange field. A big farmer strides across the pic
 
 usa | Bate cineva | Apocalipsa 3 | roșu, galben, verde | bate | casa 2, asteptare 3, ascuns 2, ciudat 1, singur 1, lumina 1
 Iată, Eu stau la ușă și bat.
-o ușă închisă în mijlocul unui câmp
+un om care bate la o ușă ce stă singură în mijlocul câmpului
 In the middle of a wide yellow-green flowering field stands one single red door in its frame, without a house, without a wall. In front of it stands a patient traveller in a simple cloak with a lantern and a basket of bread and knocks. Behind the door, in the open air, sits a man at his table with fork and spoon, has pulled the curtain across, pretends not to be at home and holds his breath, although anyone can see him from the side. Tiny details: the door has a handle only on the inside; ivy has already grown over the threshold; a sheep walks round the frame, astonished; the dog inside wags its tail and brings the key. Dominant colours: red door, yellow flowers, green meadow.
 
 cocos | Cântecul cocoșului | Luca 22 | roșu, negru, portocaliu | striga | trist 3, noapte 2, frica 1, singur 1, lumina 1, caldura 1
@@ -224,8 +224,8 @@ un bătrân care numără stelele
 A black-blue night full of stars, thousands, close together like golden flour. In front of his tent lies an old man with a very long beard on his back in the sand and counts them with his finger; beside him stands a long row of little stones, tally sticks, knots in ropes, and he has just lost his place, for his wife has asked him something. Up there each star has, if you look closely, a tiny face: children, grandchildren, of every kind. Tiny details: a star has jumped to another place to tease him; the camel helps with its hooves and is already at four; an owl shakes its head; one star falls right into his hat. Dominant colours: black night, gold, deep blue.
 
 rasul | Râsul Sarei | Geneza 21 | galben, roșu, violet | rade | bucurie 3, casa 2, asteptare 2, ciudat 1, crestere 1
-Sara avea nouăzeci de ani când a născut. Râsese când a aflat, așa că pe băiat l-a chemat Isaac, adică „râs”.
-o bătrână care râde lângă un leagăn
+Sara a râs când a auzit că va naște la nouăzeci de ani. Băiatului i-au pus numele Isaac, adică „râs”.
+o bătrână și un copil în leagăn, amândoi râzând în hohote
 In a tent of golden cloth sits a very, very old woman with a thousand wrinkles in a red dress, one hand on her belly, and laughs so hard that the tears run and her last tooth can be seen; beside her stands a violet cradle, from which a baby laughs with exactly the same mouth and also exactly one tooth. Her hundred-year-old husband stands there with a nappy over his shoulder and still cannot believe it. Tiny details: the camels outside laugh too, one has to lean on a palm; the neighbours count on their fingers and give up; the wrinkles beside her eyes look like sun rays; a grandmother's walking stick serves as a rattle. Dominant colours: golden tent, red dress, violet cradle.
 
 sarea | Nu te uita înapoi | Geneza 19 | alb, portocaliu, violet | inapoi | trist 2, singur 2, drum 2, frica 1, ciudat 2, caldura 1
@@ -240,7 +240,7 @@ In a kitchen with green tiles a big hairy hunter, pale with hunger, holds out hi
 
 lupta | Lupta până în zori | Geneza 32 | violet, portocaliu, negru | impinge | noapte 2, greu 3, putere 2, curaj 1, impreuna 1
 Iacov s-a luptat toată noaptea și a zis: „Nu Te las până nu mă binecuvântezi!”
-doi oameni care se luptă în zori
+un om care se luptă, în zori, cu un necunoscut cu aripi
 On a dark river bank before dawn two men wrestle, locked into each other like the roots of a tree: one is a bearded traveller in torn clothes with his last strength, the other an unknown one, from whom, where the first orange light falls, great wings seem to grow in the shadow. They have fought all night; the sand is churned up like a field. The sky is black above and violet, then orange at the edge. Tiny details: a frog has kept score on a leaf; the traveller's sandal hangs in a bush; a heron stands exactly between them and the sun and has not moved all night; he limps, but holds on tight: not until you bless me. Dominant colours: violet, orange dawn, black.
 
 cosulet | Coșul de pe Nil | Exod 2 | verde, albastru, portocaliu | leagana | apa 3, ascuns 3, asteptare 1, frica 1, impreuna 1, casa 1
@@ -259,8 +259,8 @@ doi oameni care cară un ciorchine uriaș
 On a road between green vineyards two strong men with bent knees carry on a thick pole over their shoulders a single bunch of grapes as large as a cow; every violet grape is as big as a head, juice drips and leaves a purple brook. In the last grape the whole landscape is reflected. In front and behind run children and wasps. Tiny details: a snail has settled inside a grape; one of the men secretly drinks from below through a straw; ten other scouts carry a fig and a pomegranate like millstones and look back anxiously; a fox walks along under the bunch with its mouth open, just in case. Dominant colours: violet grapes, green vines, orange evening earth.
 
 funia | Funia roșie | Iosua 2 | roșu, negru, albastru | trage | casa 3, ascuns 2, frica 1, curaj 1, asteptare 1, noapte 1
-Rahav a legat o funie roșie la fereastră, iar casa ei a rămas în picioare.
-o funie roșie la o fereastră
+Rahav a legat o funie roșie la fereastră, iar ea și toți ai ei au scăpat cu viață.
+o funie roșie la o fereastră și un om care se cațără pe ea
 At night, in a mighty black city wall, shines one single small window high up, and from it hangs a long, thick, glowing red rope down to the ground. On it a man lets himself down hand over hand, his companion is already at the bottom and holds the end. Up in the window a woman leans out, a finger on her lips. The whole rest of the wall lies in deep blue darkness. Tiny details: guards with torches run past in the wrong direction; a bat has hung itself on the rope and looks at the climber; the knot at the window has the shape of a heart; a cat plays with the end; a lamp is hidden under flax. Dominant colours: one red rope, black wall, night blue.
 
 parul | Părul lui Samson | Judecători 16 | portocaliu, roșu, violet | doarme | putere 3, odihna 2, ascuns 2, trist 1

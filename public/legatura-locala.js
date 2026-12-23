@@ -10,8 +10,8 @@ const LEGATURA = (() => {
   async function pregateste() {
     let r = null;
     try { r = await fetch('api/info'); } catch (e) { r = null; }
-    if (!r || !r.ok) throw new Error('Nu găsesc jocul. Verifică dacă ești pe același Wi-Fi cu calculatorul.');
-    return { ...(await r.json()), qr: 'qr.svg' };
+    if (!r || !r.ok) throw eroarea('Nu găsesc jocul. Verifică dacă ești pe același Wi-Fi cu calculatorul.', 'I can’t find the game. Check that you are on the same Wi-Fi as the computer.');
+    return r.json();
   }
 
   // ——— ecranul mare ———
@@ -64,7 +64,7 @@ const LEGATURA = (() => {
   async function posteaza(url, date, antet) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(antet || {}) }, body: JSON.stringify(date || {}) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.eroare || 'Nu merge legătura cu jocul.');
+    if (!r.ok) throw eroarea(j.eroare || 'Nu merge legătura cu jocul.', j.error || (j.eroare ? '' : 'The connection to the game is not working.'));
     return j;
   }
 
@@ -72,7 +72,8 @@ const LEGATURA = (() => {
     camera: null,
     online: false,
     rol: () => (/\/ecran\/?$/.test(location.pathname) ? 'ecran' : 'telefon'),
-    adresaProba: nr => './?telefon=proba' + nr,
+    adresaProba: nr => `./?telefon=proba${nr}&l=${limbaDeAcum()}`,
+    codQR: l => 'qr.svg?l=' + l,
     pregateste,
     normalizeazaCod: t => t,
     deschideEcran,
